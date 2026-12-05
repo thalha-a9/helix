@@ -1,0 +1,5272 @@
+{
+ "rule": "dead or broken on 3 checks in a row; back on at the first check that finds it working",
+ "schema": "helix.switched-off.v1",
+ "sites": {
+  "103.65.231.79/{username}": {
+   "name": "103.65.231.79",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "10moli.com/home.php?mod=space&username={username}": {
+   "name": "10moli.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "11x2.com/user/home/{username}": {
+   "name": "11x2",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "17610.cn/home.php?mod=space&username={username}": {
+   "name": "17610.cn",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "1msalary.team/u/{username}/summary": {
+   "name": "1msalary.team",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "1yzy.com/index.php?subaction=userinfo&user={username}": {
+   "name": "1yzy.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "2el5.ucoz.ua/index/8-0-{username}": {
+   "name": "2el5.ucoz.ua",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "360m2.com/home.php?mod=space&username={username}": {
+   "name": "360m2.com",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "3dmir.ru/{username}": {
+   "name": "3DMir.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "3minspuzzle.com/home.php?mod=space&username={username}": {
+   "name": "3minspuzzle.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "3rabnaar.com/members/?username={username}": {
+   "name": "3rabnaar.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "4unt1ngt0n.social/@{username}": {
+   "name": "4unt1ngt0n.social",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "50cc.com.ua/index/8-0-{username}": {
+   "name": "50cc.com.ua",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "5577.f3322.net/home.php?mod=space&username={username}": {
+   "name": "5577.f3322.net",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "58.shouzhongbao.cn/home.php?mod=space&username={username}": {
+   "name": "58.shouzhongbao.cn",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "5i8.us/home.php?mod=space&username={username}": {
+   "name": "5i8.us",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "6.git.fuw.app/{username}": {
+   "name": "6.git.fuw.app",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "connection failed"
+  },
+  "650f.bike/members/?username={username}": {
+   "name": "650f.bike",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "6duys.cn/home.php?mod=space&username={username}": {
+   "name": "6duys.cn",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "79bo.com/home.php?mod=space&username={username}": {
+   "name": "79bo.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "7x.net.ua/index/8-0-{username}": {
+   "name": "7x.net.ua",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "8tracks.com/{username}": {
+   "name": "8tracks.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 530)"
+  },
+  "9reyes.net/members/?username={username}": {
+   "name": "9reyes.net",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "a.nti.social/users/{username}": {
+   "name": "a.nti.social",
+   "since": "2026-11-15T11:21:32+00:00",
+   "why": "connection failed"
+  },
+  "a2ztelehealth.com/{username}": {
+   "name": "a2ztelehealth.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "aback.com.ua/user/{username}": {
+   "name": "Aback",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "no reply in time"
+  },
+  "achyra.org/cruscate/memberlist.php?mode=viewprofile&un={username}": {
+   "name": "achyra.org/cruscate",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "acuarioland.com/consultoria/members/?username={username}": {
+   "name": "acuarioland.com/consultoria",
+   "since": "2026-11-29T12:16:11+00:00",
+   "why": "finds made-up names"
+  },
+  "adroittechnologiesautomation.com/u/{username}/summary": {
+   "name": "adroittechnologiesautomation.com",
+   "since": "2026-11-21T11:35:54+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "aeons.lv/memberlist.php?username={username}": {
+   "name": "aeons.lv",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "akkoma.0pt.dpdns.org/@{username}": {
+   "name": "akkoma.0pt.dpdns.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "akkum.fedcast.ch/@{username}": {
+   "name": "akkum.fedcast.ch",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "akusit.ru/index.php?subaction=userinfo&user={username}": {
+   "name": "akusit.ru",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "albailassan.com/members/?username={username}": {
+   "name": "albailassan.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "alexander-mayer.de/u/{username}/summary": {
+   "name": "alexander-mayer.de",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "alimero.ru/profile/{username}": {
+   "name": "alimero.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 500)"
+  },
+  "allmobile.vo.uz/index/8-0-{username}": {
+   "name": "allmobile.vo.uz",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "allsochi.info/index.php?subaction=userinfo&user={username}": {
+   "name": "allsochi.info",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "allthelyrics.com/forum/member.php?username={username}": {
+   "name": "AllTheLyrics",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "alsh3er.com/vb/members/?username={username}": {
+   "name": "alsh3er.com/vb",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "alternativaonline.ru/u/{username}/summary": {
+   "name": "alternativaonline.ru",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "alverde.net/forum/members/?username={username}": {
+   "name": "alverde.net/forum",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "alwayssleeping.com/@{username}": {
+   "name": "alwayssleeping.com",
+   "since": "2026-11-14T10:49:45+00:00",
+   "why": "no reply in time"
+  },
+  "amalgama-forum.com/member.php?username={username}": {
+   "name": "amalgama-forum.com",
+   "since": "2026-11-22T11:52:21+00:00",
+   "why": "finds made-up names"
+  },
+  "amuslim.org/members/?username={username}": {
+   "name": "amuslim.org",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "android-gameworld.ru/index/8-0-{username}": {
+   "name": "android-gameworld.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "andyd.uk/@{username}": {
+   "name": "andyd.uk",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "ankix.shawsen.com/home.php?mod=space&username={username}": {
+   "name": "ankix.shawsen.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "answerszuvs3gg2l64e6hmnryudl5zgrmwm3vh65hzszdghblddvfiqd.onion/user/{username}": {
+   "name": "HiddenAnswers",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "api.bestui.cn/home.php?mod=space&username={username}": {
+   "name": "api.bestui.cn",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "server error (HTTP 520)"
+  },
+  "app.360scd.com/home.php?mod=space&username={username}": {
+   "name": "app.360scd.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "app.gxbs.net/home.php?mod=space&username={username}": {
+   "name": "app.gxbs.net",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "apps.runescape.com/runemetrics/app/overview/player/{username}": {
+   "name": "RuneScape",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "apps.runescape.com/runemetrics/profile/profile?user={username}": {
+   "name": "Runescape",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "aq.ahhouse.com/home.php?mod=space&username={username}": {
+   "name": "aq.ahhouse.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "archibbs.com/u/{username}": {
+   "name": "archibbs.com",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "archlinux.org.ru/forum/users/{username}": {
+   "name": "Archlinux",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "are.kamrbb.ru/?x=find&f={username}#top": {
+   "name": "AreKamrbb",
+   "since": "2026-11-18T12:07:05+00:00",
+   "why": "finds made-up names"
+  },
+  "ark66.com/home.php?mod=space&username={username}": {
+   "name": "ark66.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "arkcast.mycreationhaven.com/a/{username}": {
+   "name": "arkcast.mycreationhaven.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "artistsnclients.com/people/{username}": {
+   "name": "Artistsnclients",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 525)"
+  },
+  "artofsm.art/u/{username}/summary": {
+   "name": "artofsm.art",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "aryntius.net/members/?username={username}": {
+   "name": "aryntius.net",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "ascgitlab.helmholtz-munich.de/{username}": {
+   "name": "ascgitlab.helmholtz-munich.de",
+   "since": "2026-11-19T12:07:54+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "asciinema.org/~{username}": {
+   "name": "asciinema",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "ask.dreskateboard.com/u/{username}/summary": {
+   "name": "ask.dreskateboard.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "ask.ocsinventory-ng.org/user/{username}": {
+   "name": "ask.ocsinventory-ng.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "ask.veye.cc/user/{username}": {
+   "name": "ask.veye.cc",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "askcommunity.graduatesengine.com/u/{username}/summary": {
+   "name": "askcommunity.graduatesengine.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "aspasiaphilosophy.com/u/{username}/summary": {
+   "name": "aspasiaphilosophy.com",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "asquero.com/user/dashboard/{username}": {
+   "name": "asquero.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "astroasis.com/u/{username}": {
+   "name": "astroasis.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "astropal.co.uk/u/{username}/summary": {
+   "name": "astropal.co.uk",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "audiforum.nu/members/?username={username}": {
+   "name": "audiforum.nu",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "aukeaforum.fi/u/{username}/summary": {
+   "name": "aukeaforum.fi",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "auth.geeksforgeeks.org/user/{username}": {
+   "name": "GeeksforGeeks",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "automania.ru/author/{username}": {
+   "name": "Automania",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "avforum.no/forum/members/?username={username}": {
+   "name": "avforum.no/forum",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "finds made-up names"
+  },
+  "avmagazine.it/forum/members/?username={username}": {
+   "name": "avmagazine.it/forum",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "finds made-up names"
+  },
+  "avtomarket.ru/u/{username}": {
+   "name": "Avtomarket",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "aw-wiki.de/index.php/user:{username}": {
+   "name": "aw-wiki.de",
+   "since": "2026-12-05T12:31:48+00:00",
+   "why": "no reply in time"
+  },
+  "babyboom.pl/forum/members/?username={username}": {
+   "name": "babyboom.pl",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "backgammonforums.com/u/{username}/summary": {
+   "name": "backgammonforums.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bar-it.fr/u/{username}/summary": {
+   "name": "bar-it.fr",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "barnacl.es/u/{username}": {
+   "name": "Barnacl",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "bath.social/@{username}": {
+   "name": "bath.social",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "no reply in time"
+  },
+  "batsidan.com/forum/members/?username={username}": {
+   "name": "batsidan.com/forum",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bbright.club/members/?username={username}": {
+   "name": "bbright.club",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "bbs-test.littlebtc.dev/u/{username}/summary": {
+   "name": "bbs-test.littlebtc.dev",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "no reply in time"
+  },
+  "bbs.161forum.com/bbs/home.php?mod=space&username={username}": {
+   "name": "bbs.161forum.com/bbs",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bbs.9438.net/bbs/home.php?mod=space&username={username}": {
+   "name": "bbs.9438.net/bbs",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bbs.abcdv.net/home.php?mod=space&username={username}": {
+   "name": "bbs.abcdv.net",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bbs.billedunews.top/home.php?mod=space&username={username}": {
+   "name": "bbs.billedunews.top",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bbs.chuanqivip.com/home.php?mod=space&username={username}": {
+   "name": "bbs.chuanqivip.com",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bbs.comsenz-service.com/home.php?mod=space&username={username}": {
+   "name": "bbs.comsenz-service.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bbs.crsyyds.top/u/{username}": {
+   "name": "bbs.crsyyds.top",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bbs.csur.fun/u/{username}": {
+   "name": "bbs.csur.fun",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "bbs.dcogai.com/u/{username}/summary": {
+   "name": "bbs.dcogai.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bbs.enmaking.com/home.php?mod=space&username={username}": {
+   "name": "bbs.enmaking.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bbs.hdmovie.cc/home.php?mod=space&username={username}": {
+   "name": "bbs.hdmovie.cc",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bbs.hxoutdoor.com/home.php?mod=space&username={username}": {
+   "name": "bbs.hxoutdoor.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bbs.kangaroo.study/home.php?mod=space&username={username}": {
+   "name": "bbs.kangaroo.study",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bbs.maoxiandao.cc/home.php?mod=space&username={username}": {
+   "name": "bbs.maoxiandao.cc",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bbs.medicalforum.cn/home.php?mod=space&username={username}": {
+   "name": "bbs.medicalforum.cn",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "connection failed"
+  },
+  "bbs.meetinghk.com/home.php?mod=space&username={username}": {
+   "name": "bbs.meetinghk.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bbs.mofang.com.tw/home.php?mod=space&username={username}": {
+   "name": "bbs.mofang.com.tw",
+   "since": "2026-11-23T13:21:02+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bbs.openclawai.ac.cn/u/{username}": {
+   "name": "bbs.openclawai.ac.cn",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bbs.qujiang.eu.org/u/{username}": {
+   "name": "bbs.qujiang.eu.org",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bbs.scumaker.org/u/{username}/summary": {
+   "name": "bbs.scumaker.org",
+   "since": "2026-11-29T12:16:11+00:00",
+   "why": "no reply in time"
+  },
+  "bbs.tuanstar.com/home.php?mod=space&username={username}": {
+   "name": "bbs.tuanstar.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bbs.wai6.cn/home.php?mod=space&username={username}": {
+   "name": "bbs.wai6.cn",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bbs.xingxiancn.com/home.php?mod=space&username={username}": {
+   "name": "bbs.xingxiancn.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bbs.yankezhensuo.com/home.php?mod=space&username={username}": {
+   "name": "bbs.yankezhensuo.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bbs.ybk001.com/home.php?mod=space&username={username}": {
+   "name": "bbs.ybk001.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bbs.ygs.plus/home.php?mod=space&username={username}": {
+   "name": "bbs.ygs.plus",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bbs.yongrenqianyou.com/home.php?mod=space&username={username}": {
+   "name": "bbs.yongrenqianyou.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "bbs.zhuyouhui.net/home.php?mod=space&username={username}": {
+   "name": "bbs.zhuyouhui.net",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bbs.zwpim.com/u/{username}": {
+   "name": "bbs.zwpim.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bbw.wiki/user:{username}": {
+   "name": "bbw.wiki",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "bench.thecommonshub.com/@{username}": {
+   "name": "bench.thecommonshub.com",
+   "since": "2026-11-24T14:07:58+00:00",
+   "why": "connection failed"
+  },
+  "bentbox.co/{username}": {
+   "name": "Bentbox",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "finds made-up names"
+  },
+  "bestclips.ws/index/8-0-{username}": {
+   "name": "bestclips.ws",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "beta.cent.co/{username}": {
+   "name": "Cent",
+   "since": "2026-11-24T14:07:58+00:00",
+   "why": "host name does not resolve"
+  },
+  "bgobsession.com/members/?username={username}": {
+   "name": "bgobsession.com",
+   "since": "2026-11-19T12:07:54+00:00",
+   "why": "finds made-up names"
+  },
+  "bgvidea.com/a/{username}": {
+   "name": "bgvidea.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bhtuning.com/members/?username={username}": {
+   "name": "bhtuning.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "bideoa.imh.eus/a/{username}": {
+   "name": "bideoa.imh.eus",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "bienendigi.freeddns.org/u/{username}/summary": {
+   "name": "bienendigi.freeddns.org",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "big-game.ucoz.ru/index/8-0-{username}": {
+   "name": "big-game.ucoz.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "bio.link/{username}": {
+   "name": "biolink",
+   "since": "2026-11-17T12:16:02+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "biolecture.org/user:{username}": {
+   "name": "biolecture.org",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bjapi.afreecatv.com/api/{username}/station": {
+   "name": "AfreecaTV",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 515)"
+  },
+  "bjxy.top/u/{username}": {
+   "name": "bjxy.top",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "no reply in time"
+  },
+  "bk0710.cn/home.php?mod=space&username={username}": {
+   "name": "bk0710.cn",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "blackbirdownersclub.eu/phpbb3/memberlist.php?mode=viewprofile&un={username}": {
+   "name": "www.blackbirdownersclub.eu",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "blackflagtribe.info/index.php?action=profile;user={username}": {
+   "name": "blackflagtribe.info",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "blogi.pl/osoba,{username}.html": {
+   "name": "blogi.pl",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "no reply in time"
+  },
+  "bluecrew.social/members/?username={username}": {
+   "name": "bluecrew.social",
+   "since": "2026-11-18T12:07:05+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "blurkit.net/members/?username={username}": {
+   "name": "blurkit.net",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "finds made-up names"
+  },
+  "bmwclub.ua/members/?username={username}": {
+   "name": "bmwclub.ua",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "board.b1gmail.com/members/?username={username}": {
+   "name": "board.b1gmail.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "boards.insidethestar.com/u/{username}/summary": {
+   "name": "boards.insidethestar.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "bocaudua.vn/members/?username={username}": {
+   "name": "bocaudua.vn",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "bodyspace.bodybuilding.com/{username}": {
+   "name": "BodyBuilding",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "boominfo.org/members/?username={username}": {
+   "name": "boominfo.org",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "finds made-up names"
+  },
+  "boryspil.in.ua/forum/memberlist.php?mode=viewprofile&un={username}": {
+   "name": "boryspil.in.ua",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "brainport.social/@{username}": {
+   "name": "brainport.social",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "brandschutz-wiki.de/index.php?title=user:{username}": {
+   "name": "brandschutz-wiki.de",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "breachsta.rs/profile/{username}": {
+   "name": "BreachSta.rs Forum",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "brp.fakezero.uk/u/{username}": {
+   "name": "brp.fakezero.uk",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bsq.cc/bbs/home.php?mod=space&username={username}": {
+   "name": "bsq.cc/bbs",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "btcl.forum/u/{username}/summary": {
+   "name": "btcl.forum",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "bv.umbrellix.org/@{username}": {
+   "name": "bv.umbrellix.org",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "byintekforum.com/home.php?mod=space&username={username}": {
+   "name": "byintekforum.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "byzantinenexus.io/@{username}": {
+   "name": "byzantinenexus.io",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "cactus.brizvl.digital/u/{username}": {
+   "name": "cactus.brizvl.digital",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "connection failed"
+  },
+  "can.lums.edu.pk/u/{username}/summary": {
+   "name": "can.lums.edu.pk",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "capa9.net/members/?username={username}": {
+   "name": "capa9.net",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "capitalcity.combats.com/inf.pl?{username}": {
+   "name": "CapitalcityCombats",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "caravanvn.com/members/?username={username}": {
+   "name": "caravanvn.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "catharsis.cafe/@{username}": {
+   "name": "catharsis.cafe",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "catharsis.emancipe.org/@{username}": {
+   "name": "catharsis.emancipe.org",
+   "since": "2026-11-18T12:07:05+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "cbergit.com/members/?username={username}": {
+   "name": "cbergit.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "cdn.commonmark.org/u/{username}/summary": {
+   "name": "cdn.commonmark.org",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "charovanie.ru/u/{username}/summary": {
+   "name": "charovanie.ru",
+   "since": "2026-11-21T11:35:54+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "chat.pvpbar.com/u/{username}": {
+   "name": "chat.pvpbar.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "checkenginecrew.com/u/{username}": {
+   "name": "checkenginecrew.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "chemport.ru/forum/memberlist.php?username={username}": {
+   "name": "Chemport",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "finds made-up names"
+  },
+  "cheshirecatsclan.eu/forum/memberlist.php?mode=viewprofile&un={username}": {
+   "name": "cheshirecatsclan.eu",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "chess-russia.ru/profile.php?mode=viewprofile&u={username}": {
+   "name": "Chess-russia",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 500)"
+  },
+  "chiase.org/members/?username={username}": {
+   "name": "chiase.org",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "finds made-up names"
+  },
+  "chinabaiker.com/home.php?mod=space&username={username}": {
+   "name": "chinabaiker.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "chinacook.hk/home.php?mod=space&username={username}": {
+   "name": "chinacook.hk",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "chiphell.com/home.php?mod=space&username={username}": {
+   "name": "Chiphell",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 567)"
+  },
+  "chodilinh.com/members/?username={username}": {
+   "name": "chodilinh.com",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "finds made-up names"
+  },
+  "chrunners.net/index.php?action=profile;user={username}": {
+   "name": "chrunners.net",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "churchforum.org/members/?username={username}": {
+   "name": "churchforum.org",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "cigarpass.com/forum/members/?username={username}": {
+   "name": "cigarpass.com",
+   "since": "2026-11-16T11:54:56+00:00",
+   "why": "finds made-up names"
+  },
+  "circle.flibrary.info/u/{username}/summary": {
+   "name": "circle.flibrary.info",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "no reply in time"
+  },
+  "cjsbbs.cn/members/?username={username}": {
+   "name": "cjsbbs.cn",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "click49.net/members/?username={username}": {
+   "name": "click49.net",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "clq.vn/members/?username={username}": {
+   "name": "clq.vn",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "cls-gitlab.phil.uni-wuerzburg.de/{username}": {
+   "name": "cls-gitlab.phil.uni-wuerzburg.de",
+   "since": "2026-11-21T11:35:54+00:00",
+   "why": "no reply in time"
+  },
+  "club-fiat.org.ua/index/8-0-{username}": {
+   "name": "club-fiat.org.ua",
+   "since": "2026-11-17T12:16:02+00:00",
+   "why": "no reply in time"
+  },
+  "clubedologusepointer.org/memberlist.php?username={username}": {
+   "name": "clubedologusepointer.org",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "clubmazda.net/members/?username={username}": {
+   "name": "clubmazda.net",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "clubskoda.ro/members/?username={username}": {
+   "name": "clubskoda.ro",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "code-tencent.jerryzhen.top/{username}": {
+   "name": "code-tencent.jerryzhen.top",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "code.cosmic-utils.org/{username}": {
+   "name": "code.cosmic-utils.org",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "connection failed"
+  },
+  "code.mipt.ru/{username}": {
+   "name": "code.mipt.ru",
+   "since": "2026-11-15T11:21:32+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "code.parsehub.com/{username}": {
+   "name": "code.parsehub.com",
+   "since": "2026-11-21T11:35:54+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "codeseller.ru/author/{username}": {
+   "name": "codeseller.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "codetrek.com/{username}": {
+   "name": "codetrek.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "codolio.com/profile/{username}": {
+   "name": "Codolio",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "coffeeheat.gr/memberlist.php?username={username}": {
+   "name": "coffeeheat.gr",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "cohones.pl/members/?username={username}": {
+   "name": "cohones.pl",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "cointalk.com/members/?username={username}": {
+   "name": "cointalk.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "combineoverwiki.net/wiki/user:{username}": {
+   "name": "combineoverwiki.net",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "no reply in time"
+  },
+  "community-dev.cybozu.dev/u/{username}/summary": {
+   "name": "community-dev.cybozu.dev",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "community.appdrag.com/user/{username}": {
+   "name": "community.appdrag.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "community.bobsbusiness.co.uk/u/{username}/summary": {
+   "name": "community.bobsbusiness.co.uk",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "community.clearlinux.org/u/{username}/summary": {
+   "name": "community.clearlinux.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "community.cometapi.com/u/{username}/summary": {
+   "name": "community.cometapi.com",
+   "since": "2026-11-23T13:21:02+00:00",
+   "why": "no reply in time"
+  },
+  "community.darkscribes.com/user/{username}": {
+   "name": "community.darkscribes.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "community.distillculture.com/u/{username}/summary": {
+   "name": "community.distillculture.com",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "no reply in time"
+  },
+  "community.eintracht.de/fans/{username}": {
+   "name": "Eintracht Frankfurt Forum",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 500)"
+  },
+  "community.espboy.com/u/{username}": {
+   "name": "community.espboy.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "community.ipesoft.com/u/{username}/summary": {
+   "name": "community.ipesoft.com",
+   "since": "2026-11-21T11:35:54+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "community.justlanded.com/en/profile/{username}": {
+   "name": "Justlanded",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "community.mydevices.com/u/{username}": {
+   "name": "community.mydevices.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "community.nospoilers.ai/u/{username}/summary": {
+   "name": "community.nospoilers.ai",
+   "since": "2026-11-21T11:35:54+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "community.nxrender.com/u/{username}/summary": {
+   "name": "community.nxrender.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "community.radworks.org/u/{username}": {
+   "name": "community.radworks.org",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "community.rogbid.com/home.php?mod=space&username={username}": {
+   "name": "community.rogbid.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "community.rokojori.com/{username}": {
+   "name": "community.rokojori.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "community.screwfix.com/members/?username={username}": {
+   "name": "Screwfix",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "compcar.ru/member.php?username={username}": {
+   "name": "compcar.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "comunidad.arribaelverde.com/u/{username}/summary": {
+   "name": "comunidad.arribaelverde.com",
+   "since": "2026-11-24T14:07:58+00:00",
+   "why": "no reply in time"
+  },
+  "comunidad.crececontratista.com/members/?username={username}": {
+   "name": "comunidad.crececontratista.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "comunidade.siteware.com.br/u/{username}/summary": {
+   "name": "comunidade.siteware.com.br",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "no reply in time"
+  },
+  "condominiopro.it/members/?username={username}": {
+   "name": "condominiopro.it",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "congdongai.vn/members/?username={username}": {
+   "name": "congdongai.vn",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "congdongkaraoke.com/members/?username={username}": {
+   "name": "congdongkaraoke.com",
+   "since": "2026-11-18T12:07:05+00:00",
+   "why": "finds made-up names"
+  },
+  "congthuc.vn/members/?username={username}": {
+   "name": "congthuc.vn",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "finds made-up names"
+  },
+  "coptr.digipres.org/user:{username}": {
+   "name": "coptr.digipres.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "cp.hyshic.com/home.php?mod=space&username={username}": {
+   "name": "cp.hyshic.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "cpdmedia.eursc.eu/a/{username}": {
+   "name": "cpdmedia.eursc.eu",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "cpgps.org/home.php?mod=space&username={username}": {
+   "name": "cpgps.org",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "cq.x7cq.vip/home.php?mod=space&username={username}": {
+   "name": "cq.x7cq.vip",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "cqham.ru/forum/member.php?username={username}": {
+   "name": "Cqham",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "finds made-up names"
+  },
+  "cracked.ax/{username}": {
+   "name": "Cracked Forum",
+   "since": "2026-11-13T11:24:44+00:00",
+   "why": "connection failed"
+  },
+  "crazybytex.com/home.php?mod=space&username={username}": {
+   "name": "crazybytex.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "creationwiki.org/user:{username}": {
+   "name": "creationwiki.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "criu.org/user:{username}": {
+   "name": "criu.org",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "crossna.org/home.php?mod=space&username={username}": {
+   "name": "crossna.org",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "cssbattle.dev/player/{username}": {
+   "name": "CSSBattle",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "cultogore.net/members/?username={username}": {
+   "name": "cultogore.net",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "cursos.alura.com.br/user/{username}": {
+   "name": "Alura",
+   "since": "2026-11-20T12:07:03+00:00",
+   "why": "finds made-up names"
+  },
+  "cy.suvbo.net/home.php?mod=space&username={username}": {
+   "name": "cy.suvbo.net",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "cydak.ru/forum/profile.php?mode=viewprofile&u={username}": {
+   "name": "Cydak",
+   "since": "2026-12-05T12:31:48+00:00",
+   "why": "finds made-up names"
+  },
+  "cyl-sp.com/home.php?mod=space&username={username}": {
+   "name": "cyl-sp.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "d.thaihosttalk.com/u/{username}/summary": {
+   "name": "d.thaihosttalk.com",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "no reply in time"
+  },
+  "danketoan.com/members/?username={username}": {
+   "name": "danketoan.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "connection failed"
+  },
+  "daojianchina.com/home.php?mod=space&username={username}": {
+   "name": "daojianchina.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "darkbert-project.de/{username}": {
+   "name": "darkbert-project.de",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "dcpg.ru/users/{username}": {
+   "name": "Dcpg",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "ddr-luftfahrt.de/forum/memberlist.php?mode=viewprofile&un={username}": {
+   "name": "www.ddr-luftfahrt.de",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "de.spongepedia.org/index.php/user:{username}": {
+   "name": "de.spongepedia.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "debat.alt.dk/u/{username}/summary": {
+   "name": "debat.alt.dk",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "decentra.tube/a/{username}": {
+   "name": "decentra.tube",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "deckclub.ru/u/{username}": {
+   "name": "deckclub.ru",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "decredit.com.ua/members/?username={username}": {
+   "name": "decredit.com.ua",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "finds made-up names"
+  },
+  "deeptor.ws/members/?username={username}": {
+   "name": "deeptor.ws",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "defencehub.live/members/?username={username}": {
+   "name": "defencehub.live",
+   "since": "2026-11-18T12:07:05+00:00",
+   "why": "finds made-up names"
+  },
+  "degeneratov.net/members/?username={username}": {
+   "name": "degeneratov.net",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "dembuon.vn/members/?username={username}": {
+   "name": "dembuon.vn",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "finds made-up names"
+  },
+  "demonscity.combats.com/inf.pl?{username}": {
+   "name": "Demonscity",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "desu.me/members/?username={username}": {
+   "name": "Desu",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "detstrana.ru/user/{username}": {
+   "name": "Detstrana",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "dev-olive.prog.co.il/members/?username={username}": {
+   "name": "dev-olive.prog.co.il",
+   "since": "2026-12-05T12:31:48+00:00",
+   "why": "finds made-up names"
+  },
+  "dev.motube.online/a/{username}": {
+   "name": "dev.motube.online",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "devblogs.io/u/{username}": {
+   "name": "devblogs.io",
+   "since": "2026-11-29T12:16:11+00:00",
+   "why": "no reply in time"
+  },
+  "devforum.freeadvice.com/members/?username={username}": {
+   "name": "devforum.freeadvice.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "devtribe.ru/user/{username}": {
+   "name": "Devtribe",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 526)"
+  },
+  "diecastcrazy.com/members/?username={username}": {
+   "name": "diecastcrazy.com",
+   "since": "2026-11-27T12:58:41+00:00",
+   "why": "no reply in time"
+  },
+  "diendan.isempai.com/members/?username={username}": {
+   "name": "diendan.isempai.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "diendan.motoxemay.com/members/?username={username}": {
+   "name": "diendan.motoxemay.com",
+   "since": "2026-11-18T12:07:05+00:00",
+   "why": "finds made-up names"
+  },
+  "diendancongdongspa.com/members/?username={username}": {
+   "name": "diendancongdongspa.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "diendancongdongspa.net/members/?username={username}": {
+   "name": "diendancongdongspa.net",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "diendanmassage.com/members/?username={username}": {
+   "name": "diendanmassage.com",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "finds made-up names"
+  },
+  "diendanspa.com/members/?username={username}": {
+   "name": "diendanspa.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "diendanspa.net/members/?username={username}": {
+   "name": "diendanspa.net",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "diggyforum.ru/members/?username={username}": {
+   "name": "diggyforum.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "dimitrov.ucoz.ua/index/8-0-{username}": {
+   "name": "dimitrov.ucoz.ua",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "discourse.dronemaps.io/u/{username}/summary": {
+   "name": "discourse.dronemaps.io",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "discourse.saylor.org/u/{username}/summary": {
+   "name": "discourse.saylor.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "discourse.snowplowanalytics.com/u/{username}": {
+   "name": "discourse.snowplowanalytics.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "discourse.taiao.ai/u/{username}/summary": {
+   "name": "discourse.taiao.ai",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "discourse.thephp.foundation/u/{username}/summary": {
+   "name": "discourse.thephp.foundation",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "no reply in time"
+  },
+  "discuss.afni.nimh.nih.gov/u/{username}": {
+   "name": "discuss.afni.nimh.nih.gov",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "discuss.codecademy.com/u/{username}/summary": {
+   "name": "discuss.codecademy.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "discuss.codingblocks.com/u/{username}/summary": {
+   "name": "discuss.codingblocks.com",
+   "since": "2026-11-25T13:22:11+00:00",
+   "why": "no reply in time"
+  },
+  "discuss.eodc.eu/u/{username}/summary": {
+   "name": "discuss.eodc.eu",
+   "since": "2026-11-25T13:22:11+00:00",
+   "why": "no reply in time"
+  },
+  "discuss.studiofow.com/u/{username}/summary": {
+   "name": "discuss.studiofow.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "discussions.tetrax.software/u/{username}/summary": {
+   "name": "discussions.tetrax.software",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "discuz.010611.xyz/home.php?mod=space&username={username}": {
+   "name": "discuz.010611.xyz",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "dle-news.cn/index.php?subaction=userinfo&user={username}": {
+   "name": "dle-news.cn",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "dntrustmucd4mwec.onion/u/{username}": {
+   "name": "DarkNet Trust",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "doccarb.ucoz.ru/index/8-0-{username}": {
+   "name": "doccarb.ucoz.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "docraft.cn/members/?username={username}": {
+   "name": "docraft.cn",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "dodge-tech.com.ar/members/?username={username}": {
+   "name": "dodge-tech.com.ar",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "dragonquest-wiki.com/user:{username}": {
+   "name": "dragonquest-wiki.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "server error (HTTP 520)"
+  },
+  "dreamin.online/@{username}": {
+   "name": "dreamin.online",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "dreddmc.ru/index/8-0-{username}": {
+   "name": "dreddmc.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "dtp-discourse.jp/u/{username}/summary": {
+   "name": "dtp-discourse.jp",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "dumpor.com/v/{username}": {
+   "name": "Dumpor",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "ebay.com/usr/{username}": {
+   "name": "Ebay",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "edmontonian.social/@{username}": {
+   "name": "edmontonian.social",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "einfache-email.de/@{username}": {
+   "name": "einfache-email.de",
+   "since": "2026-11-25T13:22:11+00:00",
+   "why": "host name does not resolve"
+  },
+  "elbilsforum.se/members/?username={username}": {
+   "name": "elbilsforum.se",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "elbombero.cl/members/?username={username}": {
+   "name": "elbombero.cl",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "elektron.ucoz.ua/index/8-0-{username}": {
+   "name": "elektron.ucoz.ua",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "elektroroller-forum.de/memberlist.php?username={username}": {
+   "name": "elektroroller-forum.de",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "eletronicafix.com.br/members/?username={username}": {
+   "name": "eletronicafix.com.br",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "en.wiki.aktivix.org/wiki/user:{username}": {
+   "name": "en.wiki.aktivix.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "enot-poloskun.ru/member.php?username={username}": {
+   "name": "Enot-poloskun",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "equinewarehouse.com/memberlist.php?username={username}": {
+   "name": "equinewarehouse.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "eskr.top/{username}": {
+   "name": "eskr.top",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "espelunca.social/@{username}": {
+   "name": "espelunca.social",
+   "since": "2026-11-21T11:35:54+00:00",
+   "why": "host name does not resolve"
+  },
+  "espero-club.ru/index/8-0-{username}": {
+   "name": "espero-club.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "everypony.com/members/?username={username}": {
+   "name": "everypony.com",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "evoclub.in.ua/forum/memberlist.php?mode=viewprofile&un={username}": {
+   "name": "evoclub.in.ua",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "exploretalent.com/{username}": {
+   "name": "exploretalent.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "exposedbrickdc.com/forums/users/{username}": {
+   "name": "exposedbrickdc.com/forums",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "f.gp-net.de/@{username}": {
+   "name": "f.gp-net.de",
+   "since": "2026-11-14T10:49:45+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "f.mixergrief.net/members/?username={username}": {
+   "name": "f.mixergrief.net",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "f.reun.de/@{username}": {
+   "name": "f.reun.de",
+   "since": "2026-11-25T13:22:11+00:00",
+   "why": "no reply in time"
+  },
+  "f1-forum.fi/members/?username={username}": {
+   "name": "f1-forum.fi",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "f3.cool/{username}": {
+   "name": "F3.cool",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "fairdataforum.org/u/{username}/summary": {
+   "name": "fairdataforum.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "fansubdb.com/wiki/user:{username}": {
+   "name": "fansubdb.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 500)"
+  },
+  "fcrubin.ru/forum/member.php?username={username}": {
+   "name": "FCRubin",
+   "since": "2026-11-27T12:58:41+00:00",
+   "why": "finds made-up names"
+  },
+  "feddit.bg/u/{username}": {
+   "name": "feddit.bg",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "feddit.fr/u/{username}": {
+   "name": "feddit.fr",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "fedi.yesmap.net/@{username}": {
+   "name": "fedi.yesmap.net",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "femiboard.com/members/?username={username}": {
+   "name": "femiboard.com",
+   "since": "2026-11-21T11:35:54+00:00",
+   "why": "finds made-up names"
+  },
+  "feminismus.jeannette-hollmann.de/memberlist.php?mode=viewprofile&un={username}": {
+   "name": "feminismus.jeannette-hollmann.de",
+   "since": "2026-11-25T13:22:11+00:00",
+   "why": "no reply in time"
+  },
+  "fengyuit.com/home.php?mod=space&username={username}": {
+   "name": "fengyuit.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "ffrtt.ru/forum/memberlist.php?mode=viewprofile&un={username}": {
+   "name": "ffrtt.ru/forum",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "no reply in time"
+  },
+  "findout.channel.org/@{username}": {
+   "name": "findout.channel.org",
+   "since": "2026-11-24T14:07:58+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "flasher.ru/forum/member.php?username={username}": {
+   "name": "flasher.ru/forum",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "finds made-up names"
+  },
+  "flightsimulatorshow.com/user/{username}": {
+   "name": "flightsimulatorshow.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "flirtmee.nl/profiel/profile/{username}": {
+   "name": "Flirtmee",
+   "since": "2026-12-04T04:49:51+00:00",
+   "why": "no reply in time"
+  },
+  "flutterforum.org/u/{username}": {
+   "name": "flutterforum.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 500)"
+  },
+  "followmedoitbbs.com/home.php?mod=space&username={username}": {
+   "name": "followmedoitbbs.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "followus.com/{username}": {
+   "name": "followus.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "fonttalk.com/u/{username}/summary": {
+   "name": "fonttalk.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "for-bit.com/members/?username={username}": {
+   "name": "for-bit.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "forex-bitcoin.com/member.php?username={username}": {
+   "name": "forex-bitcoin.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forextips.com/forums/users/{username}": {
+   "name": "forextips.com/forums",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forge.iw4x.io/{username}": {
+   "name": "forge.iw4x.io",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "forge.katzen.cafe/{username}": {
+   "name": "forge.katzen.cafe",
+   "since": "2026-11-18T12:07:05+00:00",
+   "why": "no reply in time"
+  },
+  "forgejo-alt.now8.ru/{username}": {
+   "name": "forgejo-alt.now8.ru",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forgejo.thomasboom.com/{username}": {
+   "name": "forgejo.thomasboom.com",
+   "since": "2026-12-05T12:31:48+00:00",
+   "why": "finds made-up names"
+  },
+  "foro.autoescala.net/members/?username={username}": {
+   "name": "foro.autoescala.net",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "foro.biwenger.com/members/?username={username}": {
+   "name": "foro.biwenger.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "foro125.com/members/?username={username}": {
+   "name": "foro125.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "foroact.com/members/?username={username}": {
+   "name": "foroact.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "forobeta.com/members/?username={username}": {
+   "name": "forobeta.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "forocoin.net/members/?username={username}": {
+   "name": "forocoin.net",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "foroderelojes.es/members/?username={username}": {
+   "name": "foroderelojes.es",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "foroelectricidad.net/members/?username={username}": {
+   "name": "foroelectricidad.net",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "forohot.com/members/?username={username}": {
+   "name": "forohot.com",
+   "since": "2026-11-21T11:35:54+00:00",
+   "why": "finds made-up names"
+  },
+  "foromotos.net/members/?username={username}": {
+   "name": "foromotos.net",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "foropuros.com/members/?username={username}": {
+   "name": "foropuros.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "foros.manerasdevivir.com/u/{username}/summary": {
+   "name": "foros.manerasdevivir.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum-bet.com/members/?username={username}": {
+   "name": "forum-bet.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "forum-dev.securityzone.vn/members/?username={username}": {
+   "name": "forum-dev.securityzone.vn",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "forum-mechanika.pl/members/?username={username}": {
+   "name": "forum-mechanika.pl",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "forum-ukraina.net/members/?username={username}": {
+   "name": "forum-ukraina.net",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum-voiliers-amel.net/u/{username}/summary": {
+   "name": "forum-voiliers-amel.net",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum-volgograd.ru/members/?username={username}": {
+   "name": "Volgograd Forum",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "forum.4infra.com.br/u/{username}/summary": {
+   "name": "forum.4infra.com.br",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.4r3.net/members/?username={username}": {
+   "name": "forum.4r3.net",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.alfaholicy.org/members/?username={username}": {
+   "name": "forum.alfaholicy.org",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.artinvestment.ru/member.php?username={username}": {
+   "name": "artinvestment",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "no reply in time"
+  },
+  "forum.authing.com/u/{username}/summary": {
+   "name": "forum.authing.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.autosmsf.com.au/u/{username}/summary": {
+   "name": "forum.autosmsf.com.au",
+   "since": "2026-11-21T11:35:54+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.benchmark.rs/members/?username={username}": {
+   "name": "forum.benchmark.rs",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.beobuild.rs/members/?username={username}": {
+   "name": "forum.beobuild.rs",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.biotechvana.com/u/{username}": {
+   "name": "forum.biotechvana.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.bmrp.rs/members/?username={username}": {
+   "name": "forum.bmrp.rs",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.bratsk.org/member.php?username={username}": {
+   "name": "Bratsk Forum",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "forum.chinesepod.com/u/{username}/summary": {
+   "name": "forum.chinesepod.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.chroniques-mondesoublies.com/memberlist.php?mode=viewprofile&un={username}": {
+   "name": "forum.chroniques-mondesoublies.com",
+   "since": "2026-11-20T12:07:03+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "forum.cobearn.fr/u/{username}/summary": {
+   "name": "forum.cobearn.fr",
+   "since": "2026-11-24T14:07:58+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "forum.comcept.eu/memberlist.php?mode=viewprofile&un={username}": {
+   "name": "forum.comcept.eu",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "forum.console-tribe.com/members/?username={username}": {
+   "name": "forum.console-tribe.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.cultureco.com/members/?username={username}": {
+   "name": "forum.cultureco.com",
+   "since": "2026-11-14T10:49:45+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.cz.forgeofempires.com/members/?username={username}": {
+   "name": "forum.cz.forgeofempires.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.decred.org/members/?username={username}": {
+   "name": "forum.decred.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.delta-h.de/memberlist.php?username={username}": {
+   "name": "forum.delta-h.de",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.directingacrossdistance.com/u/{username}/summary": {
+   "name": "forum.directingacrossdistance.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.divokekmeny.cz/members/?username={username}": {
+   "name": "forum.divokekmeny.cz",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.dmec.vn/members/?username={username}": {
+   "name": "forum.dmec.vn",
+   "since": "2026-11-16T11:54:56+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.elektrolab.eu/members/?username={username}": {
+   "name": "forum.elektrolab.eu",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.elkaisar.com/members/?username={username}": {
+   "name": "forum.elkaisar.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.elvees.com/u/{username}/summary": {
+   "name": "forum.elvees.com",
+   "since": "2026-11-21T11:35:54+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.fahrgastbeirat-vbn.de/memberlist.php?username={username}": {
+   "name": "forum.fahrgastbeirat-vbn.de",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.firstplanscifi.com/u/{username}": {
+   "name": "forum.firstplanscifi.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.gamelab.zone/u/{username}/summary": {
+   "name": "forum.gamelab.zone",
+   "since": "2026-11-21T11:35:54+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.gamevn.com/members/?username={username}": {
+   "name": "forum.gamevn.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.gong.bg/memberlist.php?username={username}": {
+   "name": "forum.gong.bg",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.greenday.fm/u/{username}": {
+   "name": "forum.greenday.fm",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "forum.helioschain.network/u/{username}/summary": {
+   "name": "forum.helioschain.network",
+   "since": "2026-11-18T12:07:05+00:00",
+   "why": "connection failed"
+  },
+  "forum.hpc.odu.edu/u/{username}/summary": {
+   "name": "forum.hpc.odu.edu",
+   "since": "2026-11-21T11:35:54+00:00",
+   "why": "connection failed"
+  },
+  "forum.iinkor.com/members/?username={username}": {
+   "name": "forum.iinkor.com",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.indiedev.lt/u/{username}/summary": {
+   "name": "forum.indiedev.lt",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "forum.informaticagames.com/members/?username={username}": {
+   "name": "forum.informaticagames.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.invictauo.com/u/{username}": {
+   "name": "forum.invictauo.com",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "no reply in time"
+  },
+  "forum.jambox.ru/members/?username={username}": {
+   "name": "Forum.jambox.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.jscourse.com/u/{username}/summary": {
+   "name": "forum.jscourse.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "forum.kreis-nordstadt.de/u/{username}": {
+   "name": "forum.kreis-nordstadt.de",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.kubiparts.cz/u/{username}": {
+   "name": "forum.kubiparts.cz",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "forum.kursknet.ru/memberlist.php?username={username}": {
+   "name": "kursknet",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "forum.laraider.com/memberlist.php?mode=viewprofile&un={username}": {
+   "name": "forum.laraider.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.lionardosworkshop.com/u/{username}": {
+   "name": "forum.lionardosworkshop.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.lvivport.com/members/?username={username}": {
+   "name": "forum.lvivport.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.maoshan73.com.hk/home.php?mod=space&username={username}": {
+   "name": "forum.maoshan73.com.hk",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.meter.io/u/{username}/summary": {
+   "name": "forum.meter.io",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "forum.misa.vn/members/?username={username}": {
+   "name": "forum.misa.vn",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "forum.mmcs.sfedu.ru/u/{username}": {
+   "name": "forum.mmcs.sfedu.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "forum.mockaroo.com/u/{username}/summary": {
+   "name": "forum.mockaroo.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.mohaddis.com/members/?username={username}": {
+   "name": "forum.mohaddis.com",
+   "since": "2026-12-04T04:49:51+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.moseta.eu/index.php?app=core&module=search&controller=search&type=core_members&q={username}": {
+   "name": "forum.moseta.eu",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.motorguia.net/members/?username={username}": {
+   "name": "forum.motorguia.net",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.mycontroller.org/user/{username}": {
+   "name": "forum.mycontroller.org",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "connection failed"
+  },
+  "forum.myjane.ru/profile.php?mode=viewprofile&u={username}": {
+   "name": "Myjane",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.namino.cc/u/{username}/summary": {
+   "name": "forum.namino.cc",
+   "since": "2026-11-22T11:52:21+00:00",
+   "why": "connection failed"
+  },
+  "forum.neformat.com.ua/members/?username={username}": {
+   "name": "forum.neformat.com.ua",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.netzwerk-rauchen.de/memberlist.php?username={username}": {
+   "name": "forum.netzwerk-rauchen.de",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.norbrygg.no/members/?username={username}": {
+   "name": "forum.norbrygg.no",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.onerp.hu/members/?username={username}": {
+   "name": "forum.onerp.hu",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.participatoryeconomy.org/u/{username}/summary": {
+   "name": "forum.participatoryeconomy.org",
+   "since": "2026-11-25T13:22:11+00:00",
+   "why": "connection failed"
+  },
+  "forum.percussa.com/u/{username}/summary": {
+   "name": "forum.percussa.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.pglzone.net/members/?username={username}": {
+   "name": "forum.pglzone.net",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.plancker.org/u/{username}/summary": {
+   "name": "forum.plancker.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.plemiona.pl/members/?username={username}": {
+   "name": "forum.plemiona.pl",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.polymech.info/u/{username}/summary": {
+   "name": "forum.polymech.info",
+   "since": "2026-11-18T12:07:05+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.projectnxt.no/members/?username={username}": {
+   "name": "forum.projectnxt.no",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.qingqishi.com/u/{username}/summary": {
+   "name": "forum.qingqishi.com",
+   "since": "2026-11-20T12:07:03+00:00",
+   "why": "host name does not resolve"
+  },
+  "forum.radioenge.com.br/u/{username}/summary": {
+   "name": "forum.radioenge.com.br",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "forum.rmnt.ru/members/?username={username}": {
+   "name": "forum.rmnt.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "forum.ronzheimer.tv/u/{username}": {
+   "name": "forum.ronzheimer.tv",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "no reply in time"
+  },
+  "forum.rovmaker.cn/u/{username}/summary": {
+   "name": "forum.rovmaker.cn",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.seo-portal.de/members/?username={username}": {
+   "name": "forum.seo-portal.de",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.shanniiwrites.com/u/{username}/summary.json": {
+   "name": "ShaniiWrites",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "forum.sk.forgeofempires.com/members/?username={username}": {
+   "name": "forum.sk.forgeofempires.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.sketchfab.com/u/{username}/summary": {
+   "name": "forum.sketchfab.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.slavacrp.ru/members/?username={username}": {
+   "name": "forum.slavacrp.ru",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.softlab.vn/members/?username={username}": {
+   "name": "forum.softlab.vn",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.spacewind.games/member.php?username={username}": {
+   "name": "forum.spacewind.games",
+   "since": "2026-12-04T04:49:51+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.stanthecaddy.com/u/{username}/summary": {
+   "name": "forum.stanthecaddy.com",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.swiftbook.ru/u/{username}/summary": {
+   "name": "swiftbook",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.swiftreporter.com/u/{username}/summary": {
+   "name": "forum.swiftreporter.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "forum.the-west.hu/members/?username={username}": {
+   "name": "forum.the-west.hu",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.the-west.it/members/?username={username}": {
+   "name": "forum.the-west.it",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.thegreattranslationgame.com/u/{username}/summary": {
+   "name": "forum.thegreattranslationgame.com",
+   "since": "2026-11-18T12:07:05+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.tks.ru/member.php?username={username}": {
+   "name": "tks",
+   "since": "2026-11-24T14:07:58+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.ubuntu-it.org/memberlist.php?username={username}": {
+   "name": "forum.ubuntu-it.org",
+   "since": "2026-11-17T12:16:02+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.usp.game.dev.br/u/{username}/summary": {
+   "name": "forum.usp.game.dev.br",
+   "since": "2026-11-19T12:07:54+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "forum.velomania.ru/member.php?username={username}": {
+   "name": "Velomania",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "forum.westeroscraft.com/members/?username={username}": {
+   "name": "forum.westeroscraft.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 526)"
+  },
+  "forum.wotanks.com/member.php/?username={username}": {
+   "name": "WorlfOfTanksForum",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "forum.x-cgart.com/u/{username}": {
+   "name": "forum.x-cgart.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.xlegio.ru/members/?username={username}": {
+   "name": "forum.xlegio.ru",
+   "since": "2026-11-27T12:58:41+00:00",
+   "why": "no reply in time"
+  },
+  "forum.yazbel.com/u/{username}/summary": {
+   "name": "Yazbel",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forum.yucts.com/members/?username={username}": {
+   "name": "forum.yucts.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "forumbebas.com/u/{username}": {
+   "name": "forumbebas.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "forumfeminarum.nl/u/{username}/summary": {
+   "name": "forumfeminarum.nl",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forumjunkies.com/index.php?action=profile;user={username}": {
+   "name": "forumjunkies.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forumodua.com/member.php?username={username}": {
+   "name": "ForumOdUa",
+   "since": "2026-11-21T11:35:54+00:00",
+   "why": "finds made-up names"
+  },
+  "forums.bluemoon-mcfc.co.uk/members/?username={username}": {
+   "name": "Forums-bluemoon-mcfc",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "forums.dds6qkxpwdeubwucdiaord2xgbbeyds25rbsgr73tbfpqpt4a6vjwsyd.onion/u/{username}/summary": {
+   "name": "Whonix Forum Tor",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "forums.grandstream.com/u/{username}/summary": {
+   "name": "forums.grandstream.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forums.jag-lovers.org/u/{username}/summary": {
+   "name": "forums.jag-lovers.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "forums.kingdomsofheckfire.com/members/?username={username}": {
+   "name": "forums.kingdomsofheckfire.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "forums.liverpoolfc.com/members/?username={username}": {
+   "name": "LiverpoolFC",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "forums.riftgame.com/members/{username}.html": {
+   "name": "Riftgame",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "forums.sumy.ua/members/?username={username}": {
+   "name": "forums.sumy.ua",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "forums.theanimenetwork.com/u/{username}": {
+   "name": "forums.theanimenetwork.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "forumsi.org/member.php?username={username}": {
+   "name": "Forumsi",
+   "since": "2026-12-05T12:31:48+00:00",
+   "why": "finds made-up names"
+  },
+  "forumswimming.ru/index/8-0-{username}": {
+   "name": "SwimmingForum",
+   "since": "2026-11-19T12:07:54+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "fotoclubcelle.it/u/{username}": {
+   "name": "fotoclubcelle.it",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "fpvua.org/members/?username={username}": {
+   "name": "fpvua.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "fra.kt.al/@{username}": {
+   "name": "fra.kt.al",
+   "since": "2026-11-22T11:52:21+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "free-otvet.ru/user/{username}_zn": {
+   "name": "free-otvet.ru",
+   "since": "2026-11-13T11:24:44+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "free-pass.ru/index/8-0-{username}": {
+   "name": "free-pass.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "friendfinder.com/profile/{username}": {
+   "name": "FriendFinder",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "friendica.gidikroon.eu/profile/{username}": {
+   "name": "friendica.gidikroon.eu",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "friendica.waldstepperbu.de/profile/{username}": {
+   "name": "friendica.waldstepperbu.de",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "fullhub.ru/forum/members/?username={username}": {
+   "name": "Fullhub",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "futuresight.org/forums/users/{username}": {
+   "name": "futuresight.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "fuzzy.art/@{username}": {
+   "name": "fuzzy.art",
+   "since": "2026-11-25T13:22:11+00:00",
+   "why": "host name does not resolve"
+  },
+  "gamepvps.com/members/?username={username}": {
+   "name": "gamepvps.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "gamesubject.com/{username}": {
+   "name": "Gamesubject",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 521)"
+  },
+  "gdbrowser.com/u/{username}": {
+   "name": "GDBrowser",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "server error (HTTP 500)"
+  },
+  "gearheadwiki.com/wiki/user:{username}": {
+   "name": "gearheadwiki.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "geekdoing.com/members/?username={username}": {
+   "name": "Geekdoing",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "genesis-epoch.com/forum/members/?username={username}": {
+   "name": "genesis-epoch.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "geowebforum.ch/u/{username}/summary": {
+   "name": "geowebforum.ch",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "gerbilwiki.nl/index.php/user:{username}": {
+   "name": "gerbilwiki.nl/index.php",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "gg-izi.ru/user/{username}": {
+   "name": "GGIZI",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "giaicuunongdan.com/members/?username={username}": {
+   "name": "giaicuunongdan.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "gigagit.eu/{username}": {
+   "name": "gigagit.eu",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "gigbucks.com/user/{username}": {
+   "name": "Gigbucks",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "git.adelielinux.org/{username}": {
+   "name": "git.adelielinux.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "git.apptivise.net/{username}": {
+   "name": "git.apptivise.net",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "git.aquila-consortium.org/{username}": {
+   "name": "git.aquila-consortium.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "git.bitmycode.com/{username}": {
+   "name": "git.bitmycode.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "git.callial.com/{username}": {
+   "name": "git.callial.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "git.catgirls.asia/{username}": {
+   "name": "git.catgirls.asia",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "no reply in time"
+  },
+  "git.cboss.xyz/{username}": {
+   "name": "git.cboss.xyz",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "git.cheetah.cat/{username}": {
+   "name": "git.cheetah.cat",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "git.coldspire.com/{username}": {
+   "name": "git.coldspire.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "git.cooltux.net/{username}": {
+   "name": "git.cooltux.net",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "git.cpxengine.com/{username}": {
+   "name": "git.cpxengine.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "git.cromer.cl/{username}": {
+   "name": "git.cromer.cl",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "git.csic.es/{username}": {
+   "name": "git.csic.es",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "git.dillerdigital.com/{username}": {
+   "name": "git.dillerdigital.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "git.f4e.lol/{username}": {
+   "name": "git.f4e.lol",
+   "since": "2026-11-16T11:54:56+00:00",
+   "why": "connection failed"
+  },
+  "git.fairkom.net/{username}": {
+   "name": "git.fairkom.net",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "git.fsim-ev.de/{username}": {
+   "name": "git.fsim-ev.de",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "no reply in time"
+  },
+  "git.fsmpi.rwth-aachen.de/{username}": {
+   "name": "git.fsmpi.rwth-aachen.de",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "git.gibonuddevalla.se/{username}": {
+   "name": "git.gibonuddevalla.se",
+   "since": "2026-11-17T12:16:02+00:00",
+   "why": "connection failed"
+  },
+  "git.halfakop.ru/{username}": {
+   "name": "git.halfakop.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "git.heng04.online/{username}": {
+   "name": "git.heng04.online",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "git.hpc.odu.edu/{username}": {
+   "name": "git.hpc.odu.edu",
+   "since": "2026-11-21T11:35:54+00:00",
+   "why": "connection failed"
+  },
+  "git.inotfail.com/{username}": {
+   "name": "git.inotfail.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "git.kantos.pl/{username}": {
+   "name": "git.kantos.pl",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "git.kingishu.lol/{username}": {
+   "name": "git.kingishu.lol",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "git.loneyu.top/{username}": {
+   "name": "git.loneyu.top",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "git.magicany.cc/{username}": {
+   "name": "git.magicany.cc",
+   "since": "2026-11-19T12:07:54+00:00",
+   "why": "no reply in time"
+  },
+  "git.maglab.space/{username}": {
+   "name": "git.maglab.space",
+   "since": "2026-11-21T11:35:54+00:00",
+   "why": "no reply in time"
+  },
+  "git.minecraftlegacy.com/{username}": {
+   "name": "git.minecraftlegacy.com",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "server error (HTTP 500)"
+  },
+  "git.mzte.de/{username}": {
+   "name": "git.mzte.de",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "no reply in time"
+  },
+  "git.neunzweinull.com/{username}": {
+   "name": "git.neunzweinull.com",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "git.nkynky.com/{username}": {
+   "name": "git.nkynky.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "git.nwex.de/{username}": {
+   "name": "git.nwex.de",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "git.perrocarril.com/{username}": {
+   "name": "git.perrocarril.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "git.pingtap.de/{username}": {
+   "name": "git.pingtap.de",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "git.pkg.cx/{username}": {
+   "name": "git.pkg.cx",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "no reply in time"
+  },
+  "git.privatepractice.app/{username}": {
+   "name": "git.privatepractice.app",
+   "since": "2026-11-13T11:24:44+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "git.riquer.fr/{username}": {
+   "name": "git.riquer.fr",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "git.schneider-hosting.de/{username}": {
+   "name": "git.schneider-hosting.de",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "git.sh.cvut.cz/{username}": {
+   "name": "git.sh.cvut.cz",
+   "since": "2026-11-20T12:07:03+00:00",
+   "why": "no reply in time"
+  },
+  "git.tilde.town/{username}": {
+   "name": "git.tilde.town",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "git.tomans.ru/{username}": {
+   "name": "git.tomans.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "git.tsl3060.com/{username}": {
+   "name": "git.tsl3060.com",
+   "since": "2026-11-20T12:07:03+00:00",
+   "why": "connection failed"
+  },
+  "git.xn--h0tz3pbwicp3b.com/{username}": {
+   "name": "git.xn--h0tz3pbwicp3b.com",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "gitea.aistudy666.com/{username}": {
+   "name": "gitea.aistudy666.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "gitea.amine-bouabdallaoui.fr/{username}": {
+   "name": "gitea.amine-bouabdallaoui.fr",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "gitea.bydata.com/{username}": {
+   "name": "gitea.bydata.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "gitea.d-robotics.cc/{username}": {
+   "name": "gitea.d-robotics.cc",
+   "since": "2026-11-20T12:07:03+00:00",
+   "why": "no reply in time"
+  },
+  "gitea.engen.priv.no/{username}": {
+   "name": "gitea.engen.priv.no",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "gitea.fhgr.ch/{username}": {
+   "name": "gitea.fhgr.ch",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "no reply in time"
+  },
+  "gitea.habales.de/{username}": {
+   "name": "gitea.habales.de",
+   "since": "2026-11-19T12:07:54+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "gitea.kam-info.com/{username}": {
+   "name": "gitea.kam-info.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "gitea.ndda.fr/{username}": {
+   "name": "gitea.ndda.fr",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "gitea.thatqhu.top/{username}": {
+   "name": "gitea.thatqhu.top",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 530)"
+  },
+  "gitea.youb.fr/{username}": {
+   "name": "gitea.youb.fr",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "gitlab.abinit.org/{username}": {
+   "name": "gitlab.abinit.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "gitlab.computer.surgery/{username}": {
+   "name": "gitlab.computer.surgery",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "gitlab.cs.unh.edu/{username}": {
+   "name": "gitlab.cs.unh.edu",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "gitlab.cse.iitb.ac.in/{username}": {
+   "name": "gitlab.cse.iitb.ac.in",
+   "since": "2026-11-19T12:07:54+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "gitlab.emi.u-bordeaux.fr/{username}": {
+   "name": "gitlab.emi.u-bordeaux.fr",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "no reply in time"
+  },
+  "gitlab.fatcat.tw/{username}": {
+   "name": "gitlab.fatcat.tw",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "gitlab.fem-net.de/{username}": {
+   "name": "gitlab.fem-net.de",
+   "since": "2026-11-23T13:21:02+00:00",
+   "why": "connection failed"
+  },
+  "gitlab.inf.uni-konstanz.de/{username}": {
+   "name": "gitlab.inf.uni-konstanz.de",
+   "since": "2026-11-19T12:07:54+00:00",
+   "why": "no reply in time"
+  },
+  "gitlab.isae-supaero.fr/{username}": {
+   "name": "gitlab.isae-supaero.fr",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "gitlab.ispras.ru/{username}": {
+   "name": "gitlab.ispras.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "gitlab.mai.ru/{username}": {
+   "name": "gitlab.mai.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "gitlab.mapcard.pro/{username}": {
+   "name": "gitlab.mapcard.pro",
+   "since": "2026-11-19T12:07:54+00:00",
+   "why": "no reply in time"
+  },
+  "gitlab.science.mcgill.ca/{username}": {
+   "name": "gitlab.science.mcgill.ca",
+   "since": "2026-11-19T12:07:54+00:00",
+   "why": "connection failed"
+  },
+  "gitlab.slu.cz/{username}": {
+   "name": "gitlab.slu.cz",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "gitlab.trevenque.es/{username}": {
+   "name": "gitlab.trevenque.es",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "gitlab.uni-rostock.de/{username}": {
+   "name": "gitlab.uni-rostock.de",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "goputas.com/members/?username={username}": {
+   "name": "goputas.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "goroskop.ucoz.ua/index/8-0-{username}": {
+   "name": "goroskop.ucoz.ua",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "gov.balanced.network/u/{username}/summary": {
+   "name": "gov.balanced.network",
+   "since": "2026-11-22T11:52:21+00:00",
+   "why": "host name does not resolve"
+  },
+  "gov.onbeam.com/u/{username}/summary": {
+   "name": "gov.onbeam.com",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "graphicdesignforum.com/u/{username}/summary": {
+   "name": "graphicdesignforum.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "gta5byte.de/members/?username={username}": {
+   "name": "gta5byte.de",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "no reply in time"
+  },
+  "gw.xxwy.vip/u/{username}": {
+   "name": "gw.xxwy.vip",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "hackdoor.org/u/{username}": {
+   "name": "hackdoor.org",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "hairlossgr.com/forum/members/?username={username}": {
+   "name": "hairlossgr.com/forum",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "finds made-up names"
+  },
+  "hall.0g.ai/u/{username}/summary": {
+   "name": "hall.0g.ai",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "host name does not resolve"
+  },
+  "hamdardi.net/member.php?username={username}": {
+   "name": "hamdardi.net",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "no reply in time"
+  },
+  "haochimusic.com/members/?username={username}": {
+   "name": "haochimusic.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "hashnode.com/@{username}": {
+   "name": "Hashnode",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "hcmlbb.com/home.php?mod=space&username={username}": {
+   "name": "hcmlbb.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "hdtv.com.pl/members/?username={username}": {
+   "name": "hdtv.com.pl",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "hello-hongkong.com/home.php?mod=space&username={username}": {
+   "name": "hello-hongkong.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "hevc-club.ucoz.net/index/8-0-{username}": {
+   "name": "hevc-club.ucoz.net",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "highlandlivestream.com/a/{username}": {
+   "name": "highlandlivestream.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "highway.ttobot.kr/@{username}": {
+   "name": "highway.ttobot.kr",
+   "since": "2026-11-23T13:21:02+00:00",
+   "why": "no reply in time"
+  },
+  "hilfe.uni-paderborn.de/user:{username}": {
+   "name": "hilfe.uni-paderborn.de",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "histomil.com/members/?username={username}": {
+   "name": "histomil.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "hiveblocks.com/@{username}": {
+   "name": "hiveblocks.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "hls.yunuo.xyz/home.php?mod=space&username={username}": {
+   "name": "hls.yunuo.xyz",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "hoinhomspa.com/members/?username={username}": {
+   "name": "hoinhomspa.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "hoinhomspa.net/members/?username={username}": {
+   "name": "hoinhomspa.net",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "homeidea.ru/index.php?action=profile;user={username}": {
+   "name": "homeidea.ru",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "hometheaterforum.com/community/members/?username={username}": {
+   "name": "Hometheaterforum",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "horek-samara.ru/index/8-0-{username}": {
+   "name": "horek-samara.ru",
+   "since": "2026-11-22T11:52:21+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "host-hunters.com/members/?username={username}": {
+   "name": "host-hunters.com",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "host name does not resolve"
+  },
+  "hozpitality.com/{username}/profile": {
+   "name": "hozpitality",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "hpi.social/@{username}": {
+   "name": "hpi.social",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "hubpages.com/@{username}": {
+   "name": "HubPages",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "hulkshare.com/{username}": {
+   "name": "HulkShare",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "no reply in time"
+  },
+  "humano.social/@{username}": {
+   "name": "humano.social",
+   "since": "2026-11-29T12:16:11+00:00",
+   "why": "connection failed"
+  },
+  "hunfis.ru/members/{username}": {
+   "name": "hunfis.ru",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "hyprr.com/profile/{username}": {
+   "name": "hyprr.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "hyundaitruckclub.kamrbb.ru/?x=find&f={username}&type=topics&nick=on#top": {
+   "name": "Hyundaitruckclub",
+   "since": "2026-11-18T12:07:05+00:00",
+   "why": "finds made-up names"
+  },
+  "ibf.lv/members/?username={username}": {
+   "name": "ibf.lv",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "imslp.net/wiki/user:{username}": {
+   "name": "imslp.net/wiki",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "indiedev.gg/members/?username={username}": {
+   "name": "indiedev.gg",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "indiepocalypse.social/@{username}": {
+   "name": "indiepocalypse.social",
+   "since": "2026-11-23T13:21:02+00:00",
+   "why": "no reply in time"
+  },
+  "induste.com/members/?username={username}": {
+   "name": "induste.com",
+   "since": "2026-11-19T12:07:54+00:00",
+   "why": "host name does not resolve"
+  },
+  "infobeto.com/members/?username={username}": {
+   "name": "infobeto.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "inkbunny.net/{username}": {
+   "name": "Inkbunny",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "answers a made-up name differently each time"
+  },
+  "instaprofi.ru/profile/{username}": {
+   "name": "instaprofi.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "intoclassics.net/index/8-0-{username}": {
+   "name": "intoclassics.net",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "ipolska.pl/@{username}": {
+   "name": "Ipolska.pl",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "irantk.ir/members/?username={username}": {
+   "name": "irantk.ir",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "ishebang.com/{username}": {
+   "name": "ishebang.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "isnot.online/@{username}": {
+   "name": "isnot.online",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "isuma.tv/members/{username}": {
+   "name": "isuma.tv",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 504)"
+  },
+  "ja.yourpedia.org/wiki/user:{username}": {
+   "name": "ja.yourpedia.org",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "no reply in time"
+  },
+  "jauntygoat.net/@{username}": {
+   "name": "jauntygoat.net",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "connection failed"
+  },
+  "jira.delco.community/members/?username={username}": {
+   "name": "jira.delco.community",
+   "since": "2026-11-18T12:07:05+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "jjk.wiki/home.php?mod=space&username={username}": {
+   "name": "jjk.wiki",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "justbros.xyz/@{username}": {
+   "name": "justbros.xyz",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "jzskj.cn/home.php?mod=space&username={username}": {
+   "name": "jzskj.cn",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "kakata.vn/members/?username={username}": {
+   "name": "kakata.vn",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "karab.in/u/{username}": {
+   "name": "Karab.in",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "kepler.duniter.org/u/{username}/summary": {
+   "name": "kepler.duniter.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "ketogenicforums.com/u/{username}/summary": {
+   "name": "ketogenicforums.com",
+   "since": "2026-11-21T11:35:54+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "khatmenbuwat.org/members/?username={username}": {
+   "name": "khatmenbuwat.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "khuchotroi.com/members/?username={username}": {
+   "name": "khuchotroi.com",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "kinhtexaydung.net/members/?username={username}": {
+   "name": "kinhtexaydung.net",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "finds made-up names"
+  },
+  "kinopchel.lol/index.php?subaction=userinfo&user={username}": {
+   "name": "kinopchel.lol",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "no reply in time"
+  },
+  "kinovir.com/index.php?subaction=userinfo&user={username}": {
+   "name": "kinovir.com",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "no reply in time"
+  },
+  "kotoba.wiki/u/{username}/summary": {
+   "name": "kotoba.wiki",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "krems.social/@{username}": {
+   "name": "krems.social",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "server error (HTTP 500)"
+  },
+  "kuniunet.com/home.php?mod=space&username={username}": {
+   "name": "kuniunet.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "kwai.com/@{username}": {
+   "name": "Kwai",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "kwick.rip/@{username}": {
+   "name": "kwick.rip",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "ladies.zp.ua/memberlist.php?username={username}": {
+   "name": "Ladies",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "laequitacion.com/members/?username={username}": {
+   "name": "laequitacion.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "lakii.com/forum/members/?username={username}": {
+   "name": "lakii.com/forum",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "finds made-up names"
+  },
+  "leakix.net/u/{username}": {
+   "name": "LeakIX",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 500)"
+  },
+  "legenden-von-andor.de/forum/memberlist.php?username={username}": {
+   "name": "legenden-von-andor.de",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "lemfo-russia.ru/index/8-0-{username}": {
+   "name": "lemfo-russia.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "lemmy.1095.me/u/{username}": {
+   "name": "lemmy.1095.me",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "lemmy.almostadatacenter.social/u/{username}": {
+   "name": "lemmy.almostadatacenter.social",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "lemmy.mio19.uk/u/{username}": {
+   "name": "lemmy.mio19.uk",
+   "since": "2026-11-11T11:24:51+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "lemmy.myserv.one/u/{username}": {
+   "name": "lemmy.myserv.one",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "lemmy.world/u/{username}": {
+   "name": "LemmyWorld",
+   "since": "2026-11-17T12:16:02+00:00",
+   "why": "server error (HTTP 500)"
+  },
+  "lemmynsfw.com/u/{username}": {
+   "name": "lemmynsfw.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "letsdance.ro/comunitate/members/?username={username}": {
+   "name": "letsdance.ro/comunitate",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "lexus-forum.pl/memberlist.php?username={username}": {
+   "name": "lexus-forum.pl",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "lia.fail/@{username}": {
+   "name": "lia.fail",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "libreplanet.org/wiki/user:{username}": {
+   "name": "libreplanet.org",
+   "since": "2026-11-27T12:58:41+00:00",
+   "why": "no reply in time"
+  },
+  "librepunk.club/@{username}": {
+   "name": "librepunk.club",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "linkkle.com/{username}": {
+   "name": "Linkkle",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "linux-sunxi.org/user:{username}": {
+   "name": "linux-sunxi.org",
+   "since": "2026-11-13T11:24:44+00:00",
+   "why": "server error (HTTP 521)"
+  },
+  "linuxmint.com.ru/memberlist.php?username={username}": {
+   "name": "LinuxMint",
+   "since": "2026-11-24T14:07:58+00:00",
+   "why": "finds made-up names"
+  },
+  "linuxpip.org/author/{username}": {
+   "name": "linuxpip.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "liveexpert.ru/e/{username}": {
+   "name": "Liveexpert",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "lkforum.ru/member.php?username={username}": {
+   "name": "Lkforum",
+   "since": "2026-12-04T04:49:51+00:00",
+   "why": "no reply in time"
+  },
+  "loghati.net/members/?username={username}": {
+   "name": "loghati.net",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "lokalhistoriewiki.no/wiki/user:{username}": {
+   "name": "lokalhistoriewiki.no",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "lostwaves.wiki/wiki/user:{username}": {
+   "name": "lostwaves.wiki",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "lt.harding.dev/u/{username}": {
+   "name": "lt.harding.dev",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "luanshi.net/home.php?mod=space&username={username}": {
+   "name": "luanshi.net",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "ma.diacrown.com/@{username}": {
+   "name": "ma.diacrown.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "macmini-forum.de/u/{username}/summary": {
+   "name": "macmini-forum.de",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "maga-chat.com/{username}": {
+   "name": "Maga-Chat",
+   "since": "2026-11-24T14:07:58+00:00",
+   "why": "finds made-up names"
+  },
+  "mail.clbcaravan.com/members/?username={username}": {
+   "name": "mail.clbcaravan.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "mail.i520marry.org/home.php?mod=space&username={username}": {
+   "name": "mail.i520marry.org",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "mail.marry530.com/home.php?mod=space&username={username}": {
+   "name": "mail.marry530.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "mail.nasekouki.co.jp/{username}": {
+   "name": "mail.nasekouki.co.jp",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "mail.okaywan.com/home.php?mod=space&username={username}": {
+   "name": "mail.okaywan.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "majiangame.com/u/{username}/summary": {
+   "name": "majiangame.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "majianhule8.com/u/{username}/summary": {
+   "name": "majianhule8.com",
+   "since": "2026-11-21T11:35:54+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "malaysia-forex.com/member.php?username={username}": {
+   "name": "malaysia-forex.com",
+   "since": "2026-11-29T12:16:11+00:00",
+   "why": "no reply in time"
+  },
+  "mander.xyz/u/{username}": {
+   "name": "mander.xyz",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "manjaro.ru/u/{username}": {
+   "name": "manjaro.ru",
+   "since": "2026-11-25T13:22:11+00:00",
+   "why": "no reply in time"
+  },
+  "mapi.yummly.com/mapi/v19/user/{username}": {
+   "name": "Yummly",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "mapify.travel/{username}": {
+   "name": "Mapify.travel",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "maratang.life/@{username}": {
+   "name": "maratang.life",
+   "since": "2026-11-11T11:24:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "massageanywhere.com/profile/{username}": {
+   "name": "Massage Anywhere",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "masto.nobigtech.es/@{username}": {
+   "name": "masto.nobigtech.es",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "mastodon.blackblock.rocks/@{username}": {
+   "name": "mastodon.blackblock.rocks",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "connection failed"
+  },
+  "mastodon.cpurecords.club/@{username}": {
+   "name": "mastodon.cpurecords.club",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "mastodon.satoshishop.de/@{username}": {
+   "name": "mastodon.satoshishop.de",
+   "since": "2026-11-14T10:49:45+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "mastodon.sc07.group/@{username}": {
+   "name": "mastodon.sc07.group",
+   "since": "2026-11-21T11:35:54+00:00",
+   "why": "no reply in time"
+  },
+  "mastodon.xy-space.de/@{username}": {
+   "name": "mastodon.xy-space.de",
+   "since": "2026-11-22T11:52:21+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "mcbbs.app/members/?username={username}": {
+   "name": "mcbbs.app",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "server error (HTTP 500)"
+  },
+  "mcgathering.com/members/?username={username}": {
+   "name": "mcgathering.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "server error (HTTP 500)"
+  },
+  "medyczka.pl/user/{username}": {
+   "name": "Medyczka.pl",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "megamodels.pl/{username}": {
+   "name": "Megamodels.pl",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "megan.cs.uni-tuebingen.de/u/{username}/summary": {
+   "name": "megan.cs.uni-tuebingen.de",
+   "since": "2026-11-14T10:49:45+00:00",
+   "why": "no reply in time"
+  },
+  "megion.net/member.php?username={username}": {
+   "name": "megion.net",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "melon.blue/@{username}": {
+   "name": "melon.blue",
+   "since": "2026-11-19T12:07:54+00:00",
+   "why": "server error (HTTP 521)"
+  },
+  "mesatenista.net/u/{username}/summary": {
+   "name": "mesatenista.net",
+   "since": "2026-11-18T12:07:05+00:00",
+   "why": "server error (HTTP 530)"
+  },
+  "metal-halide.net/index.php?action=profile;user={username}": {
+   "name": "metal-halide.net",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "metam.my/@{username}": {
+   "name": "metam.my",
+   "since": "2026-11-12T11:42:16+00:00",
+   "why": "no reply in time"
+  },
+  "mevideo.host/a/{username}": {
+   "name": "mevideo.host",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "milanworld.net/members/?username={username}": {
+   "name": "milanworld.net",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "milkpudd.ing/@{username}": {
+   "name": "milkpudd.ing",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "minecraftlist.com/players/{username}": {
+   "name": "Minecraftlist",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "miped.ru/user/{username}": {
+   "name": "Miped",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "mir-stalkera.ru/index/8-0-{username}": {
+   "name": "mir-stalkera.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "mir2007.ru/index/8-0-{username}": {
+   "name": "mir2007.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "misskey.04.si/@{username}": {
+   "name": "misskey.04.si",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "misskey.scn-adm1n.f5.si/@{username}": {
+   "name": "misskey.scn-adm1n.f5.si",
+   "since": "2026-11-13T11:24:44+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "misskey.semikoron.work/@{username}": {
+   "name": "misskey.semikoron.work",
+   "since": "2026-11-19T12:07:54+00:00",
+   "why": "server error (HTTP 530)"
+  },
+  "mistoodesa.ucoz.ua/index/8-0-{username}": {
+   "name": "mistoodesa.ucoz.ua",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "mix-best.ucoz.ru/index/8-0-{username}": {
+   "name": "mix-best.ucoz.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "mjbartmon.com/index.php?action=profile;user={username}": {
+   "name": "mjbartmon.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "mk.gregorius.club/@{username}": {
+   "name": "mk.gregorius.club",
+   "since": "2026-11-25T13:22:11+00:00",
+   "why": "host name does not resolve"
+  },
+  "mmomakemoneyonline.net/members/?username={username}": {
+   "name": "mmomakemoneyonline.net",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "finds made-up names"
+  },
+  "mongolianbasketweaving.org/u/{username}": {
+   "name": "mongolianbasketweaving.org",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "monitoringminecraft.ru/player/{username}": {
+   "name": "monitoringminecraft.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "monkeydesk.at/members/?username={username}": {
+   "name": "monkeydesk.at",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "finds made-up names"
+  },
+  "moscherb.ru/index/8-0-{username}": {
+   "name": "moscherb.ru",
+   "since": "2026-11-23T13:21:02+00:00",
+   "why": "no reply in time"
+  },
+  "mstdn.feddit.social/@{username}": {
+   "name": "mstdn.feddit.social",
+   "since": "2026-11-16T11:54:56+00:00",
+   "why": "no reply in time"
+  },
+  "mstdn.taiha.net/@{username}": {
+   "name": "mstdn.taiha.net",
+   "since": "2026-11-24T14:07:58+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "mtberos.com/members/?username={username}": {
+   "name": "mtberos.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "muabanvn.net/members/?username={username}": {
+   "name": "muabanvn.net",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "mundodvd.com/members/?username={username}": {
+   "name": "mundodvd.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "mustodon.kattsu.com/@{username}": {
+   "name": "mustodon.kattsu.com",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "no reply in time"
+  },
+  "muyek.com/home.php?mod=space&username={username}": {
+   "name": "muyek.com",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "server error (HTTP 500)"
+  },
+  "my-question.ru/user/{username}": {
+   "name": "My-question",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "myfootball-1.ucoz.ua/index/8-0-{username}": {
+   "name": "myfootball-1.ucoz.ua",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "n.shifang.work/home.php?mod=space&username={username}": {
+   "name": "n.shifang.work",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "nanowiki.no/wiki/user:{username}": {
+   "name": "nanowiki.no",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "neogranka.com/forum/member.php?username={username}": {
+   "name": "neogranka.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "newf319.com/members/?username={username}": {
+   "name": "newf319.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "news.nyx.net/~{username}": {
+   "name": "news.nyx.net",
+   "since": "2026-11-27T12:58:41+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "ninjakiwi.com/profile/{username}": {
+   "name": "Ninja Kiwi",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "nockflix.com/a/{username}": {
+   "name": "nockflix.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "nocodekorea.org/u/{username}/summary": {
+   "name": "nocodekorea.org",
+   "since": "2026-11-15T11:21:32+00:00",
+   "why": "host name does not resolve"
+  },
+  "nohandsseo.com/forum/memberlist.php?mode=viewprofile&un={username}": {
+   "name": "nohandsseo.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 500)"
+  },
+  "nonton.carakan.id/a/{username}": {
+   "name": "nonton.carakan.id",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "nopnog.co.kr/@{username}": {
+   "name": "nopnog.co.kr",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "nova4life.net/index.php?action=profile;user={username}": {
+   "name": "nova4life.net",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "noxforum.net/index.php?action=profile;user={username}": {
+   "name": "noxforum.net",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "nsnl.vn/members/?username={username}": {
+   "name": "nsnl.vn",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "ntc.party/u/{username}/summary": {
+   "name": "ntc.party",
+   "since": "2026-11-21T11:35:54+00:00",
+   "why": "connection failed"
+  },
+  "ntume.us/u/{username}/summary": {
+   "name": "ntume.us",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "numismatikforum.de/memberlist.php?username={username}": {
+   "name": "numismatikforum.de",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "nurdspace.nl/user:{username}": {
+   "name": "nurdspace.nl",
+   "since": "2026-11-12T11:42:16+00:00",
+   "why": "connection failed"
+  },
+  "ocli.masto.host/@{username}": {
+   "name": "ocli.masto.host",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "offline.by/forum/memberlist.php?username={username}": {
+   "name": "Offline.by",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "okaywan.com/home.php?mod=space&username={username}": {
+   "name": "okaywan.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "oldones.org/index/8-0-{username}": {
+   "name": "oldones.org",
+   "since": "2026-11-20T12:07:03+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "olympistas.org/foro/members/?username={username}": {
+   "name": "olympistas.org/foro",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "finds made-up names"
+  },
+  "omori.wiki/user:{username}": {
+   "name": "omori.wiki",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "opencart.expert/members/?username={username}": {
+   "name": "opencart.expert",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "openmic.social/u/{username}": {
+   "name": "openmic.social",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "openriskcommons.org/u/{username}/summary": {
+   "name": "openriskcommons.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "orbitof.kr/@{username}": {
+   "name": "orbitof.kr",
+   "since": "2026-11-17T12:16:02+00:00",
+   "why": "host name does not resolve"
+  },
+  "orbys.net/{username}": {
+   "name": "Orbys",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "orgvisa.ru/index.php?subaction=userinfo&user={username}": {
+   "name": "orgvisa.ru",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "ortschroniken-mv.de/index.php/user:{username}": {
+   "name": "ortschroniken-mv.de",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "packagist.org/packages/{username}": {
+   "name": "Packagist",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "padrim.com.br/{username}": {
+   "name": "padrim.com.br",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 530)"
+  },
+  "palungjit.org/members/?username={username}": {
+   "name": "palungjit.org",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "panchaforum.top/members/?username={username}": {
+   "name": "panchaforum.top",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "pankreatitu.ucoz.net/index/8-0-{username}": {
+   "name": "pankreatitu.ucoz.net",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "parrotsec-cn.org/u/{username}/summary": {
+   "name": "parrotsec-cn.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 521)"
+  },
+  "pathclub.ru/forum/index.php?action=profile;user={username}": {
+   "name": "pathclub.ru/forum",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "no reply in time"
+  },
+  "paypal.com/paypalme/{username}": {
+   "name": "Paypal",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "pclub.cc/home.php?mod=space&username={username}": {
+   "name": "pclub.cc",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "pds14.ufobe.com/member.php?username={username}": {
+   "name": "pds14.ufobe.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "peertube.openedu.nl/a/{username}": {
+   "name": "peertube.openedu.nl",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "peertube.scottmelvin.co.uk/a/{username}": {
+   "name": "peertube.scottmelvin.co.uk",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "peertube.sozpaed-verein.de/a/{username}": {
+   "name": "peertube.sozpaed-verein.de",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "peertube.unipi.it/a/{username}": {
+   "name": "peertube.unipi.it",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "connection failed"
+  },
+  "penguicon.social/@{username}": {
+   "name": "penguicon.social",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "pensapedia.com/wiki/user:{username}": {
+   "name": "pensapedia.com",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "pgpru.com/proekt/poljzovateli?profile={username}": {
+   "name": "Pgpru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "philosophy.cafe/u/{username}": {
+   "name": "philosophy.cafe",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "phyrexia.ru/@{username}": {
+   "name": "phyrexia.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "pic.puu.cn/home.php?mod=space&username={username}": {
+   "name": "pic.puu.cn",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "piefed.europe.pub/u/{username}": {
+   "name": "piefed.europe.pub",
+   "since": "2026-11-21T11:35:54+00:00",
+   "why": "no reply in time"
+  },
+  "pigeon-vole.fr:443/forum/memberlist.php?mode=viewprofile&un={username}": {
+   "name": "pigeon-vole.fr/forum",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "pk.congshugu.com/home.php?mod=space&username={username}": {
+   "name": "pk.congshugu.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "poast.tv/a/{username}": {
+   "name": "poast.tv",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "no reply in time"
+  },
+  "podsnezhniksad.ucoz.com/index/8-0-{username}": {
+   "name": "podsnezhniksad.ucoz.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "pokepedia.fr/user:{username}": {
+   "name": "pokepedia.fr",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "pol.social/@{username}": {
+   "name": "Pol.social",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "politforums.net/free/profile.php?showuser={username}": {
+   "name": "Politforums",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "politikforum.ru/member.php?username={username}": {
+   "name": "Politikforum",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "polkupyoraily.net/wiki/user:{username}": {
+   "name": "polkupyoraily.net/wiki",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "porscheforum.nl/memberlist.php?username={username}": {
+   "name": "porscheforum.nl",
+   "since": "2026-11-25T13:22:11+00:00",
+   "why": "finds made-up names"
+  },
+  "postmortem.hellominecraft.fr/forum/memberlist.php?mode=viewprofile&un={username}": {
+   "name": "postmortem.hellominecraft.fr/forum",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "pr.bogsnet.com/a/{username}": {
+   "name": "pr.bogsnet.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "praetorians-project.fr/memberlist.php?username={username}": {
+   "name": "praetorians-project.fr",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "pregame.com/members/{username}": {
+   "name": "Pregame",
+   "since": "2026-12-05T12:31:48+00:00",
+   "why": "finds made-up names"
+  },
+  "prismatica.animerpgs.com/members/?username={username}": {
+   "name": "prismatica.animerpgs.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "privorot.club/members/?username={username}": {
+   "name": "privorot.club",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "professionali.ru/~{username}": {
+   "name": "Professionali",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "prog.co.il/members/?username={username}": {
+   "name": "prog.co.il",
+   "since": "2026-12-05T12:31:48+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "programming.dev/u/{username}": {
+   "name": "programming.dev",
+   "since": "2026-11-17T12:16:02+00:00",
+   "why": "server error (HTTP 500)"
+  },
+  "projectdiva.net/community/members/?username={username}": {
+   "name": "projectdiva.net",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "projectdiva.wiki/wiki/user:{username}": {
+   "name": "projectdiva.wiki",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "projex.wiki/wiki/user:{username}": {
+   "name": "projex.wiki",
+   "since": "2026-11-20T12:07:03+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "prose.astral.camp/{username}": {
+   "name": "Prose",
+   "since": "2026-11-15T11:21:32+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "proshkolu.ru/user/{username}": {
+   "name": "Proshkolu",
+   "since": "2026-12-05T12:31:48+00:00",
+   "why": "finds made-up names"
+  },
+  "protodrive.xyz/u/{username}": {
+   "name": "protodrive.xyz",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "prowebber.club/index.php?subaction=userinfo&user={username}": {
+   "name": "prowebber.club",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "prv.pl/osoba/{username}": {
+   "name": "prv.pl",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "no reply in time"
+  },
+  "pskovfaunaclub.ucoz.ru/index/8-0-{username}": {
+   "name": "pskovfaunaclub.ucoz.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "pss-gitlab.math.univ-paris-diderot.fr/{username}": {
+   "name": "pss-gitlab.math.univ-paris-diderot.fr",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "no reply in time"
+  },
+  "pupy.cafe/@{username}": {
+   "name": "pupy.cafe",
+   "since": "2026-11-24T14:07:58+00:00",
+   "why": "no reply in time"
+  },
+  "puru.do.am/index/8-0-{username}": {
+   "name": "puru.do.am",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 500)"
+  },
+  "puzzle-place.com/wiki/user:{username}": {
+   "name": "puzzle-place.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "quantifyapi.avontus.com/u/{username}/summary": {
+   "name": "quantifyapi.avontus.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "questpost.ru/u/{username}": {
+   "name": "questpost.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "quitter.pl/profile/{username}": {
+   "name": "Quitter.pl",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "qzyz2023.cc.cd/u/{username}": {
+   "name": "qzyz2023.cc.cd",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "no reply in time"
+  },
+  "r2.do/@{username}": {
+   "name": "r2.do",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "host name does not resolve"
+  },
+  "radiann6631.xsns.jp/@{username}": {
+   "name": "radiann6631.xsns.jp",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "radiomed.ru/users/{username}": {
+   "name": "Radiomed",
+   "since": "2026-12-04T04:49:51+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "radioscanner.ru/forum/index.php?postername={username}&action=search&searchgo=1": {
+   "name": "Radioscanner",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "answers a made-up name differently each time"
+  },
+  "raovatdalat.vn/members/?username={username}": {
+   "name": "raovatdalat.vn",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "finds made-up names"
+  },
+  "rapforce.net/index/8-0-{username}": {
+   "name": "Rapforce",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "refsheet.net/{username}": {
+   "name": "Refsheet",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "reincarnationforum.com/members/?username={username}": {
+   "name": "Reincarnationforum",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "religions.wiki/index.php/user:{username}": {
+   "name": "religions.wiki",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "server error (HTTP 500)"
+  },
+  "rewa-insights.com/u/{username}/summary": {
+   "name": "rewa-insights.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "ribewiki.dk/da/user:{username}": {
+   "name": "ribewiki.dk",
+   "since": "2026-11-20T12:07:03+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "ridesharingforum.com/u/{username}/summary": {
+   "name": "ridesharingforum.com",
+   "since": "2026-11-21T11:35:54+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "riktigtkaffe.se/members/?username={username}": {
+   "name": "riktigtkaffe.se",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "rogersfam.co/@{username}": {
+   "name": "rogersfam.co",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "rrpforum.duckdns.org/members/?username={username}": {
+   "name": "rrpforum.duckdns.org",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "connection failed"
+  },
+  "ru-sfera.org/members/?username={username}": {
+   "name": "Ru-sfera",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "ruby.dating/en/users/{username}": {
+   "name": "Ruby.dating",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "russianarms.su/index.php?action=profile;user={username}": {
+   "name": "russianarms.su",
+   "since": "2026-12-05T12:31:48+00:00",
+   "why": "no reply in time"
+  },
+  "rustm.pro/members/?username={username}": {
+   "name": "rustm.pro",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "no reply in time"
+  },
+  "sahara.irt-saintexupery.com/{username}": {
+   "name": "sahara.irt-saintexupery.com",
+   "since": "2026-11-23T13:21:02+00:00",
+   "why": "no reply in time"
+  },
+  "samp-rus.com/index/8-0-{username}": {
+   "name": "samp-rus.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "saraacarter.com/author/{username}": {
+   "name": "Saracartershow",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "sawakai.space/@{username}": {
+   "name": "sawakai.space",
+   "since": "2026-11-19T12:07:54+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "scaleforum.ru/member.php?username={username}": {
+   "name": "scaleforum.ru",
+   "since": "2026-12-05T12:31:48+00:00",
+   "why": "no reply in time"
+  },
+  "school-school.ru/user/{username}": {
+   "name": "School-school",
+   "since": "2026-11-24T14:07:58+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "sciax2.it/forum/members/?username={username}": {
+   "name": "sciax2.it",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "connection failed"
+  },
+  "scm.devonline.club/{username}": {
+   "name": "scm.devonline.club",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "server error (HTTP 530)"
+  },
+  "scriptvip.ru/members/?username={username}": {
+   "name": "scriptvip.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "second-apocalypse.com/index.php?action=profile;user={username}": {
+   "name": "second-apocalypse.com",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "securipedia.eu/index.php/user:{username}": {
+   "name": "securipedia.eu/index.php",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "serbianforum.org/members/?username={username}": {
+   "name": "serbianforum.org",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "serenityos.social/@{username}": {
+   "name": "serenityos.social",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "serversupportforum.de/members/?username={username}": {
+   "name": "serversupportforum.de",
+   "since": "2026-12-05T12:31:48+00:00",
+   "why": "finds made-up names"
+  },
+  "sg588.tw/home.php?mod=space&username={username}": {
+   "name": "sg588.tw",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "shanghainianhua.com/home.php?mod=space&username={username}": {
+   "name": "shanghainianhua.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "shanson.org/forum/member.php?username={username}": {
+   "name": "shanson.org/forum",
+   "since": "2026-12-05T12:31:48+00:00",
+   "why": "finds made-up names"
+  },
+  "shapesky.xsns.jp/@{username}": {
+   "name": "shapesky.xsns.jp",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "host name does not resolve"
+  },
+  "shelf.im/{username}": {
+   "name": "Shelf",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "shiachat.com/forum/index.php?app=core&module=search&controller=search&type=core_members&q={username}": {
+   "name": "shiachat.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "shipsecure.cc/{username}": {
+   "name": "shipsecure.cc",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "shipsondesk.info/index/8-0-{username}": {
+   "name": "shipsondesk.info",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "shkola3.3dn.ru/index/8-0-{username}": {
+   "name": "shkola3.3dn.ru",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "sidvind.com/wiki/user:{username}": {
+   "name": "sidvind.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "skyrimforums.org/members/?username={username}": {
+   "name": "Skyrimforums",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "slant.co/users/{username}": {
+   "name": "Slant",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 526)"
+  },
+  "slzszd.club/u/{username}": {
+   "name": "slzszd.club",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "smolhaj.social/@{username}": {
+   "name": "smolhaj.social",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "sms.portalsms.ru/index/8-0-{username}": {
+   "name": "sms.portalsms.ru",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "no reply in time"
+  },
+  "sneed.social/@{username}": {
+   "name": "sneed.social",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "no reply in time"
+  },
+  "snipplr.com/users/{username}": {
+   "name": "snipplr.com",
+   "since": "2026-11-13T11:24:44+00:00",
+   "why": "no reply in time"
+  },
+  "snsnsnya6h3ot563f3p566wuhfoklkg5f62hokdlaqzcaub3gf4xlxyd.onion/{username}": {
+   "name": "Stacker News Tor",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "soc.mldkyt.com/@{username}": {
+   "name": "soc.mldkyt.com",
+   "since": "2026-11-15T11:21:32+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "socadvnet.com/members/?username={username}": {
+   "name": "socadvnet.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "social.3dots.lv/@{username}": {
+   "name": "social.3dots.lv",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "social.abraum.de/profile/{username}": {
+   "name": "social.abraum.de",
+   "since": "2026-11-27T12:58:41+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "social.amateurwire.org/@{username}": {
+   "name": "social.amateurwire.org",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "no reply in time"
+  },
+  "social.coletivos.org/@{username}": {
+   "name": "social.coletivos.org",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "social.cybre.town/@{username}": {
+   "name": "social.cybre.town",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "no reply in time"
+  },
+  "social.khajiit.de/@{username}": {
+   "name": "social.khajiit.de",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "social.phoenixradio1208.com/@{username}": {
+   "name": "social.phoenixradio1208.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "social.restless.systems/@{username}": {
+   "name": "social.restless.systems",
+   "since": "2026-11-20T12:07:03+00:00",
+   "why": "no reply in time"
+  },
+  "social.row-social.de/@{username}": {
+   "name": "social.row-social.de",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "social.snamellit.com/@{username}": {
+   "name": "social.snamellit.com",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "social.still-ai.net/@{username}": {
+   "name": "social.still-ai.net",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "social.theokadas.com/@{username}": {
+   "name": "social.theokadas.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "social.yolo.ventures/@{username}": {
+   "name": "social.yolo.ventures",
+   "since": "2026-11-25T13:22:11+00:00",
+   "why": "host name does not resolve"
+  },
+  "sotonians.com/u/{username}/summary": {
+   "name": "sotonians.com",
+   "since": "2026-11-21T11:35:54+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "soundengine.cn/u/{username}/summary": {
+   "name": "soundengine.cn",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "sources.truenas.cloud/{username}": {
+   "name": "sources.truenas.cloud",
+   "since": "2026-11-16T11:54:56+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "southbayriders.com/forums/members/?username={username}": {
+   "name": "southbayriders.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "southparkz.net/index/8-0-{username}": {
+   "name": "southparkz.net",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "spillforum.no/memberlist.php?username={username}": {
+   "name": "spillforum.no",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "no reply in time"
+  },
+  "sst.hiberworld.com/user/{username}": {
+   "name": "sst.hiberworld.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "starcitizen.name/@{username}": {
+   "name": "starcitizen.name",
+   "since": "2026-11-20T12:07:03+00:00",
+   "why": "host name does not resolve"
+  },
+  "starwarsrp.net/members/?username={username}": {
+   "name": "starwarsrp.net",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "starzen.space/u/{username}/summary": {
+   "name": "starzen.space",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "stellenangebote-forum.de/forum/users/{username}": {
+   "name": "stellenangebote-forum.de",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "stendustriforum.com/members/?username={username}": {
+   "name": "stendustriforum.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "strangeplace.me/@{username}": {
+   "name": "strangeplace.me",
+   "since": "2026-11-19T12:07:54+00:00",
+   "why": "server error (HTTP 521)"
+  },
+  "studio.laoapp.la/a/{username}": {
+   "name": "studio.laoapp.la",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "studygolang.com/user/{username}": {
+   "name": "StudyGolang",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "subanima.net/members/?username={username}": {
+   "name": "subanima.net",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "superpositions.com/u/{username}/summary": {
+   "name": "superpositions.com",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "host name does not resolve"
+  },
+  "sustc.wiki/user:{username}": {
+   "name": "sustc.wiki",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "svenska480klubben.se/forum1/memberlist.php?username={username}": {
+   "name": "svenska480klubben.se",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "swedroid.se/forum/members/?username={username}": {
+   "name": "swedroid.se",
+   "since": "2026-11-23T13:21:02+00:00",
+   "why": "finds made-up names"
+  },
+  "szar.ru/index.php?subaction=userinfo&user={username}": {
+   "name": "szar.ru",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "szmer.info/u/{username}": {
+   "name": "szmer.info",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 500)"
+  },
+  "tabletennisdaily.com/forum/members/?username={username}": {
+   "name": "tabletennisdaily.com/forum",
+   "since": "2026-11-18T12:07:05+00:00",
+   "why": "finds made-up names"
+  },
+  "talk.drugabuse.com/members/?username={username}": {
+   "name": "TalkDrugabuse",
+   "since": "2026-11-23T13:21:02+00:00",
+   "why": "server error (HTTP 530)"
+  },
+  "tbank.ru/invest/social/profile/{username}": {
+   "name": "Tinkoff Invest",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "tbeeb.net/members/?username={username}": {
+   "name": "tbeeb.net",
+   "since": "2026-11-21T11:35:54+00:00",
+   "why": "finds made-up names"
+  },
+  "techbiz.vn/members/?username={username}": {
+   "name": "techbiz.vn",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "telcontarshope.co.uk/members/?username={username}": {
+   "name": "telcontarshope.co.uk",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "tenganw.com/index.php?action=profile;user={username}": {
+   "name": "tenganw.com",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "no reply in time"
+  },
+  "tetrahedron.trisec.se/@{username}": {
+   "name": "tetrahedron.trisec.se",
+   "since": "2026-11-19T12:07:54+00:00",
+   "why": "no reply in time"
+  },
+  "the-wired.club/@{username}": {
+   "name": "the-wired.club",
+   "since": "2026-11-25T13:22:11+00:00",
+   "why": "host name does not resolve"
+  },
+  "theaudioannex.com/forum/members/?username={username}": {
+   "name": "theaudioannex.com/forum",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "themeperch.net/forums/users/{username}": {
+   "name": "themeperch.net",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "theweird.space/@{username}": {
+   "name": "theweird.space",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "thongtinnhatban.net/members/?username={username}": {
+   "name": "thongtinnhatban.net",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "finds made-up names"
+  },
+  "thpedia.org/wiki/user:{username}": {
+   "name": "thpedia.org",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "tic-tac.tv/a/{username}": {
+   "name": "tic-tac.tv",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "tigerfan.com/members/?username={username}": {
+   "name": "tigerfan.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "timxenhanh.autodaily.vn/members/?username={username}": {
+   "name": "timxenhanh.autodaily.vn",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "finds made-up names"
+  },
+  "tirol20.communalconsult.at/index.php?title=user:{username}": {
+   "name": "tirol20.communalconsult.at",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "tnfurs.net/u/{username}/summary": {
+   "name": "tnfurs.net",
+   "since": "2026-11-20T12:07:03+00:00",
+   "why": "no reply in time"
+  },
+  "tollab.sau.edu.jo/u/{username}/summary": {
+   "name": "tollab.sau.edu.jo",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "tonometerbot.com/@/{username}": {
+   "name": "Tonometerbot",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "toolkits.biz/members/?username={username}": {
+   "name": "toolkits.biz",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "topplugin.ru/members/?username={username}": {
+   "name": "topplugin.ru",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "finds made-up names"
+  },
+  "totalwind.net/foro/members/?username={username}": {
+   "name": "totalwind.net/foro",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "finds made-up names"
+  },
+  "totalzone.ru/index.php?action=profile;user={username}": {
+   "name": "totalzone.ru",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "tr.forum.tribalwars2.com/members/?username={username}": {
+   "name": "tr.forum.tribalwars2.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "trailville.com/wiki/user:{username}": {
+   "name": "trailville.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "trakt.tv/users/{username}": {
+   "name": "trakt",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "trance.mk.ua/forum/member.php?username={username}": {
+   "name": "trance.mk.ua/forum",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "traumhaftwohnen.com/members/?username={username}": {
+   "name": "traumhaftwohnen.com",
+   "since": "2026-12-05T12:31:48+00:00",
+   "why": "no reply in time"
+  },
+  "tree-of-souls.net/members/?username={username}": {
+   "name": "tree-of-souls.net",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "tristatetuners.com/forum/member.php?username={username}": {
+   "name": "tristatetuners.com/forum",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "triviawhizz.com/members/{username}": {
+   "name": "triviawhizz.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 500)"
+  },
+  "trollandia.it/members/?username={username}": {
+   "name": "trollandia.it",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "trovo.live/s/{username}": {
+   "name": "Trovo",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "tualim.net/member.php?username={username}": {
+   "name": "tualim.net",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "tube.alda.ms/a/{username}": {
+   "name": "tube.alda.ms",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "tube.xy-space.de/a/{username}": {
+   "name": "tube.xy-space.de",
+   "since": "2026-11-22T11:52:21+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "tulpa.dev/{username}": {
+   "name": "tulpa.dev",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "tuna.voicemod.net/user/{username}": {
+   "name": "Tuna",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 500)"
+  },
+  "turkey-izle-tv.online/index.php?subaction=userinfo&user={username}": {
+   "name": "turkey-izle-tv.online",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "turkrock.com/members/?username={username}": {
+   "name": "turkrock.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "turkru-tvs.online/index.php?subaction=userinfo&user={username}": {
+   "name": "turkru-tvs.online",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "turystyka-gorska.pl/memberlist.php?username={username}": {
+   "name": "turystyka-gorska.pl",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "tv-games.ru/forum/member.php?username={username}": {
+   "name": "Tv-games",
+   "since": "2026-11-17T12:16:02+00:00",
+   "why": "finds made-up names"
+  },
+  "twt.rs/@{username}": {
+   "name": "twt.rs",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "tzsweb.hu/members/?username={username}": {
+   "name": "tzsweb.hu",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "finds made-up names"
+  },
+  "ufopedia.it/user:{username}.html": {
+   "name": "ufopedia.it",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "ukraine.rs/@{username}": {
+   "name": "ukraine.rs",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "ukrelektrik.com/index/8-0-{username}": {
+   "name": "ukrelektrik.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "ultos.de/index.php?title=user:{username}": {
+   "name": "ultos.de",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "ultrasdiary.pl/u/{username}": {
+   "name": "ultrasdiary.pl",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "unanocheenlaopera.com/memberlist.php?username={username}": {
+   "name": "unanocheenlaopera.com",
+   "since": "2026-11-18T12:07:05+00:00",
+   "why": "finds made-up names"
+  },
+  "unibot.net/members/?username={username}": {
+   "name": "unibot.net",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "universocraft.com/members/?username={username}": {
+   "name": "universocraft.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "uob-bh.com/forum/members/?username={username}": {
+   "name": "uob-bh.com/forum",
+   "since": "2026-12-05T12:31:48+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "urduweb.org/mehfil/members/?username={username}": {
+   "name": "urduweb.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "urqowfojqh.de/{username}": {
+   "name": "urqowfojqh.de",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "uvelir.net/member.php?username={username}": {
+   "name": "Uvelir",
+   "since": "2026-12-05T12:31:48+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "vadimbondar.ucoz.ru/index/8-0-{username}": {
+   "name": "vadimbondar.ucoz.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "vamber.ru/author/{username}": {
+   "name": "Vamber",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "velozone.ucoz.ua/index/8-0-{username}": {
+   "name": "velozone.ucoz.ua",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "no reply in time"
+  },
+  "vercel-community-mu.vercel.sh/u/{username}/summary": {
+   "name": "vercel-community-mu.vercel.sh",
+   "since": "2026-11-18T12:07:05+00:00",
+   "why": "finds made-up names"
+  },
+  "video.altnews.in/a/{username}": {
+   "name": "video.altnews.in",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "video.hoopa-nsn.gov/a/{username}": {
+   "name": "video.hoopa-nsn.gov",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "video.imola4.org/a/{username}": {
+   "name": "video.imola4.org",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "video.quibcoding.fr/a/{username}": {
+   "name": "video.quibcoding.fr",
+   "since": "2026-12-01T21:46:52+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "video.umr-cnrm.fr/a/{username}": {
+   "name": "video.umr-cnrm.fr",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "videoforums.ru/member.php?username={username}": {
+   "name": "videoforums.ru",
+   "since": "2026-11-24T14:07:58+00:00",
+   "why": "finds made-up names"
+  },
+  "videos.mgit.io/a/{username}": {
+   "name": "videos.mgit.io",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "virtual-hospital.org/u/{username}/summary": {
+   "name": "virtual-hospital.org",
+   "since": "2026-11-21T11:35:54+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "virtualireland.ru/member.php?username={username}": {
+   "name": "VirtualIreland",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "virtualrealityforum.de/members/?username={username}": {
+   "name": "virtualrealityforum.de",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "finds made-up names"
+  },
+  "vizjer.pl/uzytkownik/{username}": {
+   "name": "Vizjer.pl",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "volkswagen.lviv.ua/members/?username={username}": {
+   "name": "volkswagen.lviv.ua",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "vondoczudoc.de/memberlist.php?username={username}": {
+   "name": "vondoczudoc.de",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "vozer.net/members/?username={username}": {
+   "name": "vozer.net",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "finds made-up names"
+  },
+  "vpn.genol.es/a/{username}": {
+   "name": "vpn.genol.es",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "vsemayki.ru/designer/{username}": {
+   "name": "Vsemayki",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "no reply in time"
+  },
+  "vsme.cc/@{username}": {
+   "name": "vsme.cc",
+   "since": "2026-11-29T12:16:11+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "vuna.no/a/{username}": {
+   "name": "vuna.no",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "waihui8.biz/members/?username={username}": {
+   "name": "waihui8.biz",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "waiweimei.com/members/?username={username}": {
+   "name": "waiweimei.com",
+   "since": "2026-11-18T12:07:05+00:00",
+   "why": "finds made-up names"
+  },
+  "wallz.gg/u/{username}": {
+   "name": "wallz.gg",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "waltons.nodebb.com/user/{username}": {
+   "name": "waltons.nodebb.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "wantugou.com/u/{username}": {
+   "name": "wantugou.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "no reply in time"
+  },
+  "washington.communitynetwork.us/profile/{username}": {
+   "name": "washington.communitynetwork.us",
+   "since": "2026-11-29T12:16:11+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "watch.goodluckgabe.life/a/{username}": {
+   "name": "watch.goodluckgabe.life",
+   "since": "2026-11-12T11:42:16+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "webdien.com/members/?username={username}": {
+   "name": "webdien.com",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "finds made-up names"
+  },
+  "weblogistics.vn/members/?username={username}": {
+   "name": "weblogistics.vn",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "finds made-up names"
+  },
+  "webworker.social/@{username}": {
+   "name": "webworker.social",
+   "since": "2026-11-23T13:21:02+00:00",
+   "why": "no reply in time"
+  },
+  "wellwiki.org/wiki/user:{username}": {
+   "name": "wellwiki.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "wetube.faulconer.org/a/{username}": {
+   "name": "wetube.faulconer.org",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "whackahack.com/foro/members/?username={username}": {
+   "name": "whackahack.com/foro",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "whitetonertransfer.com/support/forum/users/{username}": {
+   "name": "www.whitetonertransfer.com/support",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "server error (HTTP 502)"
+  },
+  "wiki.aapg.org/user:{username}": {
+   "name": "wiki.aapg.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "wiki.delphi-jedi.org/wiki/user:{username}": {
+   "name": "wiki.delphi-jedi.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "wiki.disorient.info/index.php?title=user:{username}": {
+   "name": "wiki.disorient.info",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "no reply in time"
+  },
+  "wiki.freifunk-rheinland.net/wiki/user:{username}": {
+   "name": "wiki.freifunk-rheinland.net",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "wiki.fu-lab.ru/index.php/user:{username}": {
+   "name": "wiki.fu-lab.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "wiki.fusion.ciemat.es/wiki/user:{username}": {
+   "name": "wiki.fusion.ciemat.es",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "wiki.irkutsk.ru/index.php/user:{username}": {
+   "name": "wiki.irkutsk.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "wiki.karlsregion.net/z/user:{username}": {
+   "name": "wiki.karlsregion.net",
+   "since": "2026-12-05T12:31:48+00:00",
+   "why": "no reply in time"
+  },
+  "wiki.kuklopedia.ru/doll/user:{username}": {
+   "name": "wiki.kuklopedia.ru",
+   "since": "2026-11-27T12:58:41+00:00",
+   "why": "connection failed"
+  },
+  "wiki.maisons-paysannes.org/wiki/user:{username}": {
+   "name": "wiki.maisons-paysannes.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "wiki.mch2022.org/user:{username}": {
+   "name": "wiki.mch2022.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "wiki.mipt.ru/index.php?title=user:{username}": {
+   "name": "wiki.mipt.ru",
+   "since": "2026-11-26T13:02:45+00:00",
+   "why": "connection failed"
+  },
+  "wiki.nars2000.org/index.php?title=user:{username}": {
+   "name": "wiki.nars2000.org",
+   "since": "2026-11-29T12:16:11+00:00",
+   "why": "no reply in time"
+  },
+  "wiki.nordugrid.org/wiki/user:{username}": {
+   "name": "wiki.nordugrid.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "wiki.openvz.org/user:{username}": {
+   "name": "wiki.openvz.org",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "wiki.robojackets.org/user:{username}": {
+   "name": "wiki.robojackets.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "wiki.rpgverse.ru/wiki/user:{username}": {
+   "name": "wiki.rpgverse.ru",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "wiki.samygo.tv/index.php?title=user:{username}": {
+   "name": "wiki.samygo.tv",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "wiki.tfes.org/user:{username}": {
+   "name": "wiki.tfes.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "wiki.travellerrpg.com/user:{username}": {
+   "name": "wiki.travellerrpg.com",
+   "since": "2026-11-29T12:16:11+00:00",
+   "why": "no reply in time"
+  },
+  "wiki.urbandead.com/index.php/user:{username}": {
+   "name": "wiki.urbandead.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "wiki.utdx.de/index.php?title=user:{username}": {
+   "name": "wiki.utdx.de",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "wiki.vg/user:{username}": {
+   "name": "Wiki.vg",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "wiki.wolhynien.net/index.php?title=user:{username}": {
+   "name": "wiki.wolhynien.net",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "wikifantaeuropa.altervista.org/index.php?title=user:{username}": {
+   "name": "wikifantaeuropa.altervista.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "wikisofia.cz/wiki/user:{username}": {
+   "name": "wikisofia.cz/wiki",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "wikizilla.org/wiki/user:{username}": {
+   "name": "wikizilla.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "wjtex.cn/home.php?mod=space&username={username}": {
+   "name": "wjtex.cn",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "wmadol.com/home.php?mod=space&username={username}": {
+   "name": "wmadol.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "worldflyingcommunity.com/u/{username}/summary": {
+   "name": "worldflyingcommunity.com",
+   "since": "2026-11-21T11:35:54+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "worldofplayers.ru/members/?username={username}": {
+   "name": "Worldofplayers",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  },
+  "writingforums.org/members/?username={username}": {
+   "name": "writingforums.org",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "ww2f.com/members/?username={username}": {
+   "name": "ww2f.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "server error (HTTP 503)"
+  },
+  "x-cgart.com/u/{username}": {
+   "name": "x-cgart.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "xffa.ir/members/?username={username}": {
+   "name": "xffa.ir",
+   "since": "2026-11-18T12:07:05+00:00",
+   "why": "finds made-up names"
+  },
+  "xn----7sbcctevcqafop1aviko5l.xn--p1ai/index/8-0-{username}": {
+   "name": "xn----7sbcctevcqafop1aviko5l.xn--p1ai",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "no reply in time"
+  },
+  "xn--90aybfeg.xn--p1ai/index/8-0-{username}": {
+   "name": "xn--90aybfeg.xn--p1ai",
+   "since": "2026-12-04T04:49:51+00:00",
+   "why": "no reply in time"
+  },
+  "xn--lnforum-exa.se/members/?username={username}": {
+   "name": "xn--lnforum-exa.se",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "xn--mgbkt9eckr.net/members/?username={username}": {
+   "name": "xn--mgbkt9eckr.net",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "finds made-up names"
+  },
+  "xosothantai.com/members/?username={username}": {
+   "name": "xosothantai.com",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "xue.cailiaoxing.com/home.php?mod=space&username={username}": {
+   "name": "xue.cailiaoxing.com",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "yazawaj.com/profile/{username}": {
+   "name": "Yazawaj",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "yellowpages.video/a/{username}": {
+   "name": "yellowpages.video",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "yogaforums.com/u/{username}/summary": {
+   "name": "yogaforums.com",
+   "since": "2026-11-25T13:22:11+00:00",
+   "why": "no reply in time"
+  },
+  "ytssnb.com/u/{username}": {
+   "name": "ytssnb.com",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "host name does not resolve"
+  },
+  "yueliai.top/u/{username}": {
+   "name": "yueliai.top",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "host name does not resolve"
+  },
+  "zexal.top/u/{username}": {
+   "name": "zexal.top",
+   "since": "2026-11-28T12:14:47+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "zix.vn/members/?username={username}": {
+   "name": "zix.vn",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "finds made-up names"
+  },
+  "zp-mama.ucoz.ua/index/8-0-{username}": {
+   "name": "zp-mama.ucoz.ua",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "no reply in time"
+  },
+  "zxyrbveswcstn0720.icu/home.php?mod=space&username={username}": {
+   "name": "zxyrbveswcstn0720.icu",
+   "since": "2026-11-30T14:17:26+00:00",
+   "why": "invalid HTTPS certificate"
+  },
+  "{username}.empretienda.com.ar": {
+   "name": "Empretienda AR",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "{username}.livejournal.com": {
+   "name": "Livejournal",
+   "since": "2026-12-03T02:51:53+00:00",
+   "why": "no reply in time"
+  },
+  "{username}.noblogs.org": {
+   "name": "Noblogs",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "{username}.piccsy.com": {
+   "name": "Piccsy",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "host name does not resolve"
+  },
+  "{username}.tumblr.com": {
+   "name": "Tumblr",
+   "since": "2026-11-10T21:31:51+00:00",
+   "why": "connection failed"
+  }
+ },
+ "updated_utc": "2026-12-05T12:31:48+00:00"
+}
