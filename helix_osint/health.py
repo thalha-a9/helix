@@ -446,11 +446,24 @@ def render_page(state: dict) -> str:
                  .replace("__DATA__", blob))
 
 
+def badge(state: dict) -> dict:
+    """A shields.io endpoint badge: how many sites the last check proved
+    (a real account found and a made-up name not), as a number."""
+    sites = state.get("sites") or {}
+    proven = sum(1 for s in sites.values() if isinstance(s, dict) and s.get("state") == "proven")
+    return {"schemaVersion": 1, "label": "sites proven today",
+            "message": f"{proven:,}" if sites else "not checked yet",
+            "color": "brightgreen" if proven else "lightgrey", "cacheSeconds": 3600}
+
+
 def write_outputs(state: dict, out_dir: str) -> Dict[str, str]:
-    """Write switched_off.json and index.html next to the record."""
+    """Write switched_off.json, index.html and badge.json next to the record."""
     os.makedirs(out_dir, exist_ok=True)
     paths = {"off": os.path.join(out_dir, "switched_off.json"),
-             "page": os.path.join(out_dir, "index.html")}
+             "page": os.path.join(out_dir, "index.html"),
+             "badge": os.path.join(out_dir, "badge.json")}
+    with open(paths["badge"], "w", encoding="utf-8") as f:
+        json.dump(badge(state), f)
     with open(paths["off"], "w", encoding="utf-8") as f:
         json.dump(switched_off(state), f, indent=1, ensure_ascii=False, sort_keys=True)
         f.write("\n")

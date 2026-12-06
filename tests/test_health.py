@@ -464,3 +464,14 @@ async def test_a_failure_after_a_good_download_keeps_the_good_copy(base, monkeyp
     assert await health.refresh_switched_off(url=base + "/missing.json") is False
     assert list(health.load_switched_off()["sites"]) == ["kept.example/{username}"]
     assert updates.status(health._CACHE_OFF, health._valid_off)["last_attempt_ok"] is False
+
+
+def test_the_badge_counts_proven_sites(tmp_path):
+    state = health.new_state()
+    assert health.badge(state)["message"] == "not checked yet"
+    state["sites"] = {"a": {"state": "proven"}, "b": {"state": "proven"}, "c": {"state": "dead"}}
+    b = health.badge(state)
+    assert b == {"schemaVersion": 1, "label": "sites proven today", "message": "2",
+                 "color": "brightgreen", "cacheSeconds": 3600}
+    paths = health.write_outputs(state, str(tmp_path))
+    assert json.load(open(paths["badge"]))["message"] == "2"

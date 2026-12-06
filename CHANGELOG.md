@@ -1,5 +1,22 @@
 # Helix Changelog
 
+## v5.0.0 (2026-12-06)
+
+### Changes you may notice
+- `--format all` also writes `<name>_stix.json` (a STIX 2.1 bundle) next to the other files. Scripts that pick "the first `<name>_*.json`" should pick the dated report file.
+- `--pivot` now grades the accounts it finds for each followed handle, checks email addresses written in the bios on Gravatar, and prints and saves an identity tree (`<name>_tree.json`). The JSON report and `--json` carry it under `identity_tree` and `tree`.
+- Site totals: Helix knows 17,276 sites on 5 December 2026 (the Maigret database grew); the daily check leaves out the 1,053 that keep failing, so a full scan asks about 16,200.
+
+### Added
+- **MCP server** (`helix-mcp`, `pip install "helix-osint[mcp]"`, Python 3.10+): `scan_username`, `scan_email` and `helix_status` for any client that speaks the Model Context Protocol. Every scan needs a stated purpose; answers hold only confirmed accounts and say how many sites gave no clear answer and why. Browser mode is not offered through it. Works with the MCP library versions 1 and 2.
+- **Identity tree** (`--pivot`): handles and email addresses declared on the profiles found, arranged by who declared them (one declaration is a lead, two from different profiles is stronger), every account graded. Bio email addresses are checked on Gravatar only, which sends nothing to the address. Left-out names and addresses are never followed.
+- **Dossier** (`--dossier`): one folder and zip with everything a scan made (the sealed record and its site list, the pages as received, every report, the graph, the identity tree) and an index page that says for each account why it is tied to the others. A manifest lists every file with its SHA-256; `--verify-dossier PATH` checks the files and the sealed record.
+- **STIX 2.1 export** (`--format stix`): a `user-account` and a `url` per confirmed account with Helix's grade, and an `observed-data` object that counts the sites with no clear answer. Valid for the stix2 library; deterministic ids.
+- **Watch alerts** (`--watch --notify URL`): new, removed and changed accounts posted to a webhook, in Discord's or Slack's format for their webhooks and as one JSON object otherwise. Nothing is sent when nothing changed, unless `--notify-always`. A failed post never fails the scan.
+- **Sites-proven badge**: the daily site check publishes `badge.json` with the number of sites proven that day, shown at the top of the README.
+- **Benchmark against other tools** (`bench/fp_run.sh`, `bench/fp_compare.py`): each tool in its full mode on made-up usernames, where every account reported is false. First run, 5 to 6 December 2026, six names: Helix 5.0.0 0 false accounts, Maigret 0.6.7 200, Sherlock 0.16.2 44, Consensus 0.4.13 43, Blackbird 1. Method and raw output in `bench/results/2026-12-05_false_positives/`.
+- The Quick Start shows `uvx helix-osint`, which runs Helix without installing it.
+
 ## v4.4.0 (2026-11-17)
 
 ### Changes you may notice

@@ -54,7 +54,7 @@ jobs:
           cd status
           touch .nojekyll
           git init -q -b status
-          git add state.json switched_off.json index.html .nojekyll
+          git add state.json switched_off.json index.html badge.json .nojekyll
           git -c user.name=thalha-a9 -c user.email=sheikthalah035@gmail.com \
             commit -q -m "Site check $(date -u +%F)"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" status

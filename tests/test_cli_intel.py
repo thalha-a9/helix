@@ -87,7 +87,7 @@ async def test_full_run_reports_relationships_breaches_and_onion_leads(
     assert "'janeroe': 1 lead(s)" in out and ONION_A in out
 
     res = os.path.join(tmp_path, "results", "janeroe")
-    data = json.load(open(glob.glob(os.path.join(res, "janeroe_*.json"))[0]))
+    data = json.load(open(glob.glob(os.path.join(res, "janeroe_2*.json"))[0]))
     intel = data["intel"]
     assert {e["target"] for e in intel["relationships"]} == {"Globex", "Initech"}
     assert all(e["confidence"] == "MEDIUM" for e in intel["relationships"])  # one corroborated account
@@ -149,7 +149,7 @@ async def test_guessed_email_accounts_never_corroborate_identity(site, monkeypat
     await helix.run(_args(tmp_path, email=None, breach=False, darkweb=False,
                           email_permute=True, holehe=True))
     res = os.path.join(tmp_path, "results", "janeroe")
-    data = json.load(open(glob.glob(os.path.join(res, "janeroe_*.json"))[0]))
+    data = json.load(open(glob.glob(os.path.join(res, "janeroe_2*.json"))[0]))
     assert data["intel"]["email_guesses"]                       # reported as leads
     hit = next(r for r in data["found"] if r["platform"] == "Exampleweb")
     assert hit["identity_confidence"] == "LOW"                  # not "email confirmed"

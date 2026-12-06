@@ -12,14 +12,15 @@
 ### Decode the digital DNA of any identity
 
 [![Python](https://img.shields.io/badge/Python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white)](https://python.org)
-[![Version](https://img.shields.io/badge/Version-4.4.0-00ff88?style=flat-square)](https://github.com/thalha-a9/helix/releases)
+[![Version](https://img.shields.io/badge/Version-5.0.0-00ff88?style=flat-square)](https://github.com/thalha-a9/helix/releases)
 [![License](https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square)](LICENSE)
-[![Platforms](https://img.shields.io/badge/Platforms-56%20builtin%20%7C%208%2C305%20with%20--all-a78bfa?style=flat-square)](https://github.com/thalha-a9/helix)
+[![Sites proven today](https://img.shields.io/endpoint?url=https%3A%2F%2Fthalha-a9.github.io%2Fhelix%2Fbadge.json&style=flat-square)](https://thalha-a9.github.io/helix/)
 [![Benchmarks](https://img.shields.io/badge/Benchmarks-reproducible%20%7C%200%20false%20positives-00ff88?style=flat-square)](bench/README.md)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square)](https://github.com/thalha-a9/helix/pulls)
 
-**Helix** is an open-source username checker for OSINT. It checks a username<br>
-across **11,956 sites** (the Sherlock, WhatsMyName and Maigret databases plus 3,673 fediverse servers, each site checked once)<br>
+**Helix** is an open-source username checker for OSINT, an alternative to Sherlock and Maigret. It knows<br>
+**17,276 sites** (the Sherlock, WhatsMyName and Maigret databases plus 3,473 fediverse servers, each site once, 5 Dec 2026),<br>
+tests every one of them daily and leaves out the ones that keep failing,<br>
 and re-checks every hit live before reporting it: a made-up username comes back with **0 accounts**.<br>
 Then it shows which accounts belong to the same person, in an interactive graph you can explore and export.
 
@@ -38,13 +39,13 @@ Then it shows which accounts belong to the same person, in an interactive graph 
 
 Most username checkers answer one question, *"Does this username exist on Platform X?"*, and leave you to sort the real hits from the false ones.
 
-Helix answers it across about 12,000 sites with every hit verified, then answers the harder one: **"Which of these accounts belong to the same person?"**
+Helix answers it across about 16,000 sites with every hit verified, then answers the harder one: **"Which of these accounts belong to the same person?"**
 
 It extracts cross-platform links the account holders declare, matches identical profile pictures by perceptual hash, infers timezone from commit patterns, discovers domains via certificate transparency, and plots every relationship as a glowing edge in a browser-based network graph, all in a single command.
 
 ```bash
 pipx install helix-osint
-helix-osint -u johndoe --all                    # 11,956 sites, every hit verified
+helix-osint -u johndoe --all                    # about 16,000 sites, every hit verified
 helix-osint -u johndoe --phash --pivot --crt    # plus avatar matching, pivoting and domains
 ```
 
@@ -93,13 +94,14 @@ the report is the expensive mistake.
 | `--wmn` | Loads WhatsMyName database at runtime: **~590 platforms** after unsafe entries are filtered out |
 | `--maigret` | Loads the **Maigret** database at runtime, cached 24h. Each entry is scanned at its own address or its engine's (XenForo, Discourse, uCoz, MediaWiki, Gitea and others), with every "not found" text the entry lists |
 | `--fediverse` | **3,925 Mastodon, Misskey, Lemmy and PeerTube servers**, each its own website with its own users. Every server on the list passed a live test (an account that exists there was found, two made-up names were not) and had at least one active user a month. Checked through each server's standard user lookup; servers another database already lists are skipped, and 14 adult servers are only checked with `--nsfw` (reviewed by name, so report any we missed). `tools/update_fediverse.py` rebuilds the list |
-| `--all` | Full coverage in one flag: builtin + WhatsMyName + Sherlock + Maigret databases + fediverse servers (11,956 sites on 10 Nov 2026, each profile address once, adult sites and search pages excluded; the databases grow), every hit checked by the control probe |
+| `--all` | Full coverage in one flag: builtin + WhatsMyName + Sherlock + Maigret databases + fediverse servers (17,276 sites on 5 Dec 2026, each profile address once, adult sites and search pages excluded; the 1,053 that the daily check found failing are left out, so 16,223 are asked; the databases grow), every hit checked by the control probe |
 | `--concurrency N` | Probes in flight at once (default 20 to 60, scaled to the scan size; max 1,000). Raise it only on a fast, direct link: live, 250 in flight made 1,302 healthy sites time out on an ordinary connection. Sites that time out get one calm retry either way, and the end of every scan says how many sites answered |
 | `--save-pages` | Keeps the exact page received for every reported account: the raw bytes, response headers, the URL it ended on and the UTC time, each hashed with SHA-256, in `<name>_pages/` with a browsable `index.html`. Proof of what a profile showed at that moment, even if it is deleted later. Pages are saved as text so they cannot run scripts. For sites checked through an official API, the saved page is the API's answer. `--verify-pages DIR` re-checks every file |
+| `--dossier` | **One case file**: a folder and the same as a zip with everything the scan made: the sealed record and its site list, the pages as received, every report, the graph, the identity tree, and an index page that says for each account why it is tied to the others. A manifest lists every file with its SHA-256; `--verify-dossier PATH` checks the files and the sealed record. Turns on `--record-attempt`, `--save-pages`, `--report` and `--format all` |
 | `--record-attempt` | Writes sealed evidence of the scan, for a witnessed test, an audit or a published result: UTC start and finish, the exact site database and its SHA-256, the outcome for every site, and a fingerprint of the whole file, printed at the end so a screen recording can show it. An email scan (`-e`) gets its own record next to the username one. `--verify-evidence FILE [SITES]` checks it |
 | `--purpose TEXT` / `--collector NAME` | Why the scan is run and who runs it, sealed into the `--record-attempt` evidence and kept in the report and the watch history. Without `--purpose` they say "not stated". See [docs/EVIDENCE_SPEC.md](docs/EVIDENCE_SPEC.md) for every field and how the record relates to the Berkeley Protocol |
 | `--me` | **Check yourself**: scans every source for your own username and, with `-e`, your address against the breach lists, then shows where to delete each account (deletion pages from JustDeleteMe) and writes `<name>_my_accounts.html` plus an erasure request for sites with no delete button |
-| `--watch` | **Watch a username over time**: each `--watch` scan adds a snapshot to a hash-chained history and says what is new, removed or changed since the last one. An account is called removed only when its site clearly says "no such user", never when the site did not answer. `--verify-watch DIR` re-checks the chain |
+| `--watch` | **Watch a username over time**: each `--watch` scan adds a snapshot to a hash-chained history and says what is new, removed or changed since the last one. An account is called removed only when its site clearly says "no such user", never when the site did not answer. `--verify-watch DIR` re-checks the chain. With `--notify URL` it posts new, removed and changed accounts to a webhook (Discord and Slack webhooks get their own format, any other address a JSON object); nothing is sent when nothing changed, unless `--notify-always` |
 | `--learn URL` | **Learn a new site** from its profile address (`"https://example.com/u/{username}"`): Helix works out the rule, proves it with the control probe and saves the site to your own list as one line. `--known NAME` gives it an account that exists; without it common names are tried. See [docs/LEARN.md](docs/LEARN.md) |
 | `--phone NUMBER` | **A phone number**, opt-in only and never part of `--all`. It needs `--purpose`. Shows what the number itself says (country, region, the carrier it was issued to, kind of line; worked out offline, needs `pip install helix-osint[phone]`), whether the accounts found for `-u` show it, and with `--breach` whether it is in known breaches (Have I Been Pwned, needs `HIBP_API_KEY`). Nothing is ever sent to the number: no sign-up, login or reset form is asked, and no messaging app is checked. Reports hide the middle digits unless `--show-number` is given |
 | `--json` | For other programs: prints one JSON object on standard output when the scan is over (schema `helix.cli.v1`: the confirmed accounts with `platform`, `url` and `confidence`, the unconfirmed ones, and the counts including sites that gave no clear answer) and sends everything a person would read to standard error. Never opens a browser, never asks a question. A scan that cannot run still prints an object, with `error` |
@@ -110,7 +112,7 @@ the report is the expensive mistake.
 | `--left-out-token NAME` | Prints the token to send when you ask that a username or address is never looked up with Helix. See [docs/LEFT_OUT.md](docs/LEFT_OUT.md) |
 | `--maigret-engine` | Runs the installed **Maigret engine** (`pip install maigret`) as a lead source: every hit is re-fetched and verified by Helix before it is reported. `--maigret-top N` sets how many sites it checks (default 500) |
 | `--sherlock` | Loads Sherlock's database at runtime: **~440 platforms**, cached 24h locally |
-| `--pivot` | **Recursive alias pivot**: follows handles the account holder declares (Keybase proofs, profile links) and scans them, up to 4 hops deep. Pivot results are leads about the alias, verified like any scan |
+| `--pivot` | **Identity tree**: follows handles the account holder declares (Keybase proofs, profile links) and scans them, up to 4 hops deep, every hit verified by the control probe and graded like the first scan. Email addresses written in the bios are checked on Gravatar only, which sends nothing to the address. Prints the tree (who declared each handle, one declaration is a lead, two from different profiles is stronger) and saves it as `<name>_tree.json`. Left-out names and addresses are never followed |
 | `--phash` | **Perceptual avatar hash**: matches the *same picture* used on two accounts (a different photo of the same person will not match). Platform defaults, site-wide share cards and blank images are ignored |
 | `--wayback` | **Wayback Machine**: when each found profile was first and last archived, in how many months, and the bio of the earliest capture (emails / @handles in it listed as leads; a username can change hands) |
 | `--crt` | **Certificate Transparency**: domains on certificates that list the subject's email, plus domains named exactly after the username (leads only; anyone can register a name). crt.sh outages are reported as not checked |
@@ -159,6 +161,12 @@ Blue ring on node         Medium confidence
 ```bash
 pipx install helix-osint          # or: pip install helix-osint
 helix-osint -u johndoe
+```
+
+Or try it without installing anything (needs [uv](https://docs.astral.sh/uv/)):
+
+```bash
+uvx helix-osint -u johndoe
 ```
 
 From source:
@@ -243,7 +251,7 @@ python helix.py -u johndoe --pivot --pivot-depth 4
 # Permutations: scan johndoe1, john.doe, realjohndoe, etc.
 python helix.py -u johndoe --permutations
 
-# Full database (about 12,000 sites), with sealed evidence of the run
+# Full database (about 16,000 sites), with sealed evidence of the run
 python helix.py -u johndoe --all --record-attempt --no-browser
 python helix.py --verify-evidence results/johndoe/johndoe_evidence.json results/johndoe/johndoe_sites.json
 
@@ -271,7 +279,7 @@ python helix.py --providers
 ## Operational Security
 
 **How Helix identifies itself.** Every request names Helix, its version and
-its homepage in the User-Agent (`Helix-OSINT/4.4.0 (+https://github.com/thalha-a9/helix)`).
+its homepage in the User-Agent (`Helix-OSINT/5.0.0 (+https://github.com/thalha-a9/helix)`).
 It does not rotate browser User-Agents: measured on 783 sites, its own name
 got as many clear answers. A few sites (Instagram, Facebook) answer a request
 that does not look like Chrome with a login wall that reads like "no such
@@ -366,6 +374,7 @@ helix/
 |   |-- report.py                    # JSON / CSV / TXT exporters
 |   |-- permutations.py              # Username variation generator
 |   |-- pivot.py                     # Concurrent BFS alias pivot engine
+|   |-- tree.py                      # Identity tree: who declared which handle and address
 |   |-- phash.py                     # Perceptual avatar hash matcher
 |   |-- relationships.py             # Declared-only relationship map
 |   |-- subject.py                   # Approved-subject identifier gate
@@ -494,10 +503,32 @@ every grade in the console and in all reports.
 | `.json` | Full structured report including intel bundle (wayback, GitHub deep, CRT, paste) |
 | `.csv` | Spreadsheet-friendly, all platforms |
 | `.txt` | Clean terminal-style summary |
+| `_stix.json` | STIX 2.1 bundle (`--format stix`) for OpenCTI, MISP and other threat intelligence platforms: a `user-account` and a `url` per confirmed account with Helix's grade, and an `observed-data` object that counts the sites with no clear answer |
+| `_dossier.zip` | Everything above in one case file with a SHA-256 manifest (`--dossier`) |
 
 ---
 
 ## Benchmarks
+
+**Against other username tools** (5 to 6 December 2026). Six made-up
+usernames that cannot exist, so every account reported is false. One cloud
+server, one tool at a time, each in its documented full mode:
+
+| Tool | Sites asked per name | False accounts, 6 names | Time per name |
+|---|---|---|---|
+| **Helix 5.0.0** | 16,223 | **0** | 264 s |
+| Maigret 0.6.7 | 15,661 | 200 | 231 s |
+| Sherlock 0.16.2 | 481 | 44 | 16 s |
+| Consensus 0.4.13 | 9,390 checks | 43 | 970 s |
+| Blackbird (git main) | 691 | 1 | 39 s |
+
+The false accounts come from a few sites that say "found" for any name.
+Helix asks those sites too; its control probe threw out 60 such hits over the
+six names. The probe costs about 30 seconds a name; without it Helix asks
+about 68 sites a second, level with Maigret, and reports 6 to 9 false
+accounts a name ([`speed.md`](bench/results/2026-12-05_false_positives/speed.md)). Method, caveats, every tool's raw output and the counter are in
+[`bench/results/2026-12-05_false_positives/`](bench/results/2026-12-05_false_positives/README.md).
+Made-up names say nothing about recall; that is covered below.
 
 Every number Helix publishes comes from `bench/` and can be re-run by anyone:
 
@@ -556,6 +587,7 @@ Security problems go through [SECURITY.md](SECURITY.md), privately.
 ## Use it from other tools
 
 - **Python:** `from helix_osint.api import scan_sync; report = scan_sync("johndoe", sources="all")` runs the same scan as the command line and returns one dictionary. `scan_email()` does the same for an address. `is_left_out()` checks a name or address against the left-out list before you store it, and `record_attempt()` with `verify_evidence()` seals a report and checks it later. The names in `helix_osint.api.__all__` stay stable within a major version.
+- **MCP server:** `pip install "helix-osint[mcp]"` (Python 3.10+), then add `{"mcpServers": {"helix": {"command": "helix-mcp"}}}` to any client that speaks the Model Context Protocol. Three tools: `scan_username`, `scan_email` and `helix_status`. Every scan needs a stated purpose. Answers hold only confirmed accounts, the unconfirmed ones apart, and how many sites gave no clear answer and why, so "no answer" is never read as "no account". Browser mode is not offered through it.
 - **Maltego and SpiderFoot:** a local transform and a module in [`integrations/`](integrations/README.md). Both are tested against the formats the two tools document. Neither has yet been run inside Maltego or SpiderFoot itself.
 
 ---

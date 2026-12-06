@@ -76,6 +76,8 @@ async def pivot_scan(
                                                concurrency=concurrency)
                 # Verifier pass on pivot results
                 results, purge_log = run_local_verifier(results, username)
+                from helix_osint.confidence import score_identity
+                score_identity(results, username)          # each level graded too
                 found = [r for r in results if r.get("found")]
                 return username, depth, via, results, found, purge_log
 

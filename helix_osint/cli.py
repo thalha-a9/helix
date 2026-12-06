@@ -254,6 +254,7 @@ def _quiet_network_noise(loop, context):
 
 
 async def run(args):
+    _dossier_since = time.time()
     # With thousands of concurrent probes, one site's DNS or socket failure can
     # surface as an unretrieved-exception traceback; it is already recorded
     # as that site's error, so keep it off the terminal.
@@ -383,6 +384,7 @@ async def run(args):
 
     record=None;  email_record=None
     results=[];  email_results=[];  email_guesses={};  pivot_data={};  phash_matches=[]; loc_conflicts=[]
+    identity_tree=None
     real_name="";  real_name_source="";  identity_counts={}
     wayback_data={}; crt_data={}; paste_data={}; github_intel={}
 
@@ -744,6 +746,27 @@ async def run(args):
             else:
                 print(f"  {DIM}  No aliases to follow: none of the found profiles declares "
                       f"another handle{RST}")
+            # Email addresses written in the bios: checked on Gravatar only,
+            # which sends nothing to the address.
+            from helix_osint import tree as idtree
+            seen_emails = set()
+            bio_found = [r for r in results if r.get("found")]
+            for pd in pivot_data.values():
+                bio_found += pd.get("found") or []
+            tree_emails = {}
+            for addr in idtree.to_follow(bio_found, seen_emails):
+                tree_emails[addr] = _sanitize(await check_email(addr))
+            identity_tree = idtree.build(username, results, pivot_data, tree_emails)
+            if identity_tree["handles"] or identity_tree["emails"]:
+                print(f"\n  {B}Identity tree{RST}  {DIM}({identity_tree['handles']} handle(s), "
+                      f"{identity_tree['emails']} email address(es) declared on the profiles){RST}")
+                for line in idtree.lines(identity_tree):
+                    print(f"  {line}")
+                import json
+                tp = os.path.join(out, f"{label}_tree.json")
+                with open(tp, "w", encoding="utf-8") as f:
+                    json.dump(identity_tree, f, indent=1, ensure_ascii=False)
+                print(f"  {G}[+]{RST} Tree     -> {tp}")
             print()
 
     # Email scan
@@ -952,6 +975,20 @@ async def run(args):
             print(f"  {DIM}Snapshot hash {sealed['hash']}{RST}\n")
             watch_report = {"history": wpath, "snapshots": count, "snapshot_hash": sealed["hash"],
                             "compared_with": prev["taken_utc"] if prev else None, "changes": changes}
+            notify_url = getattr(args, "notify", None)
+            if notify_url:
+                from helix_osint import notify
+                if notify.should_send(changes, getattr(args, "notify_always", False)):
+                    why = await notify.send(notify_url, notify.payload(
+                        notify_url, username, changes, sealed["hash"], prev["taken_utc"],
+                        purpose=getattr(args, "purpose", None) or ""))
+                    if why:
+                        print(f"  {Y}[!]{RST} {DIM}Alert not sent: {why}.{RST}\n")
+                    else:
+                        print(f"  {G}[+]{RST} {DIM}Alert sent to the {notify.summary(notify_url)}.{RST}\n")
+                    watch_report["alert"] = {"sent": not why, "why": why or None}
+                else:
+                    print(f"  {DIM}No alert: {'first snapshot' if prev is None else 'no new, removed or changed account'}.{RST}\n")
         except ValueError as e:
             print(f"  {R}[!] Watch history not added to: {e}{RST}\n")
 
@@ -1001,6 +1038,7 @@ async def run(args):
         "identity_confidence": identity_counts,
         "email_guesses": email_guesses,
         "relationships": relationships,
+        "identity_tree": identity_tree,
         "breaches":      breach_verdicts,
         "darkweb":       darkweb,
         "watch":         watch_report,
@@ -1014,17 +1052,36 @@ async def run(args):
     if fmt in ("json","all"): print(f"  {G}[+]{RST} JSON     -> {save_json(label, all_r, out, extra=intel_bundle)}")
     if fmt in ("csv", "all"): print(f"  {G}[+]{RST} CSV      -> {save_csv(label, all_r, out, extra=intel_bundle)}")
     if fmt in ("txt", "all"): print(f"  {G}[+]{RST} Text     -> {save_txt(label, all_r, out, extra=intel_bundle)}")
+    if fmt in ("stix", "all"):
+        from helix_osint import stix
+        for target, kind, rs in ((username, "username", results), (email, "email", email_results)):
+            if target and rs:
+                sp = stix.save(label if kind == "username" or not username else f"{label}_email",
+                               target, kind, rs, out, purpose=getattr(args, "purpose", None) or "")
+                print(f"  {G}[+]{RST} STIX 2.1 -> {sp}")
     print()
 
     for rec in (record, email_record):
         if rec:
             _print_record(rec)
 
+    if getattr(args, "dossier", False):
+        from helix_osint import dossier
+        d = dossier.build(out, label, _dossier_since, getattr(args, "purpose", None) or "",
+                          results, email_results, relationships, identity_tree, record)
+        print(f"  {G}[+]{RST} Dossier  -> {d['zip']}  {DIM}({d['files']} files; folder "
+              f"{d['folder']}){RST}")
+        print(f"  {DIM}      Manifest SHA-256 {d['manifest_sha256']}. Check it any time: "
+              f"helix-osint --verify-dossier {d['zip']}{RST}\n")
+
     if not args.no_browser and not getattr(args, "json_out", False):
         webbrowser.open(f"file://{os.path.abspath(gpath)}")
 
-    return machine_report(username, email, results, email_results, left_out,
-                          getattr(args, "purpose", None))
+    report = machine_report(username, email, results, email_results, left_out,
+                            getattr(args, "purpose", None))
+    if identity_tree:
+        report["tree"] = identity_tree
+    return report
 
 
 JSON_SCHEMA = "helix.cli.v1"
@@ -1156,7 +1213,7 @@ Operational security:
 
     g = p.add_argument_group("platform sources")
     g.add_argument("--all",             action="store_true",  dest="all_sources",
-        help="Full coverage: builtin + WhatsMyName + Sherlock + Maigret databases + fediverse servers (about 12,000 sites; a few minutes on a fast link, about 10 on a slow one)")
+        help="Full coverage: builtin + WhatsMyName + Sherlock + Maigret databases + fediverse servers (about 16,000 sites; a few minutes on a fast link, about 10 on a slow one)")
     g.add_argument("--no-control",      action="store_true",  dest="no_control",
         help="Skip the control probe that discards platforms which also 'find' a random "
              "nonexistent username (faster, but lets catch-all pages through)")
@@ -1240,7 +1297,9 @@ Operational security:
         help="Known subject location (e.g. \"Wellington, New Zealand\"): "
              "candidate profiles stating a conflicting location are flagged before confirmation")
 
-    p.add_argument("--format",    default="json", choices=["json","csv","txt","all"])
+    p.add_argument("--format",    default="json", choices=["json","csv","txt","stix","all"],
+                   help="Result files: json, csv, txt, stix (a STIX 2.1 bundle for threat "
+                        "intelligence platforms), or all")
     p.add_argument("--report",    action="store_true", help="Generate PDF/HTML investigation report")
     p.add_argument("--email-permute", action="store_true", dest="email_permute",
                    help="Generate likely email permutations from username + check with holehe")
@@ -1294,12 +1353,26 @@ Operational security:
                         "--watch scan: new, removed and changed accounts. Each snapshot is "
                         "hashed and chained to the one before (in <name>_watch/). Run it from "
                         "the same folder each time, for example daily from cron")
+    p.add_argument("--notify", metavar="URL", dest="notify",
+                   help="With --watch: post new, removed and changed accounts to this webhook "
+                        "(Discord and Slack webhooks get their own format, any other address a "
+                        "JSON object). Nothing is sent when nothing changed")
+    p.add_argument("--notify-always", action="store_true", dest="notify_always",
+                   help="With --notify: post after every watch scan, even without changes")
     p.add_argument("--verify-watch", metavar="DIR", dest="verify_watch",
                    help="Re-check a --watch history (every snapshot's hash and the chain) and exit")
     p.add_argument("--save-pages", action="store_true", dest="save_pages",
                    help="Keep the exact page received for every reported account: raw bytes, "
                         "headers and UTC time, each SHA-256 hashed, in <name>_pages/ with an "
                         "index.html. Pages are saved as text so they can never run scripts")
+    p.add_argument("--dossier", action="store_true", dest="dossier",
+                   help="One folder and zip with everything the scan made: the sealed record, "
+                        "the pages as received, every report, the graph, the identity tree and an "
+                        "index of why each account is tied to the others, with a manifest of "
+                        "SHA-256 hashes (turns on --record-attempt, --save-pages, --report and "
+                        "--format all)")
+    p.add_argument("--verify-dossier", metavar="PATH", dest="verify_dossier",
+                   help="Check a --dossier folder or zip against its manifest and sealed record, and exit")
     p.add_argument("--verify-pages", metavar="DIR", dest="verify_pages",
                    help="Re-hash every page in a --save-pages folder against its manifest and exit")
     p.add_argument("--verify-evidence", nargs="+", metavar=("EVIDENCE", "SITES"),
@@ -1314,6 +1387,20 @@ Operational security:
     if args.verify_watch:
         from helix_osint import watch
         sys.exit(watch.main([args.verify_watch]))
+    if getattr(args, "notify", None):
+        from helix_osint import notify
+        try:
+            notify.check_url(args.notify)
+        except ValueError as e:
+            print(f"{R}[!] {e}{RST}\n"); sys.exit(1)
+        if not args.watch:
+            print(f"{R}[!] --notify works with --watch{RST}\n"); sys.exit(1)
+    if getattr(args, "verify_dossier", None):
+        from helix_osint import dossier
+        sys.exit(dossier.main(args.verify_dossier))
+    if getattr(args, "dossier", False):
+        args.record_attempt = args.save_pages = args.report = True
+        args.format = "all"
     if args.verify_pages:
         problems = capture.verify(args.verify_pages)
         for prob in problems:

@@ -5,14 +5,15 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "helix-osint"
 dynamic = ["version"]
-description = "OSINT identity mapper: finds a username across about 12,000 sites, verifies every hit live, and graphs how the accounts connect"
+description = "Username OSINT across about 17,000 sites, every site tested daily and every hit re-checked live: a Sherlock and Maigret alternative with no false positives on made-up names"
 authors = [{name = "Thalha Ahmed", email = "sheikthalah035@gmail.com"}]
 license = "MIT"
 license-files = ["LICENSE"]
 readme = "README.md"
 requires-python = ">=3.9"
 keywords = ["osint", "reconnaissance", "security", "bug-bounty", "username", "identity",
-            "sherlock", "maigret", "whatsmyname", "investigation"]
+            "sherlock", "maigret", "whatsmyname", "investigation", "sherlock-alternative",
+            "maigret-alternative", "username-search", "false-positive", "mcp", "stix"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Environment :: Console",
@@ -44,6 +45,7 @@ ai    = ["anthropic>=0.25.0", "openai>=1.0.0"]
 pdf   = ["weasyprint>=60.0"]
 phone = ["phonenumbers>=8.13"]
 browser = ["curl-cffi>=0.6.2"]
+mcp   = ["mcp>=1.2; python_version >= '3.10'"]
 full  = ["curl-cffi>=0.6.2", "imagehash>=4.3.1", "Pillow>=13.0.0; python_version >= '3.11'",
          "Pillow>=11.3.0; python_version < '3.11'", "holehe>=1.4.4",
          "httpx[socks]", "anthropic>=0.25.0", "openai>=1.0.0", "weasyprint>=60.0",
@@ -61,6 +63,7 @@ Benchmarks    = "https://github.com/thalha-a9/helix/blob/main/bench/README.md"
 # BlackArch) `helix` is already the Helix text editor's binary.
 helix-osint = "helix_osint.cli:main"
 helix       = "helix_osint.cli:main"
+helix-mcp   = "helix_osint.mcp_server:main"
 
 [tool.setuptools.package-data]
 helix_osint = ["data/*.json"]
