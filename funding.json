@@ -16,7 +16,7 @@
     {
       "guid": "helix-osint",
       "name": "Helix",
-      "description": "Helix checks a username across about 17,000 sites and re-checks every account it finds against usernames that cannot exist before reporting it, so a site that says yes to any name cannot produce a false result. On 6 made-up usernames, where every reported account is false, Helix 5.0.0 reported 0, Maigret 200 and Sherlock 44 (December 2026, method and raw output in the repository). Every site is tested once a day against a real account and a made-up name, with the results on a public status page. Results are graded for how likely the accounts belong to one person and can be sealed so anyone can verify later that nothing was edited. It also shows people their own accounts with a delete link for each one. Runs on the user's own machine: no account, no telemetry. Built in India, for investigators, journalists and security researchers, and for ordinary people checking what is public about them.",
+      "description": "Helix checks a username across about 17,000 sites and re-checks every account it finds against usernames that cannot exist, so a site that says yes to any name cannot produce a false result. On 6 made-up usernames, where every reported account is false, Helix 5.0.0 reported 0, Maigret 200 and Sherlock 44 (December 2026, method and raw output in the repository). Every site is tested daily against a real account and a made-up name, with public results. Accounts are graded for how likely they belong to one person, and results can be sealed so anyone can verify them later. It also shows people their own accounts with a delete link for each. Runs on the user's own machine, no telemetry. Built in India.",
       "webpageUrl": {
         "url": "https://github.com/thalha-a9/helix",
         "wellKnown": "https://github.com/thalha-a9/helix/blob/main/.well-known/funding-manifest-urls"
@@ -60,7 +60,7 @@
         "guid": "helix-india-year",
         "status": "active",
         "name": "One year of Helix: Indian sites, Indian languages, upkeep",
-        "description": "One year of part-time work, paid quarterly, with a public progress note each quarter and one community talk or devsprint each quarter. Q1: add the Indian sites people use (marketplaces, job sites, regional social apps, public profile pages), each tested daily with a real and a made-up account. Q2: the check-yourself mode in Kannada, Tamil, Telugu, Bengali and Marathi, checked by native speakers. Q3: a contributor guide and site template so others can add and fix sites, and a FOSS devsprint on Indian sites. Q4: keep the daily site check, releases and packages running, and publish a year report with the false-positive benchmark re-run.",
+        "description": "One year of part-time work, paid quarterly, with a progress note and a talk or devsprint each quarter. Q1: Indian sites people use, each tested daily. Q2: the check-yourself mode in Kannada, Tamil, Telugu, Bengali and Marathi, checked by native speakers. Q3: a contributor guide and site template, and a devsprint on Indian sites. Q4: upkeep of the daily site check, releases and packages, and a year report with the benchmark re-run.",
         "amount": 300000,
         "currency": "INR",
         "frequency": "yearly",
