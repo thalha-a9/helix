@@ -617,6 +617,10 @@ The author is not responsible for misuse.
 
 ---
 
+## Written about
+
+- [The OSINT Newsletter](https://www.linkedin.com/posts/helix-is-an-open-source-python-tool-that-ugcPost-7528402765367201795-9A3k/), December 2026
+
 ## Related Projects
 
 - [esp32-iot-audit](https://github.com/thalha-a9/esp32-iot-audit): ESP32 IoT security scanner

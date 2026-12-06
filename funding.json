@@ -69,6 +69,18 @@
         ]
       },
       {
+        "guid": "helix-2027-floss",
+        "status": "active",
+        "name": "Helix 2027: clear answers, fixes for every tool, public benchmark",
+        "description": "One year of work, with a public progress note each quarter. Raise the share of sites that give a clear answer in a full scan from 93% to 97%, without faking a browser. Send fixes for the sites behind other tools' false accounts to Sherlock, Maigret and WhatsMyName, each with the test that shows it. Run the false-positive benchmark monthly in public, open to any username tool. Package Helix for Debian. If another grant pays for part of this, this plan shrinks by that part.",
+        "amount": 10000,
+        "currency": "USD",
+        "frequency": "yearly",
+        "channels": [
+          "bank"
+        ]
+      },
+      {
         "guid": "supporter",
         "status": "active",
         "name": "Support Helix",
