@@ -241,5 +241,105 @@ async def test_calm_sweeps_with_few_timeouts_skip_the_retry(monkeypatch):
     monkeypatch.setattr(checker, "check_platform", fake_check)
     big = {f"S{i}": {} for i in range(checker.FAST_SCAN_THRESHOLD + 1)}
     retried = []
-    await checker.check_username("janeroe", platforms=big, control=False, retry_cb=retried.append)
+    await checker.check_username("janeroe", platforms=big, control=False, retry_cb=retried.append,
+                                 concurrency=checker.CALM_CONCURRENCY)
     assert retried == [] and calls.count("S0") == 1
+    # A scan that paces itself starts above the calm limit, so its timed-out
+    # sites get the retry, as in any sweep that ran hotter than the retry.
+    calls.clear()
+    await checker.check_username("janeroe", platforms=big, control=False, retry_cb=retried.append)
+    assert retried == [1] and calls.count("S0") == 2
+
+
+@pytest.mark.asyncio
+async def test_the_pace_drops_when_sites_time_out_and_rises_when_calm():
+    limit = checker.AdaptiveLimit(start=150, low=60, high=250, window=10)
+    for _ in range(10):
+        limit.note(True)                       # all timed out
+    assert limit.limit == 112
+    for _ in range(10):
+        limit.note(False)                      # calm again
+    assert limit.limit == 122
+    for _ in range(200):
+        limit.note(True)
+    assert limit.limit == 60                   # never below the floor
+    for _ in range(400):
+        limit.note(False)
+    assert limit.limit == 250 and limit.peak == 250    # never above the ceiling
+    assert limit.history[:3] == [150, 112, 122]
+    limit.close()
+
+
+@pytest.mark.asyncio
+async def test_the_pace_limits_how_many_are_asked_at_once():
+    limit = checker.AdaptiveLimit(start=4, low=2, high=4, window=5)
+    in_flight, most = 0, 0
+
+    async def one(timed_out):
+        nonlocal in_flight, most
+        async with limit:
+            in_flight += 1
+            most = max(most, in_flight)
+            await asyncio.sleep(0.01)
+            in_flight -= 1
+        limit.note(timed_out)
+
+    await asyncio.gather(*(one(False) for _ in range(20)))
+    assert most == 4
+    await asyncio.gather(*(one(True) for _ in range(5)))   # drops to 3
+    most = 0
+    await asyncio.gather(*(one(False) for _ in range(4)))
+    assert limit.limit == 3 and most == 3
+    limit.close()
+
+
+@pytest.mark.asyncio
+async def test_a_large_scan_reports_its_pace(monkeypatch):
+    async def fake_check(session, name, plat, username, sem, fast=False):
+        sem.note(False) if hasattr(sem, "note") else None
+        return {"platform": name, "found": False, "error": None}
+
+    monkeypatch.setattr(checker, "check_platform", fake_check)
+    big = {f"S{i}": {} for i in range(checker.FAST_SCAN_THRESHOLD + 1)}
+    pace = {}
+    await checker.check_username("janeroe", platforms=big, control=False, pace=pace)
+    assert pace["start"] == checker.ADAPTIVE_START and pace["low"] == checker.ADAPTIVE_LOW
+    assert pace["end"] >= pace["start"]
+    fixed = {}
+    await checker.check_username("janeroe", platforms=big, control=False, pace=fixed, concurrency=90)
+    assert fixed == {"start": 90, "low": 90, "high": 90, "peak": 90, "end": 90, "history": [90]}
+
+
+@pytest.mark.asyncio
+async def test_hits_are_checked_during_the_sweep_and_reported_only_when_confirmed(monkeypatch):
+    sweep_done = asyncio.Event()
+    checked_before_sweep_ended = []
+
+    async def fake_check(session, name, plat, username, sem, fast=False):
+        await asyncio.sleep(0.05 if name == "S9" else 0)
+        if name == "S9":
+            sweep_done.set()
+        return {"platform": name, "found": name in ("S1", "S2"), "error": None}
+
+    def fake_verifier(session, plat_map, sem, username, controls):
+        async def verify(hit):
+            checked_before_sweep_ended.append((hit["platform"], sweep_done.is_set()))
+            return None if hit["platform"] == "S1" else checker.CONTROL_ERROR
+        return verify
+
+    monkeypatch.setattr(checker, "check_platform", fake_check)
+    monkeypatch.setattr(checker, "_verifier", fake_verifier)
+    events = []
+    sites = {f"S{i}": {} for i in range(10)}
+    results = await checker.check_username("janeroe", platforms=sites, event_cb=events.append,
+                                           recover=False)
+    # Both hits went to the control probe while the slow site was still out.
+    assert sorted(checked_before_sweep_ended) == [("S1", False), ("S2", False)]
+    kinds = [(e["type"], e.get("platform") or (e.get("result") or {}).get("platform") or e.get("phase"))
+             for e in events]
+    assert kinds[0] == ("phase", "sweep") and kinds[-1] == ("phase", "done")
+    assert ("confirmed", "S1") in kinds and ("dropped", "S2") in kinds
+    assert ("confirmed", "S2") not in kinds
+    assert kinds.index(("hit", "S1")) < kinds.index(("confirmed", "S1"))
+    found = {r["platform"] for r in results if r.get("found")}
+    assert found == {"S1"}

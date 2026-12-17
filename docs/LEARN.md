@@ -13,6 +13,20 @@ or, if you know an account that exists there:
 helix --learn "https://example.com/u/{username}" --known alice
 ```
 
+To test a definition you wrote by hand, or one from someone else, before
+offering it to everyone:
+
+```bash
+helix --test-site my_site.json              # one site, or several as in sites.json
+helix --test-site my_site.json --known alice
+```
+
+It runs the daily site check on each: the definition must be valid, two
+made-up names (one the length of the known account) must get a clear "no such
+user", and the known account must be found and pass the control probe. It
+prints each step and, when everything passes, the line for
+`helix_osint/data/sites.json`.
+
 ## What it does
 
 1. It asks for three made-up names and keeps what the site answers for

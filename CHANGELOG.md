@@ -1,5 +1,28 @@
 # Helix Changelog
 
+## v6.0.0 (2026-12-17)
+
+### Changes you may notice
+- **Python 3.10 or later.** Python 3.9 reached its end of life in October 2025. The MCP server no longer needs a newer Python than the rest.
+- **Large scans pace themselves.** They start at 150 sites at once and move between 60 and 250 by how many sites time out (`--concurrency N` still sets a fixed number). Measured on 23,320 sites from a data centre: 193 s and 207 s, against 398 s at the old fixed 60, with more clear answers (21,224 and 21,231, against 21,183) and no account reported for a made-up name.
+- **A new terminal view.** A terminal gets a live view of each step: asking every site, the retry, the second attempt, the re-check of hits against made-up names, with speed, time left, how many are asked at once and why sites gave no clear answer so far. Each account appears the moment it passes the re-check and the local verifier, never before. `--plain` writes one line per step and per account (also used when the output is not a terminal), `--quiet` shows nothing until the results. Every scan ends with a summary: accounts by grade with the reason, no-answer reasons, and time per step.
+- **Hits are re-checked during the sweep**, not after it, so the first confirmed account shows within seconds.
+- **A time line after every scan.** Helix asks the sites that publish when an account was made (GitHub, Gitea, Codeberg, Hacker News, Chess.com, Lichess, Keybase, Dev.to, Docker Hub, Bluesky, Reddit, Mastodon and Lemmy servers) and the Internet Archive for each profile's first capture. Only confirmed accounts, only at their own site and the archive; the person is never contacted. `--no-archive` leaves the archive out, `--no-timeline` the whole time line. When the archive cannot be reached at all, the remaining profiles are marked not checked at once instead of each waiting.
+- **A new graph.** One file with the drawing library inside it (D3 7.8.5, shipped with Helix and checked against its published SHA-512): it works offline and contacts nobody when opened. Drawn on a canvas (800 accounts redraw about 60 times a second). Four layouts: links, by grade, by kind, and a time line. Click a line to see why two accounts are tied or look like two people; click an account for its grade, reason, dates and a button that opens the profile. List view for keyboards and screen readers, light and dark themes, and export to PNG, SVG, GEXF, GraphML and JSON.
+- **The daily site check switches off a site that has never worked after one failed check** (a new database entry that is dead or broken from the start), instead of after three, so broken new entries stop costing every scan within a day.
+- The JSON report gains `timeline` and `agreement`, and each account `account_made` and `first_archived` where known; nothing was removed or renamed. STIX accounts get `account_created` where the site publishes it.
+- Site totals: Helix knows 24,488 sites on 17 December 2026 (Maigret's database grew from about 15,700 to 27,000 entries); the daily check leaves out 1,168, so a full scan asks 23,320.
+
+### Added
+- **What agrees and what disagrees between accounts** (`helix_osint.agreement`): for every pair of found accounts, the signals that agree (same picture, one links to the other, same name, same country) and those that disagree (different names, different countries, clearly different pictures), with a verdict: tied, probably different people, or mixed. In the console, the graph and the JSON.
+- **`--test-site FILE`**: the daily site check for a contributor's site definitions, with the line to add when they pass.
+- **Real accounts found** (`bench/recall_run.py`): Helix, Sherlock and Maigret asked for the test accounts Sherlock's database publishes, on the 389 sites all three cover, and for a made-up name of the same length; a find counts only where the tool did not also "find" the made-up name. 17 December 2026: Helix 204 of 254 (80%, no made-up name found), Sherlock 210 (83%, made-up names "found" on 38 sites), Maigret 219 (86%, 2 sites). `bench/results/2026-12-17_real_accounts/`.
+- **Every database's rule for a site is kept**, and the daily site check uses another database's rule where the kept one cannot prove itself (a made-up name gets "no such user" and that database's listed account is found and passes the control probe). Scans read the choice from the list the check already publishes.
+
+### Fixed
+- The local verifier dropped real accounts: profiles that move to a subdomain named after the user (Gumroad), the same profile on a site's new address (IFTTT), hosts on its login-wall list (Codecademy, Kaggle, Flightradar24, Nightbot) and pages with stray "not found" wording (Clubhouse, kaskus). A hit the control probe confirmed now keeps those; with `--no-control` the old rules apply. Found by the real-account benchmark: 194 real accounts found before, 204 after, still none for made-up names (six made-up names, 23,320 sites each, 0 accounts).
+- **A monthly public benchmark** (`.github/workflows/benchmark.yml`): the false-account run on three fresh made-up names and the real-account run, with every tool's raw output, on the `benchmark` branch.
+
 ## v5.0.0 (2026-12-06)
 
 ### Changes you may notice

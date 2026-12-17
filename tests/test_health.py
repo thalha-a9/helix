@@ -156,8 +156,13 @@ def days(n):
     return f"2026-11-{10 + n:02d}T04:00:00+00:00"
 
 
+def worked_once(key="k"):
+    """A record where the site worked on the day before days(0)."""
+    return health.update(health.new_state(), {key: obs("answers")}, days(-1))
+
+
 def test_three_failed_checks_in_a_row_switch_a_site_off():
-    state = health.new_state()
+    state = worked_once("a.example/{username}")
     for day in range(2):
         state = health.update(state, {"a.example/{username}": obs("dead", "host name does not resolve")}, days(day))
         assert state["sites"]["a.example/{username}"]["off"] is False
@@ -169,8 +174,26 @@ def test_three_failed_checks_in_a_row_switch_a_site_off():
     assert state["runs"][-1]["off"] == 1 and state["runs"][-1]["dead"] == 1
 
 
+def test_a_site_that_never_worked_is_switched_off_after_one_failed_check():
+    state = health.update(health.new_state(), {"new": obs("dead", "invalid HTTPS certificate")}, days(0))
+    assert state["sites"]["new"]["off"] is True and state["sites"]["new"]["fails"] == 1
+    assert "never worked" in health.switched_off(state)["rule"]
+    # The first working check switches it back on, and from then on it gets
+    # the full count of failed days again.
+    state = health.update(state, {"new": obs("answers")}, days(1))
+    assert state["sites"]["new"]["off"] is False
+    for day in (2, 3):
+        state = health.update(state, {"new": obs("dead", "x")}, days(day))
+        assert state["sites"]["new"]["off"] is False
+    state = health.update(state, {"new": obs("dead", "x")}, days(4))
+    assert state["sites"]["new"]["off"] is True
+    # Blocked is never a failure, also for a new site.
+    state = health.update(health.new_state(), {"b": obs("blocked", "bot-check page")}, days(0))
+    assert state["sites"]["b"]["off"] is False
+
+
 def test_the_first_working_check_switches_it_back_on():
-    state = health.new_state()
+    state = worked_once()
     for day in range(3):
         state = health.update(state, {"k": obs("broken", "finds made-up names")}, days(day))
     assert state["sites"]["k"]["off"] is True
@@ -181,13 +204,14 @@ def test_the_first_working_check_switches_it_back_on():
 
 
 def test_checks_on_the_same_day_count_once():
-    state = health.new_state()
+    state = worked_once()
     for hour in (4, 5, 6, 7):
         state = health.update(state, {"k": obs("dead", "no reply in time")}, f"2026-11-10T{hour:02d}:00:00+00:00")
     assert state["sites"]["k"]["fails"] == 1 and not state["sites"]["k"]["off"]
-    assert [r["counted"] for r in state["runs"]] == [True, False, False, False]
+    assert [r["counted"] for r in state["runs"]] == [True, True, False, False, False]
     # A closer gap can be asked for, and is written into each run.
-    state = health.new_state()
+    state = health.update(health.new_state(), {"k": obs("answers")}, "2026-11-10T02:00:00+00:00",
+                          min_gap_hours=2)
     for hour in (4, 6, 8):
         state = health.update(state, {"k": obs("dead", "no reply in time")},
                               f"2026-11-10T{hour:02d}:00:00+00:00", min_gap_hours=2)
@@ -201,7 +225,7 @@ def test_a_blocked_site_is_never_switched_off_and_keeps_its_count():
     assert state["sites"]["k"]["fails"] == 0 and state["sites"]["k"]["off"] is False
     # Two failures, a blocked day, then a third failure: still three in a row
     # that the site was seen failing, with no working check between.
-    state = health.new_state()
+    state = worked_once()
     for day, s in enumerate(["dead", "dead", "blocked", "dead"]):
         state = health.update(state, {"k": obs(s, "x")}, days(day))
         assert state["sites"]["k"]["off"] is (day == 3)
@@ -475,3 +499,59 @@ def test_the_badge_counts_proven_sites(tmp_path):
                  "color": "brightgreen", "cacheSeconds": 3600}
     paths = health.write_outputs(state, str(tmp_path))
     assert json.load(open(paths["badge"]))["message"] == "2"
+
+
+# Another database's rule for the same site
+
+def test_a_repeated_site_keeps_the_other_rules_without_touching_the_shared_one():
+    from helix_osint import sources
+    builtin = {"Site": {"url": "https://site.example/{username}", "method": "status_code",
+                        "found": [200], "category": "other", "color": "#fff"}}
+    shared = builtin["Site"]
+    pm = dict(builtin)
+    counts = sources.merge(pm, {"site": {"url": "https://www.site.example/{username}/", "method": "status_code",
+                                         "found": [200], "category": "other", "color": "#fff",
+                                         "source": "maigret", "known": "alice"}})
+    assert counts["repeats"] == 1 and list(pm) == ["Site"]
+    assert pm["Site"]["alternates"][0]["source"] == "maigret"
+    assert "alternates" not in shared                    # the built-in definition is unchanged
+    sources.merge(pm, {"Site2": {"url": "https://site.example/{username}", "method": "status_code",
+                                 "found": [200], "category": "other", "color": "#fff", "source": "maigret"}})
+    assert len(pm["Site"]["alternates"]) == 1            # one per database
+
+
+def test_a_proven_alternate_is_published_and_used_by_scans():
+    site = {"url": "https://site.example/{username}", "method": "og_meta", "category": "other",
+            "color": "#fff", "alternates": [{"url": "https://site.example/{username}", "method": "status_code",
+                                             "found": [200], "category": "other", "color": "#fff",
+                                             "source": "maigret"}]}
+    state = health.update(health.new_state(), {
+        "site.example/{username}": {**obs("proven", source="builtin"), "rule": "maigret"},
+        "dead.example/{username}": obs("dead", "x")}, days(0))
+    off = health.switched_off(state)
+    assert off["rules"] == {"site.example/{username}": "maigret"}
+    kept, left = health.apply_switched_off({"Site": site, "Dead": {"url": "https://dead.example/{username}"}}, off)
+    assert kept["Site"]["method"] == "status_code" and kept["Site"]["source"] == "maigret"
+    assert [x["platform"] for x in left] == ["Dead"]
+    # The next check without the rule takes it away again.
+    state = health.update(state, {"site.example/{username}": obs("proven", source="builtin")}, days(1))
+    assert health.switched_off(state)["rules"] == {}
+
+
+@pytest.mark.asyncio
+async def test_the_check_tries_another_databases_rule_where_the_kept_one_fails(monkeypatch):
+    from helix_osint import checker
+
+    async def fake(username, platforms=None, **kw):
+        (name, pdef), = platforms.items()
+        works = pdef.get("source") == "maigret"
+        made_up = username != "alice"
+        return [{"platform": name, "found": works and not made_up, "error": None, "status_code": 404 if made_up else 200}]
+
+    monkeypatch.setattr(checker, "check_username", fake)
+    sites = {"Site": {"url": "https://site.example/{username}", "source": "wmn", "alternates": [
+        {"url": "https://site.example/{username}", "source": "sherlock", "known": "alice"},
+        {"url": "https://site.example/{username}", "source": "maigret", "known": "alice"}]},
+        "NoAlt": {"url": "https://x.example/{username}", "alternates": [
+            {"url": "https://x.example/{username}", "source": "sherlock"}]}}
+    assert await health.prove_alternates(sites, 4) == {"Site": "maigret"}

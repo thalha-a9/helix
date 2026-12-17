@@ -35,6 +35,8 @@ from helix_osint.phash        import HAS_PHASH, hash_all_avatars, find_matches
 from helix_osint.pdf_report   import generate_pdf_report, HAS_WEASYPRINT
 from helix_osint.email_permutations import generate_email_permutations
 from helix_osint                import evidence, capture, sources
+from helix_osint.live           import LiveView, choose_mode, summary_lines
+from helix_osint                import agreement, timeline
 
 G="\033[92m"; Y="\033[93m"; C="\033[96m"; M="\033[95m"; R="\033[91m"
 DIM="\033[2m"; B="\033[1m"; RST="\033[0m"
@@ -70,6 +72,26 @@ class Progress:
         print(f"\r  {bar} {C}{done}/{total}{RST} "
               f"{DIM}{rate:.1f}/s eta:{eta}s   {RST}", end="", flush=True)
     def finish(self): print()
+
+
+def _live_verdict(r: dict, username: str) -> str:
+    """Why the local verifier would drop this hit, or "" when it keeps it:
+    the same rule run_local_verifier applies after the scan, so the live view
+    never shows an account the results will not have."""
+    from helix_osint.verifier import _score_result
+    is_fp, reason, _ = _score_result(_sanitize([r])[0], username)
+    return f"heuristic: {reason}" if is_fp else ""
+
+
+def _tally(results: list) -> dict:
+    """{kind: count} of the sites that gave no clear answer, by checker.unanswered_kind."""
+    from helix_osint.checker import unanswered_kind
+    out = {}
+    for r in results:
+        kind = unanswered_kind(r)
+        if kind:
+            out[kind] = out.get(kind, 0) + 1
+    return out
 
 
 def _sanitize(results: list) -> list:
@@ -385,6 +407,8 @@ async def run(args):
     record=None;  email_record=None
     results=[];  email_results=[];  email_guesses={};  pivot_data={};  phash_matches=[]; loc_conflicts=[]
     identity_tree=None
+    live_view=None; _scan_start=time.time()
+    avatar_hashes={}; profile_names={}; timeline_data={}; agreement_data={}
     real_name="";  real_name_source="";  identity_counts={}
     wayback_data={}; crt_data={}; paste_data={}; github_intel={}
 
@@ -416,25 +440,23 @@ async def run(args):
                         json.dump({k:[r["url"] for r in v] for k,v in pall.items()},f,indent=2)
                     print(f"  {G}[+]{RST} Perms -> {pp}\n")
 
-        prog = Progress(len(platform_map))
         _scan_start = time.time()
         _started_utc = evidence.utc_now()
+        n_controls = max(DEFAULT_CONTROLS, getattr(args, "controls", None) or 0)
+        live_view = LiveView(sys.stdout, mode=choose_mode(sys.stdout, getattr(args, "plain", False),
+                                                          getattr(args, "quiet", False)),
+                             verify=lambda r: _live_verdict(r, username), controls=n_controls)
         print(f"  {DIM}Scanning @{username} across {len(platform_map)} platforms...{RST}\n")
         raw_results = await check_username(username,platforms=platform_map,
-                                           progress_cb=prog.update,
+                                           event_cb=live_view.event,
                                            control=not args.no_control,
                                            concurrency=concurrency,
                                            retry_timeouts=True if getattr(args, "record_attempt", False) else None,
-                                           controls=max(DEFAULT_CONTROLS, getattr(args, "controls", None) or 0),
+                                           controls=n_controls,
                                            capture=getattr(args, "save_pages", False),
                                            recover=not getattr(args, "no_recover", False),
-                                           as_browser=getattr(args, "as_browser", False),
-                                           recover_cb=lambda k: print(
-                                               f"\n  {DIM}Asking {k} site(s) again that gave no "
-                                               f"clear answer...{RST}", end="", flush=True),
-                                           retry_cb=lambda k: print(
-                                               f"\n  {DIM}Re-checking {k} site(s) that timed out "
-                                               f"on the fast pass...{RST}", end="", flush=True))
+                                           as_browser=getattr(args, "as_browser", False))
+        live_view.close()
         # Runs before _sanitize strips the raw page text it reads from.
         annotate_locations(raw_results)
         annotate_relations(raw_results)
@@ -446,7 +468,6 @@ async def run(args):
                     r["shows_phone"] = True
         captures = {r["platform"]: r.pop("_capture") for r in raw_results if "_capture" in r}
         results = _sanitize(raw_results)
-        prog.finish()
 
         ctrl_dropped = sorted(r["platform"] for r in results if r.get("control_failed"))
         if ctrl_dropped:
@@ -569,6 +590,7 @@ async def run(args):
         # Names stated on OG-verified profiles. A name belongs to that profile,
         # not yet to the subject: identity confidence decides that later.
         names = names_on_profiles(found_u, username)
+        profile_names = names
         if names:
             real_name = next(iter(names))
             real_name_source = names[real_name][0]
@@ -577,7 +599,7 @@ async def run(args):
             if len(names) > 1:
                 print(f"  {DIM}      Different names under one username usually mean different "
                       f"people: check before using any of them.{RST}")
-        elapsed  = time.time()-prog.start
+        elapsed  = time.time()-_scan_start
 
         print(f"\n  {B}{'-'*54}{RST}")
         print(f"  {G}{B}Found {len(found_u)}/{len(results)}{RST}  "
@@ -625,6 +647,7 @@ async def run(args):
                     print(f"  {Y}[!]{RST} {warn}")
                 print(f"  {C}[*]{RST} Hashing avatars...")
                 hashes = await hash_all_avatars(found_u)
+                avatar_hashes = hashes or {}
                 if hashes:
                     phash_matches = find_matches(hashes)
                     for r in results:
@@ -834,6 +857,45 @@ async def run(args):
                       f"one person{': add ' + ', '.join(tips) + ' to corroborate' if tips else ''}.{RST}")
             print()
 
+    # What agrees and what disagrees between the accounts (no requests)
+    found_now = [r for r in results if r.get("found")] if username else []
+    if len(found_now) > 1:
+        agreement_data = agreement.pairs(found_now, username, agreement.names_by_platform(profile_names),
+                                         phash_matches, avatar_hashes)
+        telling = [p for p in agreement_data["pairs"] if p["verdict"] != agreement.WEAK]
+        if telling:
+            print(f"  {B}Between the accounts{RST}  {DIM}what agrees and what disagrees{RST}")
+            colour = {agreement.TIED: G, agreement.DIFFERENT: R, agreement.MIXED: Y}
+            for p in telling[:8]:
+                print(f"  {colour.get(p['verdict'], DIM)}[{p['verdict']}]{RST} {DIM}{agreement.line(p)}{RST}")
+            if len(telling) > 8:
+                print(f"  {DIM}  ... +{len(telling) - 8} more pairs in the report{RST}")
+            print()
+
+    # Time line of the accounts: creation dates and first archive captures
+    if found_now and not getattr(args, "no_timeline", False):
+        archive = not getattr(args, "no_archive", False)
+        print(f"  {C}[*]{RST} Time line: dates from the sites that publish them"
+              f"{' and the Internet Archive' if archive else ''}...")
+        timeline_data = await timeline.run(found_now, wayback_data if args.wayback else None,
+                                           archive=archive)
+        for e in timeline_data.get("events", []):        # onto each account, for every format
+            key = "account_made" if e["event"] == timeline.MADE else "first_archived"
+            for r in found_now:
+                if r["platform"] == e["platform"]:
+                    r[key] = e["date"]
+        tl_lines = timeline.lines(timeline_data, limit=12)
+        if tl_lines:
+            print(f"  {B}Time line{RST}  {DIM}{timeline_data['note']}{RST}")
+            for tl in tl_lines:
+                print(f"  {DIM}  {tl}{RST}")
+        else:
+            print(f"  {DIM}  No dates: none of these sites publishes one, and none was archived{RST}")
+        if timeline_data.get("not_checked"):
+            print(f"  {DIM}  Not dated: {len(timeline_data['not_checked'])} account(s) whose site or "
+                  f"the archive gave no answer{RST}")
+        print()
+
     # Relationship map (declared only: no extra requests)
     relationships = build_relationships(results, username or "", github_intel) if username else []
     unconfirmed = unconfirmed_declarations(results, username) if username else 0
@@ -1018,7 +1080,7 @@ async def run(args):
         email=email, email_results=email_results,
         pivot_data=pivot_data, phash_matches=phash_matches,
         relationships=relationships, breach_verdicts=breach_verdicts,
-        darkweb=darkweb, left_out=len(left_out),
+        darkweb=darkweb, left_out=len(left_out), agreement=agreement_data,
     )
     print(f"  {G}[+]{RST} {B}Graph{RST}    -> {gpath}")
 
@@ -1039,6 +1101,8 @@ async def run(args):
         "email_guesses": email_guesses,
         "relationships": relationships,
         "identity_tree": identity_tree,
+        "agreement":     agreement_data,
+        "timeline":      timeline_data,
         "breaches":      breach_verdicts,
         "darkweb":       darkweb,
         "watch":         watch_report,
@@ -1065,6 +1129,13 @@ async def run(args):
         if rec:
             _print_record(rec)
 
+    if username and live_view is not None and live_view.mode != "quiet":
+        for line in summary_lines([r for r in results if r.get("found")], _tally(results),
+                                  live_view.step_times, time.time() - _scan_start,
+                                  color=live_view.color):
+            print(line)
+        print()
+
     if getattr(args, "dossier", False):
         from helix_osint import dossier
         d = dossier.build(out, label, _dossier_since, getattr(args, "purpose", None) or "",
@@ -1081,6 +1152,10 @@ async def run(args):
                             getattr(args, "purpose", None))
     if identity_tree:
         report["tree"] = identity_tree
+    if timeline_data:
+        report["timeline"] = timeline_data
+    if agreement_data:
+        report["agreement"] = agreement_data
     return report
 
 
@@ -1139,6 +1214,34 @@ async def learn_site(args) -> int:
           f"in a pull request:{RST}")
     print(f"  {result.line()}\n")
     return 0
+
+
+async def test_sites(args) -> int:
+    """helix --test-site FILE: the daily site check for one or more site
+    definitions, before they are offered to everyone."""
+    from helix_osint import learn as learner
+    try:
+        sites = learner.read_definitions(args.test_site)
+    except (OSError, ValueError) as e:
+        print(f"{R}[!] --test-site: {e}{RST}\n"); return 2
+    known = (args.known or "").strip().lstrip("@") or None
+    if known:
+        ok, msg = validate_username(known)
+        if not ok:
+            print(f"{R}[!] --known: {msg}{RST}\n"); return 2
+    failed = 0
+    for name, pdef in sites.items():
+        print(f"  {C}[*]{RST} Testing {B}{name}{RST}")
+        result = await learner.test_site(name, pdef, known=known if len(sites) == 1 else None)
+        for passed, text in result["steps"]:
+            print(f"      {G + 'pass' if passed else R + 'fail'}{RST}  {text}")
+        if result["ok"]:
+            print(f"  {G}[+]{RST} {name} works. Line for helix_osint/data/sites.json:")
+            print(f"  {result['line']}\n")
+        else:
+            failed += 1
+            print(f"  {Y}[!]{RST} {name} does not pass yet.\n")
+    return 1 if failed else 0
 
 
 def _run_for_a_program(args) -> int:
@@ -1213,7 +1316,7 @@ Operational security:
 
     g = p.add_argument_group("platform sources")
     g.add_argument("--all",             action="store_true",  dest="all_sources",
-        help="Full coverage: builtin + WhatsMyName + Sherlock + Maigret databases + fediverse servers (about 16,000 sites; a few minutes on a fast link, about 10 on a slow one)")
+        help="Full coverage: builtin + WhatsMyName + Sherlock + Maigret databases + fediverse servers (about 23,000 sites; a few minutes on a fast link, about 10 on a slow one)")
     g.add_argument("--no-control",      action="store_true",  dest="no_control",
         help="Skip the control probe that discards platforms which also 'find' a random "
              "nonexistent username (faster, but lets catch-all pages through)")
@@ -1227,7 +1330,11 @@ Operational security:
              "it with the control probe and saves the site to your list")
     g.add_argument("--known",           default=None, metavar="NAME",
         help="With --learn: an account that exists on the site. Without it Helix tries "
-             "common names until one exists")
+             "common names until one exists. With --test-site: the account to look for")
+    g.add_argument("--test-site",       default=None, metavar="FILE", dest="test_site",
+        help="Test site definitions before offering them: the daily site check for each site "
+             "in FILE (one site, or several as in sites.json). Made-up names must get a clear "
+             "'no such user' and the known account must be found and pass the control probe")
     g.add_argument("--site-name",       default=None, metavar="NAME", dest="site_name",
         help="With --learn: what to call the site (default: its host name)")
     g.add_argument("--sites-file",      default=None, metavar="FILE", dest="sites_file",
@@ -1266,6 +1373,12 @@ Operational security:
 
     g2 = p.add_argument_group("intelligence modules")
     g2.add_argument("--wayback",        action="store_true",  help="Wayback Machine: profile history + archived bios")
+    g2.add_argument("--no-timeline",    action="store_true",  dest="no_timeline",
+                    help="No time line: do not ask the sites that publish account dates, nor the "
+                         "Internet Archive")
+    g2.add_argument("--no-archive",     action="store_true",  dest="no_archive",
+                    help="Time line without the Internet Archive (the archive learns which "
+                         "profiles were looked at; it never contacts the person)")
     g2.add_argument("--crt",            action="store_true",  help="Certificate Transparency: find owned domains")
     g2.add_argument("--paste",          action="store_true",  help="Paste Intelligence: Gists + Pastebin mentions")
     g2.add_argument("--breach",         action="store_true",
@@ -1311,6 +1424,12 @@ Operational security:
                    help="Write sealed evidence of this scan (witnessed tests, audits): UTC times, "
                         "the exact site database (with its SHA-256), per-site outcomes and a "
                         "fingerprint of the whole file, printed at the end for the video")
+    p.add_argument("--plain", action="store_true",
+                   help="Plain progress: one line per step and per account, nothing redrawn, no "
+                        "colour in the live view. For logs, pipes and screen readers (also used when "
+                        "the output is not a terminal)")
+    p.add_argument("--quiet", action="store_true",
+                   help="No progress while the scan runs; the results and the summary are still shown")
     p.add_argument("--json", action="store_true", dest="json_out",
                    help="For other programs: print one JSON object on standard output when the "
                         "scan is over (the confirmed accounts with platform, url and confidence, "
@@ -1426,6 +1545,8 @@ Operational security:
 
     if args.learn:
         sys.exit(asyncio.run(learn_site(args)))
+    if getattr(args, "test_site", None):
+        sys.exit(asyncio.run(test_sites(args)))
     if args.serve:
         from helix_osint import web
         web.serve(args.port)

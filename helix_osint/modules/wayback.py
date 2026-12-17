@@ -199,3 +199,55 @@ async def check_profiles(found_results: List[Dict], username: str = "") -> Dict[
         await asyncio.gather(*[process(r) for r in to_check])
 
     return results
+
+
+def _unreachable(err: str) -> bool:
+    """An error that says the archive itself could not be reached, so asking
+    about the next profile would fail the same way. A timeout is not one: it
+    can be one slow profile."""
+    return err.startswith(("Cannot connect", "Connection reset", "Server disconnected"))
+
+
+async def first_archived(found_results: List[Dict]) -> Dict[str, Dict]:
+    """
+    The first capture of each found profile, and nothing more: the lighter
+    lookup the time line uses when --wayback was not asked for (no archived
+    page is fetched). Same addresses, limit and pace as check_profiles. Once
+    the archive cannot be reached at all, the profiles not yet asked about
+    are marked not checked at once instead of each waiting for it.
+    {platform: {url, first_seen, last_seen, months, earliest_url}} or
+    {platform: {url, error}}; never-archived profiles are left out.
+    """
+    to_check = profiles_to_check(found_results)
+    results: Dict[str, Dict] = {}
+    down = {"why": ""}
+    sem = asyncio.Semaphore(2)
+    connector = netconfig.build_connector(limit=4, force_close=True)
+    async with netconfig.new_session(connector=connector, headers=_HEADERS) as session:
+
+        async def process(r):
+            url = r["url"]
+            rows, errors = [], []
+            for variant in url_variants(url):
+                async with sem:
+                    if down["why"]:
+                        errors.append(down["why"])
+                        break
+                    got, err = await _cdx(session, variant)
+                    await asyncio.sleep(0.5)
+                if err:
+                    errors.append(err)
+                    if _unreachable(err):
+                        down["why"] = down["why"] or err
+                        break
+                else:
+                    rows += got
+            if errors and not rows:
+                results[r["platform"]] = {"url": url, "error": f"not checked: archive.org {errors[0]}"}
+                return
+            hist = history(rows, url)
+            if hist:
+                results[r["platform"]] = hist
+
+        await asyncio.gather(*[process(r) for r in to_check])
+    return results

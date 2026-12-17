@@ -14,31 +14,78 @@ def _render(tmp_path):
     return path.read_text(encoding="utf-8")
 
 
-def test_every_external_script_has_a_well_formed_sri_digest(tmp_path):
-    """Regression: a 63-byte 'sha512' digest made browsers refuse D3: blank graph."""
+def test_the_page_loads_nothing_from_anywhere(tmp_path):
+    """Opening a report contacts nobody: the drawing library is inside it."""
     html = _render(tmp_path)
-    tags = re.findall(r'<script[^>]+src="https?://[^"]+"[^>]*>', html)
-    assert tags, "graph should load d3 from a CDN"
-    sizes = {"sha256": 32, "sha384": 48, "sha512": 64}
-    for tag in tags:
-        m = re.search(r'integrity="(sha256|sha384|sha512)-([A-Za-z0-9+/=]+)"', tag)
-        assert m, f"external script without SRI: {tag}"
-        algo, digest = m.groups()
-        assert len(base64.b64decode(digest)) == sizes[algo], f"malformed {algo} digest in {tag}"
-        assert 'crossorigin="anonymous"' in tag
+    assert not re.search(r'<script[^>]+src=', html)
+    assert not re.search(r'<link[^>]+href=', html)
+    assert not re.search(r'url\(\s*["\']?https?:', html)
+    assert "https://d3js.org v7.8.5" in html                     # D3 is inline
+    assert "default-src 'none'" in html                          # and the page says so
 
 
-def test_d3_is_pinned_to_an_exact_version(tmp_path):
-    html = _render(tmp_path)
-    assert re.search(r'd3@\d+\.\d+\.\d+/dist/d3\.min\.js', html)
-
-
-def test_pinned_digest_matches_d3_7_8_5():
-    """The digest of d3@7.8.5/dist/d3.min.js from the npm registry tarball."""
+def test_the_bundled_d3_is_the_published_file(monkeypatch, tmp_path):
     import helix_osint.graph as g
-    src = open(g.__file__, encoding="utf-8").read()
-    assert "sha512-M7nHCiNUOwFt6Us3r8alutZLm9qMt4s9951uo8jqO4UwJ1hziseL6O3ndFyigx6+LREfZqnhHxYjKRJ8ZQ69DQ==" in src
-    assert "d3@7.8.5" in src
+    raw = g.D3_FILE.read_bytes()
+    assert "sha512-" + base64.b64encode(__import__("hashlib").sha512(raw).digest()).decode() == g.D3_SHA512
+    assert g.D3_SHA512 == "sha512-M7nHCiNUOwFt6Us3r8alutZLm9qMt4s9951uo8jqO4UwJ1hziseL6O3ndFyigx6+LREfZqnhHxYjKRJ8ZQ69DQ=="
+    assert (g.DATA / "d3-LICENSE.txt").read_text().startswith("Copyright 2010-2023 Mike Bostock")
+    # A changed copy is refused rather than put into a report.
+    bad = tmp_path / "d3.js"
+    bad.write_bytes(raw + b"//")
+    monkeypatch.setattr(g, "D3_FILE", bad)
+    import pytest as _pytest
+    with _pytest.raises(RuntimeError):
+        _render(tmp_path)
+
+
+def test_placeholders_are_filled_once(tmp_path):
+    from helix_osint.graph import _fill
+    assert _fill("a __X__ b __Y__", {"X": "__Y__", "Y": "y"}) == "a __Y__ b y"
+
+
+def test_accounts_carry_their_dates_grades_and_why(tmp_path):
+    import json
+    path = tmp_path / "g.html"
+    acc = lambda p, **kw: {"platform": p, "url": f"https://{p.lower()}.example/jane", "category": "dev",
+                           "color": "#fff", "found": True, "bio_links": {}, "source": "builtin", **kw}
+    generate_graph(username="jane", results=[
+        acc("GitHub", account_made="2013-04-05", first_archived="2014-01-01",
+            identity_confidence="HIGH", evidence=["same avatar as GitLab"]),
+        acc("GitLab", identity_confidence="MEDIUM"), acc("Steam", identity_confidence="LOW"),
+    ], output_path=str(path), agreement={"pairs": [
+        {"a": "GitHub", "b": "GitLab", "agrees": ["same name (Jane Roe)"], "disagrees": [], "verdict": "tied"},
+        {"a": "GitHub", "b": "Steam", "agrees": [], "disagrees": ["different names (Jane Roe; Ivan)"],
+         "verdict": "probably different people"},
+        {"a": "GitLab", "b": "Steam", "agrees": [], "disagrees": ["different pictures"],
+         "verdict": "one weak difference"}]})
+    html = path.read_text(encoding="utf-8")
+    nodes = json.loads(html.split("const NODES=")[1].split(";\n")[0])
+    links = json.loads(html.split("const LINKS=")[1].split(";\n")[0])
+    gh = next(n for n in nodes if n["label"] == "GitHub")
+    assert gh["made"] == "2013-04-05" and gh["archived"] == "2014-01-01"
+    assert gh["evidence"] == ["same avatar as GitLab"] and gh["kind"]
+    ids = {n["label"]: n["id"] for n in nodes}
+    pairs = {(l["type"], tuple(sorted((l["source"], l["target"])))): l for l in links}
+    agree = pairs[("agree", tuple(sorted((ids["GitHub"], ids["GitLab"]))))]
+    assert agree["why"] == ["agree: same name (Jane Roe)"]
+    differ = pairs[("differ", tuple(sorted((ids["GitHub"], ids["Steam"]))))]
+    assert differ["verdict"] == "probably different people"
+    # A weak difference alone draws no line.
+    assert not any(tuple(sorted((ids["GitLab"], ids["Steam"]))) == k[1] for k in pairs)
+
+
+def test_the_page_offers_layouts_a_list_and_exports(tmp_path):
+    html = _render(tmp_path)
+    for layout in ("force", "grade", "kind", "time"):
+        assert f'data-layout="{layout}"' in html
+    for kind in ("png", "svg", "gexf", "graphml", "json"):
+        assert f'data-export="{kind}"' in html
+    assert 'id="btn-list"' in html and "function buildList(" in html
+    assert 'id="btn-theme"' in html and '[data-theme="light"]' in html
+    # Values from scanned pages are set as text, never as markup.
+    script = html.split("const NODES=")[1]
+    assert "innerHTML" not in script and "insertAdjacentHTML" not in script
 
 
 def test_profile_text_cannot_close_the_graph_script(tmp_path):

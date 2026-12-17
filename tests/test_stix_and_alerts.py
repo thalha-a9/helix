@@ -164,3 +164,19 @@ async def test_watch_with_notify_alerts_on_the_second_scan_only(monkeypatch, tmp
     assert "New: Exampleweb" in sent[0][1]["text"]
     assert "Alert sent to the slack webhook at hooks.slack.com" in capsys.readouterr().out
     assert report is not None
+
+
+def test_a_known_creation_date_becomes_account_created():
+    from helix_osint import stix
+    r = {"platform": "GitHub", "url": "https://github.com/jane", "found": True,
+         "identity_confidence": "LOW", "evidence": [], "account_made": "2013-04-05",
+         "first_archived": "2014-01-01"}
+    b = stix.bundle("jane", "username", [r], "2026-12-17T00:00:00Z", "2026-12-17T00:01:00Z")
+    acc = next(o for o in b["objects"] if o["type"] == "user-account")
+    assert acc["account_created"] == "2013-04-05T00:00:00Z"
+    assert acc["x_helix_first_archived"] == "2014-01-01"
+    try:
+        import stix2
+    except ImportError:
+        return
+    stix2.parse(b, allow_custom=True)

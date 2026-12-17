@@ -154,3 +154,35 @@ async def test_guessed_email_accounts_never_corroborate_identity(site, monkeypat
     hit = next(r for r in data["found"] if r["platform"] == "Exampleweb")
     assert hit["identity_confidence"] == "LOW"                  # not "email confirmed"
     assert not any("email" in e for e in hit["evidence"])
+
+
+@pytest.mark.asyncio
+async def test_the_time_line_runs_after_a_scan_and_its_switches_work(site, monkeypatch, tmp_path, capsys):
+    from helix_osint import timeline
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(helix, "PLATFORMS", {"Exampleweb": {
+        "url": site + "/u/{username}", "method": "status_code", "found": [200],
+        "category": "social", "color": "#fff"}})
+    asked = []
+
+    async def fake_run(found, wayback_data=None, archive=True):
+        asked.append((sorted(r["platform"] for r in found), archive))
+        return timeline.build(found, {"Exampleweb": {"date": "2015-03-01", "source": "site API"}}, {})
+
+    monkeypatch.setattr(timeline, "run", fake_run)
+    report = await helix.run(_args(tmp_path, email=None, breach=False, darkweb=False, report=False))
+    out = capsys.readouterr().out
+    assert asked == [(["Exampleweb"], True)]
+    assert "2015-03-01  Exampleweb: made (site API)" in out
+    assert report["timeline"]["events"][0]["date"] == "2015-03-01"
+    data = json.load(open(glob.glob(os.path.join(tmp_path, "results", "janeroe", "janeroe_2*.json"))[0]))
+    assert data["intel"]["timeline"]["events"][0]["platform"] == "Exampleweb"
+
+    asked.clear()
+    await helix.run(_args(tmp_path, email=None, breach=False, darkweb=False, report=False,
+                          no_archive=True))
+    assert asked == [(["Exampleweb"], False)]
+    asked.clear()
+    await helix.run(_args(tmp_path, email=None, breach=False, darkweb=False, report=False,
+                          no_timeline=True))
+    assert asked == []

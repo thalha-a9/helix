@@ -1,0 +1,88 @@
+name: Benchmark
+
+# Once a month, in public: every username tool in its full mode on three
+# usernames made up at random for this run, where every account reported is
+# false (bench/fp_run.sh, bench/fp_compare.py), and the recall run on the
+# test accounts the tools' own databases publish (bench/recall_run.py).
+# Results go to the `benchmark` branch, one folder per month, with each
+# tool's raw output, so anyone can check a number or re-run the month.
+on:
+  schedule:
+    - cron: "41 4 3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: benchmark
+  cancel-in-progress: false
+
+jobs:
+  benchmark:
+    if: github.repository == 'thalha-a9/helix'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install Helix and the other tools, each in its own environment
+        run: |
+          python -m pip install --upgrade pip
+          pip install .
+          T="$RUNNER_TEMP/tools"; mkdir -p "$T"
+          python -m venv "$T/v-sherlock-project" && "$T/v-sherlock-project/bin/pip" install -q sherlock-project
+          python -m venv "$T/v-maigret" && "$T/v-maigret/bin/pip" install -q maigret
+          git clone -q --depth 1 https://github.com/p1ngul1n0/blackbird "$T/blackbird"
+          python -m venv "$T/v-blackbird" && "$T/v-blackbird/bin/pip" install -q -r "$T/blackbird/requirements.txt"
+          python -m venv "$T/v-consensus" && "$T/v-consensus/bin/pip" install -q "consensus-osint[modules]"
+          echo "TOOLS=$T" >> "$GITHUB_ENV"
+
+      - name: Versions
+        run: |
+          v() { "$TOOLS/$1/bin/pip" show "$2" 2>/dev/null | sed -n 's/^Version: //p'; }
+          echo "VERSIONS=helix=$(python -c 'import helix_osint;print(helix_osint.__version__)'),sherlock=$(v v-sherlock-project sherlock-project),maigret=$(v v-maigret maigret),blackbird=git $(git -C "$TOOLS/blackbird" rev-parse --short HEAD),consensus=$(v v-consensus consensus-osint)" >> "$GITHUB_ENV"
+          echo "MONTH=$(date -u +%Y-%m)" >> "$GITHUB_ENV"
+
+      - name: False accounts on three made-up names
+        run: |
+          OUT="$RUNNER_TEMP/runs"; mkdir -p "$OUT"
+          for i in 1 2 3; do
+            NAME=$(python -c 'import secrets,string;print("".join(secrets.choice(string.ascii_lowercase+string.digits) for _ in range(12)))')
+            bash bench/fp_run.sh "$NAME" "$TOOLS" "$OUT"
+          done
+          mkdir -p "$RUNNER_TEMP/month"
+          python -m bench.fp_compare "$OUT" --versions "$VERSIONS" \
+            --json "$RUNNER_TEMP/month/false_accounts.json" --md "$RUNNER_TEMP/month/false_accounts.md"
+          tar -czf "$RUNNER_TEMP/month/false_accounts_raw.tar.gz" -C "$OUT" .
+
+      - name: Real accounts found on the databases' own test accounts
+        run: |
+          SD=$("$TOOLS/v-sherlock-project/bin/python" -c 'import os,sherlock_project as s;print(os.path.join(os.path.dirname(s.__file__),"resources","data.json"))')
+          MD=$("$TOOLS/v-maigret/bin/python" -c 'import os,maigret as m;print(os.path.join(os.path.dirname(m.__file__),"resources","data.json"))')
+          python -m bench.recall_run "$SD" "$MD" "$RUNNER_TEMP/month" --limit 150 --seed "$(date -u +%Y%m)" \
+            --sherlock-bin "$TOOLS/v-sherlock-project/bin/sherlock" --maigret-bin "$TOOLS/v-maigret/bin/maigret" \
+            > "$RUNNER_TEMP/month/real_accounts.md"
+
+      - name: Publish on the benchmark branch
+        run: |
+          git fetch -q --depth 1 origin benchmark && git checkout -q -B benchmark FETCH_HEAD || git checkout -q --orphan benchmark
+          git rm -rq --cached . 2>/dev/null || true
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name results -exec rm -rf {} +
+          mkdir -p "results/$MONTH" && cp -r "$RUNNER_TEMP/month/." "results/$MONTH/"
+          {
+            echo "# Helix benchmark, month by month"
+            echo
+            echo "Made by .github/workflows/benchmark.yml in the main branch. Each folder holds the"
+            echo "false-account table (three made-up names), the real-account table (the tools' own"
+            echo "test accounts) and every tool's raw output."
+            echo
+            for d in $(ls -r results); do echo "- [$d](results/$d/)"; done
+          } > README.md
+          git add README.md results
+          git -c user.name=thalha-a9 -c user.email=sheikthalah035@gmail.com commit -q -m "Benchmark $MONTH"
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" benchmark

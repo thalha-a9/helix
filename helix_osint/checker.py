@@ -145,6 +145,92 @@ def _dynamic_concurrency(n: int, override: Optional[int] = None) -> int:
     if n <= 200: return 40
     return 60
 
+# Large scans set their own pace. Measured on 4,000 sites from a data centre
+# (December 2026): 60 at once took 75 s, 150 took 55 s with the same answers,
+# 300 overloaded the link and then spent its time on retries. So a large scan
+# starts at 150 and moves between 60 and 250 by how many sites time out.
+ADAPTIVE_START = 150
+ADAPTIVE_LOW = 60
+ADAPTIVE_HIGH = 250
+ADAPTIVE_WINDOW = 200        # answers looked at before each change
+ADAPTIVE_SLOW = 0.08         # more timeouts than this: ask fewer at once
+ADAPTIVE_CALM = 0.02         # fewer than this: ask a few more
+
+
+class AdaptiveLimit:
+    """
+    How many sites are asked at once, changed while the scan runs. Used like
+    asyncio.Semaphore (`async with limit:`); check_platform reports each
+    answer with note(timed_out). After every ADAPTIVE_WINDOW answers the
+    limit drops by a quarter when more than ADAPTIVE_SLOW of them timed out,
+    and rises by 10 when fewer than ADAPTIVE_CALM did. `history` keeps each
+    change, for the scan record and the terminal.
+    """
+
+    def __init__(self, start: int = ADAPTIVE_START, low: int = ADAPTIVE_LOW,
+                 high: int = ADAPTIVE_HIGH, window: int = ADAPTIVE_WINDOW):
+        self.limit, self.low, self.high, self.window = start, low, high, window
+        self.peak = start
+        self.history = [start]
+        self._sem = asyncio.Semaphore(start)
+        self._held = 0           # permits held to keep the limit lower
+        self._owed = 0           # permits still to take for a decrease
+        self._taker = None
+        self._seen = 0
+        self._timeouts = 0
+
+    async def __aenter__(self):
+        await self._sem.acquire()
+        return self
+
+    async def __aexit__(self, *exc):
+        self._sem.release()
+        return False
+
+    def note(self, timed_out: bool) -> None:
+        self._seen += 1
+        self._timeouts += bool(timed_out)
+        if self._seen < self.window:
+            return
+        share = self._timeouts / self._seen
+        self._seen = self._timeouts = 0
+        if share > ADAPTIVE_SLOW and self.limit > self.low:
+            self._set(max(self.low, int(self.limit * 0.75)))
+        elif share < ADAPTIVE_CALM and self.limit < self.high:
+            self._set(min(self.high, self.limit + 10))
+
+    def _set(self, new: int) -> None:
+        change, self.limit = new - self.limit, new
+        self.peak = max(self.peak, new)
+        self.history.append(new)
+        if change < 0:
+            self._owed += -change
+            if self._taker is None or self._taker.done():
+                self._taker = asyncio.ensure_future(self._take())
+            return
+        cancel = min(change, self._owed)        # a decrease not yet taken
+        self._owed -= cancel
+        change -= cancel
+        back = min(change, self._held)          # permits taken earlier
+        self._held -= back
+        for _ in range(change):                 # given back, then widened
+            self._sem.release()
+
+    async def _take(self) -> None:
+        """Lower the limit by holding permits as they come free."""
+        while self._owed > 0:
+            await self._sem.acquire()
+            if self._owed > 0:
+                self._owed -= 1
+                self._held += 1
+            else:                                # the decrease was undone
+                self._sem.release()
+
+    def close(self) -> None:
+        if self._taker is not None:
+            self._taker.cancel()
+
+
 def _extract_og_tag(html: str, prop: str) -> Optional[str]:
     for pat in [
         rf'<meta[^>]+(?:property|name)=["\']og:{re.escape(prop)}["\'][^>]+content=["\']([^"\']+)["\']',
@@ -305,6 +391,9 @@ async def check_platform(session, name: str, platform: dict,
             except Exception as e:
                 result["error"] = f"unexpected: {str(e)[:60]}"; break
 
+    note = getattr(semaphore, "note", None)
+    if note is not None:
+        note(result.get("error") == "timeout")
     return result
 
 
@@ -572,18 +661,15 @@ def _extra_controls(username: str, first: str, controls: int) -> tuple:
     return names, same_length
 
 
-async def _control_probe(session, results: list, plat_map: dict,
-                         semaphore: asyncio.Semaphore, username: str,
-                         controls: int = DEFAULT_CONTROLS) -> list:
+def _verifier(session, plat_map: dict, semaphore, username: str,
+              controls: int = DEFAULT_CONTROLS):
     """
-    Re-check every hit with a username that cannot exist. A platform that
-    "finds" it too returns the same answer for any name (login walls, catch-all
-    pages, changed markup), so its hit is evidence of nothing and is discarded.
-    Returns the names of the discarded platforms.
+    The control probe for one scan: a coroutine function that re-checks one
+    hit and returns None (confirmed) or the reason it is not an account. The
+    made-up names are chosen once, so every hit of a scan is checked against
+    the same ones. `plat_map` is read when each check starts, so a caller can
+    add rules found later (a second attempt's fallback) to the same dict.
     """
-    hits = [r for r in results if r.get("found")]
-    if not hits:
-        return []
     ctrl = control_username(username)
     while ctrl.lower() == username.lower():
         ctrl = control_username(username)
@@ -660,19 +746,40 @@ async def _control_probe(session, results: list, plat_map: dict,
                 return again
         return reason
 
+    return verify
+
+
+def _apply_verdict(hit: dict, reason) -> bool:
+    """Mark a hit by its control-probe verdict. True when it was discarded."""
+    if reason == CONTROL_UNCONFIRMED:
+        hit["found"] = False
+        hit["error"] = reason
+        hit["unconfirmed"] = True
+        return False
+    if reason:
+        hit["found"] = False
+        hit["error"] = reason
+        hit["control_failed"] = True
+        return True
+    hit["control_confirmed"] = True
+    return False
+
+
+async def _control_probe(session, results: list, plat_map: dict,
+                         semaphore: asyncio.Semaphore, username: str,
+                         controls: int = DEFAULT_CONTROLS) -> list:
+    """
+    Re-check every hit with a username that cannot exist. A platform that
+    "finds" it too returns the same answer for any name (login walls, catch-all
+    pages, changed markup), so its hit is evidence of nothing and is discarded.
+    Returns the names of the discarded platforms.
+    """
+    hits = [r for r in results if r.get("found")]
+    if not hits:
+        return []
+    verify = _verifier(session, plat_map, semaphore, username, controls)
     reasons = await asyncio.gather(*(verify(h) for h in hits))
-    discarded = []
-    for hit, reason in zip(hits, reasons):
-        if reason == CONTROL_UNCONFIRMED:
-            hit["found"] = False
-            hit["error"] = reason
-            hit["unconfirmed"] = True
-        elif reason:
-            hit["found"] = False
-            hit["error"] = reason
-            hit["control_failed"] = True
-            discarded.append(hit["platform"])
-    return discarded
+    return [hit["platform"] for hit, reason in zip(hits, reasons) if _apply_verdict(hit, reason)]
 
 
 # The fast sweep makes one short attempt per site. With many probes in flight
@@ -821,66 +928,149 @@ async def _recover(session, results: list, plat_map: dict, username: str,
     return changed
 
 
+# Events a scan reports through check_username's event_cb, in this order:
+#   {"type": "phase", "phase": "sweep", "total": n}
+#   {"type": "answer", "result": r}              each site's first answer
+#   {"type": "hit", "platform": name}            a site answered "found"
+#   {"type": "confirmed", "result": r}           the hit passed the control probe
+#   {"type": "dropped", "platform": name, "why": reason}
+#   {"type": "phase", "phase": "retry", "total": n}      timed-out sites again
+#   {"type": "phase", "phase": "second", "total": n}     second attempts
+#   {"type": "phase", "phase": "recheck", "total": n}    hits still being checked
+#   {"type": "speed", "limit": n}                the number asked at once changed
+#   {"type": "phase", "phase": "done", "total": n}
+# A hit is never reported as an account before "confirmed".
+
+
+def _emit(event_cb, **event) -> None:
+    if event_cb is not None:
+        event_cb(event)
+
+
 async def check_username(username: str, platforms: dict = None, progress_cb=None,
                          control: bool = True, concurrency: Optional[int] = None,
                          retry_cb=None, retry_timeouts: Optional[bool] = None,
                          capture: bool = False, controls: int = DEFAULT_CONTROLS,
-                         recover: bool = True, recover_cb=None, as_browser: bool = False) -> list:
+                         recover: bool = True, recover_cb=None, as_browser: bool = False,
+                         event_cb=None, pace: Optional[dict] = None) -> list:
     """
     Check one username on every platform. Large maps run a fast single-attempt
     sweep, then (see should_retry_timeouts; retry_timeouts=True/False forces
     it) retry the sites that timed out, calling retry_cb(count) first. Sites
     that still gave no clear answer get a second attempt (see _recover;
-    recover=False skips it, recover_cb(count) is called first), then the
-    control probe verifies every hit.
+    recover=False skips it, recover_cb(count) is called first). Every hit is
+    put through the control probe: a hit from the sweep as soon as it
+    arrives, while the sweep goes on, and one found later after the second
+    attempt. event_cb, when given, receives the events listed above. A large
+    scan without a set `concurrency` paces itself (AdaptiveLimit); `pace`,
+    when given, is filled with how: {"start", "low", "high", "peak", "end",
+    "history"}.
     """
     if as_browser and not HAS_CURL_CFFI:
         raise RuntimeError(BROWSER_MISSING)
-    plat_map  = platforms or PLATFORMS
+    plat_map  = dict(platforms or PLATFORMS)
     if as_browser:
         plat_map = {k: {**v, "_as_browser": True} for k, v in plat_map.items()}
     n         = len(plat_map)
-    limit     = _dynamic_concurrency(n, concurrency)
-    calm      = min(limit, CALM_CONCURRENCY)
     fast      = n > FAST_SCAN_THRESHOLD
-    semaphore = asyncio.Semaphore(limit)
+    adaptive  = fast and not concurrency
+    if adaptive:
+        semaphore = AdaptiveLimit()
+        limit = ADAPTIVE_HIGH
+        start = ADAPTIVE_START
+    else:
+        limit = _dynamic_concurrency(n, concurrency)
+        semaphore = asyncio.Semaphore(limit)
+        start = limit
+    calm      = min(start, CALM_CONCURRENCY)
     results   = []
     done      = 0
+    kw = {"capture": True} if capture else {}
 
     connector = netconfig.build_connector(limit=limit, force_close=True)
     async with netconfig.new_session(connector=connector) as session:
+        verify = _verifier(session, plat_map, asyncio.Semaphore(calm), username, controls)
+        checking = {}                         # id(hit) -> (hit, task)
+
+        def finish(hit, task):
+            """Apply a hit's verdict the moment its control probe ends."""
+            if task.cancelled() or task.exception() is not None:
+                return                       # raised again where it is awaited
+            reason = task.result()
+            _apply_verdict(hit, reason)
+            if reason is None:
+                _emit(event_cb, type="confirmed", result=hit)
+            else:
+                _emit(event_cb, type="dropped", platform=hit["platform"], why=reason)
+
+        def start_check(hit):
+            _emit(event_cb, type="hit", platform=hit["platform"])
+            if control:
+                task = asyncio.ensure_future(verify(hit))
+                task.add_done_callback(lambda t, hit=hit: finish(hit, t))
+                checking[id(hit)] = (hit, task)
+
+        _emit(event_cb, type="phase", phase="sweep", total=n)
         tasks = [
             asyncio.ensure_future(check_platform(session, name, plat, username, semaphore,
-                                                 fast=fast, **({"capture": True} if capture else {})))
+                                                 fast=fast, **kw))
             for name, plat in plat_map.items()
         ]
+        shown_limit = getattr(semaphore, "limit", None)
         try:
             for coro in asyncio.as_completed(tasks):
                 result = await coro
                 results.append(result)
                 done += 1
+                _emit(event_cb, type="answer", result=result)
+                if result.get("found"):
+                    start_check(result)
                 if progress_cb: progress_cb(done, n)
+                if adaptive and semaphore.limit != shown_limit:
+                    shown_limit = semaphore.limit
+                    _emit(event_cb, type="speed", limit=shown_limit)
+            if fast:
+                timed_out = sum(1 for r in results if r.get("error") == "timeout")
+                if should_retry_timeouts(timed_out, n, start, retry_timeouts):
+                    if retry_cb:
+                        retry_cb(timed_out)
+                    _emit(event_cb, type="phase", phase="retry", total=timed_out)
+                    await _retry_timeouts(session, results, plat_map, username, calm, capture)
+            if recover:
+                todo = sum(1 for r in results if unanswered_kind(r)
+                           and unanswered_kind(r) not in _NO_SECOND_ATTEMPT)
+                if todo:
+                    _emit(event_cb, type="phase", phase="second", total=todo)
+                changed = await _recover(session, results, plat_map, username, calm,
+                                         capture, recover_cb)
+                plat_map.update(changed)
+            if control:
+                for r in results:                # hits found after the sweep
+                    if r.get("found") and id(r) not in checking:
+                        start_check(r)
+                pending = [t for _, t in checking.values() if not t.done()]
+                if pending:
+                    _emit(event_cb, type="phase", phase="recheck", total=len(pending))
+                await asyncio.gather(*(task for _, task in checking.values()))
+                await asyncio.sleep(0)          # let the last verdicts be applied
         except BaseException:
             # Stopped part way (cancelled, or the caller's error): stop every
             # site check too, so nothing keeps running after the scan is gone.
-            for t in tasks:
+            pending = tasks + [t for _, t in checking.values()]
+            for t in pending:
                 t.cancel()
-            await asyncio.gather(*tasks, return_exceptions=True)
+            await asyncio.gather(*pending, return_exceptions=True)
             raise
-        if fast:
-            timed_out = sum(1 for r in results if r.get("error") == "timeout")
-            if should_retry_timeouts(timed_out, n, limit, retry_timeouts):
-                if retry_cb:
-                    retry_cb(timed_out)
-                await _retry_timeouts(session, results, plat_map, username, calm, capture)
-        if recover:
-            changed = await _recover(session, results, plat_map, username, calm,
-                                     capture, recover_cb)
-            if changed:
-                plat_map = {**plat_map, **changed}
-        if control:
-            await _control_probe(session, results, plat_map,
-                                 asyncio.Semaphore(calm), username, controls)
+        finally:
+            if adaptive:
+                semaphore.close()
+    if pace is not None:
+        if adaptive:
+            pace.update(start=ADAPTIVE_START, low=ADAPTIVE_LOW, high=ADAPTIVE_HIGH,
+                        peak=semaphore.peak, end=semaphore.limit, history=list(semaphore.history))
+        else:
+            pace.update(start=start, low=start, high=start, peak=start, end=start, history=[start])
+    _emit(event_cb, type="phase", phase="done", total=n)
     for r in results:
         r.pop("_retry_after", None)
     return results

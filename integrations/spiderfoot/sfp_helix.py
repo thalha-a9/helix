@@ -32,7 +32,7 @@ class sfp_helix(SpiderFootPlugin):
 
     opts = {"sources": "builtin", "purpose": "SpiderFoot scan"}
     optdescs = {
-        "sources": "Where to look: builtin (56 sites, fast) or all (about 12,000 sites, minutes).",
+        "sources": "Where to look: builtin (56 sites, fast) or all (about 23,000 sites, minutes).",
         "purpose": "Why the scan is run; passed to Helix.",
     }
 

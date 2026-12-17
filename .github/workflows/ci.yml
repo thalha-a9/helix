@@ -7,13 +7,11 @@ on:
 
 jobs:
   test:
-    # setup-python has no Python 3.9 build for the image ubuntu-latest now
-    # points to, so 3.9 runs on ubuntu-22.04, where it does.
-    runs-on: ${{ matrix.python-version == '3.9' && 'ubuntu-22.04' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.9", "3.11", "3.12", "3.13", "3.14"]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
 
     steps:
       - uses: actions/checkout@v5

@@ -28,7 +28,10 @@ and files the site under one state:
             needed package is missing)
 
 A site that is dead or broken on OFF_AFTER checks in a row is switched off:
-scans leave it out and say how many sites were left out. The first check
+scans leave it out and say how many sites were left out. A site that has
+never worked (a new database entry that is dead or broken from its first
+check) is switched off after one failed check, so a broken new entry does
+not cost every scan for days. The first check
 that finds it working switches it back on. Checks closer together than
 MIN_GAP_HOURS count as one, so a site is off only after failing on
 OFF_AFTER separate days.
@@ -184,13 +187,54 @@ async def check(platform_map: Dict[str, dict], concurrency: Optional[int] = None
                 by_name[name]["state"] = "proven"
             elif name in found:
                 by_name[name]["why"] = "the listed test account was not found"
+    # A site listed in several databases keeps one rule; where that rule
+    # cannot prove itself, another database's rule for the same site may.
+    unproven = [n for n, o in by_name.items() if o["state"] in ("answers", "broken")
+                and platform_map[n].get("alternates")]
+    if unproven:
+        better = await prove_alternates({n: platform_map[n] for n in unproven}, CALM_CONCURRENCY)
+        for name, src in better.items():
+            by_name[name].update(state="proven", why="", rule=src)
     return seen
+
+
+async def prove_alternates(sites: Dict[str, dict], concurrency: int) -> Dict[str, str]:
+    """{site: source} for each site where another database's rule proves
+    itself: a made-up name gets a clear "no such user" and that database's
+    listed account is found and passes the control probe."""
+    from helix_osint.checker import check_username, control_username, unanswered_kind
+    sem = asyncio.Semaphore(concurrency)
+    out: Dict[str, str] = {}
+
+    async def one(name, pdef):
+        for alt in pdef.get("alternates") or []:
+            known = alt.get("known")
+            if not known:
+                continue
+            async with sem:
+                nobody = (await check_username(control_username(known), platforms={name: alt},
+                                               control=False, recover=False))[0]
+                if nobody.get("found") or unanswered_kind(nobody):
+                    continue
+                hit = (await check_username(known, platforms={name: alt}, recover=False))[0]
+            if hit.get("found"):
+                out[name] = alt.get("source") or "builtin"
+                return
+
+    await asyncio.gather(*(one(n, p) for n, p in sites.items()))
+    return out
 
 
 # The record
 
 def new_state() -> dict:
     return {"schema": SCHEMA, "updated_utc": "", "last_counted_utc": "", "runs": [], "sites": {}}
+
+
+def off_after(entry: dict) -> int:
+    """Failed checks in a row before a site is switched off: OFF_AFTER for a
+    site that has worked at least once, 1 for one that never has."""
+    return OFF_AFTER if entry.get("last_ok") else 1
 
 
 def update(state: dict, seen: Dict[str, dict], now_utc: str, seconds: float = 0.0,
@@ -214,7 +258,11 @@ def update(state: dict, seen: Dict[str, dict], now_utc: str, seconds: float = 0.
         elif obs["state"] in FAIL_STATES and counted:
             e["fails"] = int(e.get("fails", 0)) + 1
         e.update(name=obs["name"], source=obs["source"], state=obs["state"], why=obs["why"])
-        e["off"] = e["state"] in FAIL_STATES and int(e.get("fails", 0)) >= OFF_AFTER
+        if obs.get("rule"):
+            e["rule"] = obs["rule"]
+        else:
+            e.pop("rule", None)
+        e["off"] = e["state"] in FAIL_STATES and int(e.get("fails", 0)) >= off_after(e)
         sites[key] = e
     totals = {s: sum(1 for e in sites.values() if e["state"] == s) for s in STATES}
     run = {"utc": now_utc, "helix": __version__, "sites": len(sites), **totals,
@@ -231,10 +279,13 @@ def switched_off(state: dict) -> dict:
     return {
         "schema": OFF_SCHEMA,
         "updated_utc": state.get("updated_utc", ""),
-        "rule": f"dead or broken on {OFF_AFTER} checks in a row; back on at the first "
-                f"check that finds it working",
+        "rule": f"dead or broken on {OFF_AFTER} checks in a row (1 for a site that has "
+                f"never worked); back on at the first check that finds it working",
         "sites": {key: {"name": e["name"], "why": e["why"], "since": e["since"]}
                   for key, e in sorted(state.get("sites", {}).items()) if e.get("off")},
+        # Sites where another database's rule proved itself: scans use that one.
+        "rules": {key: e["rule"] for key, e in sorted(state.get("sites", {}).items())
+                  if e.get("rule") and not e.get("off")},
     }
 
 
@@ -270,15 +321,23 @@ async def refresh_switched_off(timeout: float = 8.0, url: str = OFF_URL) -> bool
 
 def apply_switched_off(platform_map: Dict[str, dict], off: dict) -> Tuple[Dict[str, dict], List[dict]]:
     """(sites to scan, sites left out). Each left-out site is
-    {"platform", "url", "why", "since"}."""
+    {"platform", "url", "why", "since"}. A site where the daily check found
+    that another database's rule works is scanned with that rule."""
     listed = (off or {}).get("sites") or {}
-    if not listed:
+    rules = (off or {}).get("rules") or {}
+    if not isinstance(rules, dict):
+        rules = {}
+    if not listed and not rules:
         return platform_map, []
     kept, left_out = {}, []
     for name, pdef in platform_map.items():
-        entry = listed.get(profile_key(pdef.get("url", "")))
+        key = profile_key(pdef.get("url", ""))
+        entry = listed.get(key)
         if entry is None:
-            kept[name] = pdef
+            src = rules.get(key)
+            alt = next((a for a in pdef.get("alternates") or []
+                        if src and (a.get("source") or "builtin") == src), None)
+            kept[name] = {**alt, "alternates": pdef.get("alternates")} if alt else pdef
         else:
             left_out.append({"platform": name, "url": pdef.get("url", ""),
                              "why": str(entry.get("why", "")), "since": str(entry.get("since", ""))})

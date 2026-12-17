@@ -31,8 +31,22 @@ Each site ends up in one state:
 ## Switching off
 
 A site that is dead or broken on 3 checks in a row is switched off. Checks
-less than 20 hours apart count as one, so that means 3 separate days. The
-first check that finds the site working switches it back on.
+less than 20 hours apart count as one, so that means 3 separate days. A site
+that has never worked (a new database entry that is dead or broken from its
+first check) is switched off after one failed check, so a broken new entry
+does not cost every scan for days. The first check that finds a site working
+switches it back on.
+
+## Another database's rule
+
+A site listed in several databases is scanned once, with the rule of the
+first database that lists it. The others' rules are kept beside it. Where the
+kept rule cannot prove itself (the listed account was not found, or it
+reported an account for a made-up name), the check tries each other rule: a
+made-up name must get a clear "no such user", and that database's listed
+account must be found and pass the control probe. The first rule that does is
+written under `rules` in `switched_off.json`, and scans use it for that site
+until a later check no longer needs it.
 
 A scan leaves switched-off sites out and says so:
 

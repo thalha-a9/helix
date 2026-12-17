@@ -327,3 +327,64 @@ async def learn(url: str, known: Optional[str] = None, name: Optional[str] = Non
         out.why = ("none of the common names tried has an account the site answers differently. "
                    "Give one that exists with --known")
     return out
+
+
+# Testing a site definition (helix --test-site FILE)
+
+async def test_site(name: str, pdef: dict, known: Optional[str] = None) -> dict:
+    """
+    The daily site check for one definition, run where the contributor is:
+    the definition must be valid, two made-up names (one the length of the
+    known account) must get a clear "no such user", and the known account
+    must be found and pass the control probe. Returns {"name", "ok", "steps",
+    "line"}; each step is (passed, text).
+    """
+    from helix_osint.checker import check_username, control_username, same_length_control
+    from helix_osint.platform_schema import problems
+    steps = []
+    known = (known or pdef.get("known") or "").strip().lstrip("@")
+    wrong = problems(pdef)
+    steps.append((not wrong, "the definition is valid" if not wrong else "not valid: " + "; ".join(wrong)))
+    if wrong:
+        return {"name": name, "ok": False, "steps": steps, "line": ""}
+    made_up = [control_username(known)]
+    if known:
+        made_up.append(same_length_control(known))
+    for m in made_up:
+        r = (await check_username(m, platforms={name: pdef}, control=False, recover=False))[0]
+        why = _no_answer(r)
+        if r.get("found"):
+            steps.append((False, f"made-up name {m}: reported as an account (the rule cannot tell names apart)"))
+        elif why:
+            steps.append((False, f"made-up name {m}: no clear answer ({why})"))
+        else:
+            steps.append((True, f"made-up name {m}: clear \"no such user\""))
+    if not known:
+        steps.append((False, "no known account: add \"known\" to the definition or pass --known"))
+    else:
+        r = (await check_username(known, platforms={name: pdef}))[0]
+        if r.get("found"):
+            steps.append((True, f"known account {known}: found and confirmed by the control probe"))
+        elif r.get("control_failed") or r.get("unconfirmed"):
+            steps.append((False, f"known account {known}: found, but the control probe refused it "
+                                 f"({r.get('error')})"))
+        else:
+            steps.append((False, f"known account {known}: not found ({_no_answer(r) or 'no match'})"))
+    ok = all(p for p, _ in steps)
+    line = json.dumps({name: {**pdef, **({"known": known} if known else {})}}, ensure_ascii=False)[1:-1]
+    return {"name": name, "ok": ok, "steps": steps, "line": line if ok else ""}
+
+
+def read_definitions(path: str) -> Dict[str, dict]:
+    """A file with one site ({"name": ..., "url": ...}) or several
+    ({"Site": {...}, "Other": {...}}), as --learn and sites.json write them."""
+    data = json.load(open(path, encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("expected a JSON object")
+    if isinstance(data.get("url"), str):
+        name = str(data.get("name") or site_name(data["url"]))
+        return {name: {k: v for k, v in data.items() if k != "name"}}
+    sites = {k: v for k, v in data.items() if isinstance(v, dict)}
+    if not sites:
+        raise ValueError("no site definition in it")
+    return sites

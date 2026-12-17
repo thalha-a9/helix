@@ -53,6 +53,20 @@ def own_left_out_cache(monkeypatch, tmp_path):
 
 
 @pytest.fixture(autouse=True)
+def no_real_dates(monkeypatch, request):
+    """A scan's time line asks real sites and the Internet Archive for dates:
+    tests never do (test_timeline.py tests that code against local stand-ins)."""
+    if request.node.fspath.basename == "test_timeline.py":
+        return
+    from helix_osint import timeline
+
+    async def offline(found, wayback_data=None, archive=True):
+        return timeline.build([r for r in found if r.get("found")], {}, wayback_data or {})
+
+    monkeypatch.setattr(timeline, "run", offline)
+
+
+@pytest.fixture(autouse=True)
 def own_sites_file(monkeypatch, tmp_path):
     """Tests never read or write the user's learned sites."""
     monkeypatch.setenv("HELIX_SITES", str(tmp_path / "own_sites.json"))

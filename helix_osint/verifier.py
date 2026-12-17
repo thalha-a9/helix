@@ -460,10 +460,33 @@ def _site(netloc: str) -> str:
     return ".".join(labels[-2:])
 
 
+def _names(text: str, username: str) -> bool:
+    """The text names this exact user (not a longer name containing it)."""
+    return bool(username) and re.search(r"(?<![A-Za-z0-9])" + re.escape(username) + r"(?![A-Za-z0-9])",
+                                         text or "", re.I) is not None
+
+
 def _same_site_move(r, f, final_url: str, username: str) -> bool:
     """A subdomain change within one site that still names the user (en.gravatar.com -> gravatar.com/jane)."""
     return bool(username) and _site(r.netloc) == _site(f.netloc) \
         and username.lower() in final_url.lower()
+
+
+def _user_subdomain(f, original, username: str) -> bool:
+    """The site moved the profile to a subdomain named after the user
+    (gumroad.com/jane -> jane.gumroad.com/): that root page is the profile."""
+    host = f.netloc.split(":")[0].lower()
+    return bool(username) and host.split(".")[0] == username.lower() \
+        and _site(host) == _site(original.netloc)
+
+
+def _same_profile_new_address(r, f, username: str) -> bool:
+    """The same profile path on the site's other address (ifttt.com/p/jane ->
+    ifttt.ai/p/jane): same name before the ending, same path, naming the user."""
+    def brand(netloc):
+        return _site(netloc).split(".")[0]
+    return bool(username) and brand(r.netloc) == brand(f.netloc) \
+        and r.path.rstrip("/") == f.path.rstrip("/") and _names(f.path, username)
 
 
 def _is_bad_redirect(original_url: str, final_url: str, username: str = "") -> bool:
@@ -477,6 +500,8 @@ def _is_bad_redirect(original_url: str, final_url: str, username: str = "") -> b
         if r.netloc and f.netloc and r.netloc != f.netloc:
             # Exception: CDN redirects for confirmed profiles (e.g. Instagram CDN)
             if "cdninstagram" in f.netloc or "fbcdn" in f.netloc:
+                return False
+            if _user_subdomain(f, r, username) or _same_profile_new_address(r, f, username):
                 return False
             if not _same_site_move(r, f, final_url, username):
                 return True
@@ -529,6 +554,8 @@ def _is_homepage_redirect(req: str, final: str, username: str = "") -> bool:
         return False
     try:
         r = urlparse(req); f = urlparse(final)
+        if _user_subdomain(f, r, username) or _same_profile_new_address(r, f, username):
+            return False
         if r.netloc != f.netloc and not _same_site_move(r, f, final, username):
             return True
         home = {"", "/", "/home", "/index", "/index.html",
@@ -544,8 +571,11 @@ def _compute_score(og_title: str, url: str, final_url: str,
                    confidence: str, source: str, username: str,
                    page_text: str = "",
                    skip_missing_title: bool = False,
-                   probe_url: str = "") -> Tuple[int, List[str]]:
-    """Pure scoring logic. Returns (score, reasons)."""
+                   probe_url: str = "", confirmed: bool = False) -> Tuple[int, List[str]]:
+    """Pure scoring logic. Returns (score, reasons). `confirmed`: the hit
+    passed the control probe (the site told made-up names apart), which
+    outweighs the host list and, on a page that names the user, stray
+    "not found" wording."""
     # Redirects are judged against the URL actually requested, for API-probed
     # platforms that is the API host, not the profile page shown to the user.
     origin = probe_url or url
@@ -576,8 +606,9 @@ def _compute_score(og_title: str, url: str, final_url: str,
             reasons.append(f"homepage-only hit: no profile for this username ({candidate[:80]})")
             return score, reasons
 
-    # Layer 3: Soft-404 content
-    if page_text and _has_soft_404_content(page_text):
+    # Layer 3: Soft-404 content. A confirmed hit whose page names the user is
+    # a real profile that happens to carry such wording (a script, a widget).
+    if page_text and _has_soft_404_content(page_text) and not (confirmed and _names(page_text, username)):
         score += _SCORE_SOFT_404
         reasons.append("page body contains explicit not-found / user-absent content")
         return score, reasons
@@ -587,8 +618,9 @@ def _compute_score(og_title: str, url: str, final_url: str,
         score += _SCORE_BAD_REDIRECT
         reasons.append(f"redirected to bad path: {final_url[:80]}")
 
-    # Layer 5b: Login-gated / CAPTCHA-blocked host
-    if _is_gate_blocked_host(url):
+    # Layer 5b: Login-gated / CAPTCHA-blocked host. The control probe is the
+    # stronger test: where it ran and passed, the host list is not needed.
+    if _is_gate_blocked_host(url) and not confirmed:
         score += _SCORE_DEAD_SITE
         reasons.append("login-gate or CAPTCHA-blocked host, so the result is unverifiable")
         return score, reasons
@@ -675,6 +707,7 @@ def _score_result(result: dict, username: str) -> Tuple[bool, str, int]:
             page_text=page_text,
             skip_missing_title=True,
             probe_url=probe_url,
+            confirmed=bool(result.get("control_confirmed")),
         )
         is_fp  = score >= _THRESHOLD_HIGH
         reason = "; ".join(reasons) if reasons else ""
@@ -684,6 +717,7 @@ def _score_result(result: dict, username: str) -> Tuple[bool, str, int]:
         og_title, url, final_url, confidence, source, username,
         page_text=page_text,
         probe_url=probe_url,
+        confirmed=bool(result.get("control_confirmed")),
     )
     is_fp  = score >= _THRESHOLD_NORMAL
     reason = "; ".join(reasons) if reasons else ""

@@ -64,21 +64,35 @@ def merge(platform_map: Dict[str, dict], loaded: Dict[str, dict]) -> Dict[str, i
     Returns the counts: added, repeats, search, malformed.
     """
     usable, unusable = filter_valid(loaded)
-    have = {profile_key(v.get("url", "")) for v in platform_map.values()}
+    have = {profile_key(v.get("url", "")): k for k, v in platform_map.items()}
     new, repeats = {}, 0
     for k, v in usable.items():
-        if k in platform_map:
-            continue
         key = profile_key(v.get("url", ""))
-        if key in have:
+        if k in platform_map or key in have:
             repeats += 1
+            name = have.get(key, k)
+            first = platform_map.get(name)
+            if first is not None and key == profile_key(first.get("url", "")):
+                # A copy: the built-in definitions are shared by every scan.
+                platform_map[name] = _with_alternate(first, v)
             continue
-        have.add(key)
+        have[key] = k
         new[k] = v
     platform_map.update(new)
     search = sum(1 for why in unusable.values() if why == [SEARCH_PROBLEM])
     return {"added": len(new), "repeats": repeats, "search": search,
             "malformed": len(unusable) - search}
+
+
+def _with_alternate(first: dict, other: dict) -> dict:
+    """`first` with another database's rule for the same site kept beside it,
+    so the daily site check can try it where the kept rule cannot prove
+    itself (helix_osint.health). Scans use it only when the check says so."""
+    src = other.get("source") or "builtin"
+    alts = list(first.get("alternates") or [])
+    if src == (first.get("source") or "builtin") or any((a.get("source") or "builtin") == src for a in alts):
+        return first
+    return {**first, "alternates": alts + [{k: v for k, v in other.items() if k != "alternates"}]}
 
 
 def merge_note(counts: Dict[str, int]) -> str:

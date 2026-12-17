@@ -24,7 +24,7 @@ pip install -e ".[dev,full]"
 python -m pytest
 ```
 
-The tests run offline and take under a minute. CI runs them on Python 3.9,
+The tests run offline and take about two minutes. CI runs them on Python 3.10,
 3.11, 3.12, 3.13 and 3.14.
 
 ## Adding a site in one line
@@ -37,12 +37,14 @@ python helix.py --learn "https://example.com/u/{username}" --known an-account-th
 
 It prints the steps it took and one line of JSON. Add that line to
 `helix_osint/data/sites.json` and open a pull request. The line keeps the `known`
-account, so the daily site check proves the rule every day. More in
+account, so the daily site check proves the rule every day. To check a
+definition you wrote yourself, run `python helix.py --test-site my_site.json`
+first: it runs the same check and prints the line when it passes. More in
 [docs/LEARN.md](docs/LEARN.md).
 
 ## Adding or fixing a built-in site
 
-Built-in sites live in `helix_osint/platforms.py`. About 8,200 more come from the
+Built-in sites live in `helix_osint/platforms.py`. About 21,000 more come from the
 Sherlock, WhatsMyName and Maigret databases, so a fix there helps every tool
 that uses them; open it upstream when you can. The fediverse servers are a
 generated list: rebuild it with `python tools/update_fediverse.py`.

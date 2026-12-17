@@ -7,7 +7,8 @@ read STIX 2.1) can take in as it is:
   identity       Helix, the system that made the observation
   observed-data  one per scan, with when it ran, pointing at what was found
   user-account   one per confirmed account (account_login, account_type, the
-                 profile address and Helix's grade as x_helix_ properties)
+                 profile address and Helix's grade as x_helix_ properties, and
+                 account_created where the site publishes when it was made)
   email-addr     the address, for an email scan
   url            the profile address of each account
 
@@ -79,6 +80,10 @@ def bundle(target: str, target_type: str, results: List[Dict], started_utc: str 
         acc["x_helix_url"] = r.get("url")
         acc["x_helix_identity_confidence"] = r.get("identity_confidence") or "LOW"
         acc["x_helix_evidence"] = list(r.get("evidence") or [])
+        if r.get("account_made"):            # from the site's own API (helix_osint.timeline)
+            acc["account_created"] = f"{r['account_made']}T00:00:00Z"
+        if r.get("first_archived"):
+            acc["x_helix_first_archived"] = r["first_archived"]
         objects.append(acc)
         refs.append(acc["id"])
         if r.get("url"):

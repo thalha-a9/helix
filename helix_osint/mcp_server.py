@@ -2,7 +2,7 @@
 Helix as an MCP server (Model Context Protocol), for programs that call tools
 over MCP.
 
-    pip install "helix-osint[mcp]"      (needs Python 3.10 or later)
+    pip install "helix-osint[mcp]"
     helix-mcp                           (stdio, the usual way a client starts it)
 
 Client configuration:
@@ -98,7 +98,7 @@ def _progress(ctx) -> Optional[Any]:
 
 async def scan_username(username: str, purpose: str, sources: str = "all",
                         nsfw: bool = False, ctx=None) -> Dict:
-    """Find where a username has an account. sources: 'all' (about 16,000
+    """Find where a username has an account. sources: 'all' (about 23,000
     sites, several minutes), 'builtin' (56 well-known sites, fast), or any of
     wmn, sherlock, maigret, fediverse, comma separated."""
     report = await api.scan(username, sources=sources, nsfw=nsfw,
@@ -131,8 +131,7 @@ def build_server():
             from mcp.server.fastmcp import Context, FastMCP as Server   # mcp 1
             from mcp.server.fastmcp.exceptions import ToolError
         except ImportError as e:
-            raise RuntimeError('the MCP server needs: pip install "helix-osint[mcp]" '
-                               "(Python 3.10 or later)") from e
+            raise RuntimeError('the MCP server needs: pip install "helix-osint[mcp]"') from e
         server = Server("helix", instructions=INSTRUCTIONS)
 
     async def answer(coro):
@@ -147,7 +146,7 @@ def build_server():
                              nsfw: bool = False, ctx: Context = None) -> Dict:
         """Find where a username has an account. Every hit is re-checked live
         against made-up names. purpose: why this lookup is made (required).
-        sources: 'all' (about 16,000 sites, several minutes), 'builtin' (56
+        sources: 'all' (about 23,000 sites, several minutes), 'builtin' (56
         well-known sites, fast), or any of wmn, sherlock, maigret, fediverse,
         comma separated."""
         return await answer(scan_username(username, purpose, sources, nsfw, ctx))
