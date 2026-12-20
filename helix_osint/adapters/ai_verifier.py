@@ -194,7 +194,7 @@ async def complete(provider: str, system: str, user: str, max_tokens: int = 1000
             else:
                 out = await _openai_call(cfg, api_key, model, system, user, max_tokens)
         except ImportError:
-            return {"error": f"pip install {cfg['lib']}"}
+            return {"error": f'needs {cfg["lib"]}: pip install "helix-osint[ai]"'}
         except Exception as e:
             status = getattr(e, "status_code", None)
             out = {"error": _error_text(e, model),

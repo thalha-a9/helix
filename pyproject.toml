@@ -40,6 +40,8 @@ dev   = ["pytest>=8", "pytest-asyncio>=0.23", "aiohttp-socks>=0.8.4", "phonenumb
 phash = ["imagehash>=4.3.1", "Pillow>=13.0.0; python_version >= '3.11'",
          "Pillow>=11.3.0; python_version < '3.11'"]
 email = ["holehe>=1.4.4", "httpx[socks]"]
+# --ai: both libraries need jiter, which is built with Rust and does not build on
+# Android (Termux), so they are not part of "full".
 ai    = ["anthropic>=0.25.0", "openai>=1.0.0"]
 pdf   = ["weasyprint>=60.0"]
 phone = ["phonenumbers>=8.13"]
@@ -47,7 +49,7 @@ browser = ["curl-cffi>=0.6.2"]
 mcp   = ["mcp>=1.2"]
 full  = ["curl-cffi>=0.6.2", "imagehash>=4.3.1", "Pillow>=13.0.0; python_version >= '3.11'",
          "Pillow>=11.3.0; python_version < '3.11'", "holehe>=1.4.4",
-         "httpx[socks]", "anthropic>=0.25.0", "openai>=1.0.0", "weasyprint>=60.0",
+         "httpx[socks]", "weasyprint>=60.0",
          "aiohttp-socks>=0.8.4", "phonenumbers>=8.13"]
 
 [project.urls]

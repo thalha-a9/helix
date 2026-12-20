@@ -1,5 +1,10 @@
 # Helix Changelog
 
+## v6.0.1 (2026-12-20)
+
+### Fixed
+- `pip install "helix-osint[full]"` failed on Termux (Android): the `--ai` libraries (anthropic, openai) need jiter, which is built with Rust and does not build there. They are no longer part of `full`; `pip install "helix-osint[full,ai]"` adds them where they build. The Docker image still has everything.
+
 ## v6.0.0 (2026-12-17)
 
 ### Changes you may notice

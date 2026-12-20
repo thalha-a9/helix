@@ -12,7 +12,7 @@
 ### Decode the digital DNA of any identity
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white)](https://python.org)
-[![Version](https://img.shields.io/badge/Version-6.0.0-00ff88?style=flat-square)](https://github.com/thalha-a9/helix/releases)
+[![Version](https://img.shields.io/badge/Version-6.0.1-00ff88?style=flat-square)](https://github.com/thalha-a9/helix/releases)
 [![License](https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square)](LICENSE)
 [![Sites proven today](https://img.shields.io/endpoint?url=https%3A%2F%2Fthalha-a9.github.io%2Fhelix%2Fbadge.json&style=flat-square)](https://thalha-a9.github.io/helix/)
 [![Benchmarks](https://img.shields.io/badge/Benchmarks-reproducible%20%7C%200%20false%20positives-00ff88?style=flat-square)](bench/README.md)
@@ -203,14 +203,16 @@ pip install holehe            # Deep email scanning 120+ platforms (--holehe)
                               #   use: pip install --use-pep517 holehe
 pip install "httpx[socks]"    # holehe over --tor / SOCKS proxies
 pip install weasyprint        # PDF output for --report
-pip install anthropic         # Claude AI verification (--ai claude)
-pip install openai            # OpenRouter / NVIDIA AI verification (--ai openrouter)
+pip install "helix-osint[ai]"   # AI verification (--ai): needs a Rust toolchain where no wheel exists
 ```
 
 **Or install everything at once**
 ```bash
-pip install "helix-osint[full]"
+pip install "helix-osint[full]"       # every module except --ai
+pip install "helix-osint[full,ai]"    # and --ai
 ```
+
+On Termux (Android), install without the extras that need a compiler: `pip install "helix-osint[socks,phone]"`.
 
 **Or run it with Docker** (every module included, nothing to install; Linux, macOS and Windows, Intel and ARM)
 ```bash
@@ -283,7 +285,7 @@ python helix.py --providers
 ## Operational Security
 
 **How Helix identifies itself.** Every request names Helix, its version and
-its homepage in the User-Agent (`Helix-OSINT/6.0.0 (+https://github.com/thalha-a9/helix)`).
+its homepage in the User-Agent (`Helix-OSINT/6.0.1 (+https://github.com/thalha-a9/helix)`).
 It does not rotate browser User-Agents: measured on 783 sites, its own name
 got as many clear answers. A few sites (Instagram, Facebook) answer a request
 that does not look like Chrome with a login wall that reads like "no such

@@ -15,7 +15,7 @@ RUN apt-get update \
 WORKDIR /src
 COPY pyproject.toml README.md LICENSE MANIFEST.in ./
 COPY helix_osint ./helix_osint
-RUN pip install --no-cache-dir ".[full]" \
+RUN pip install --no-cache-dir ".[full,ai]" \
  && cd / && rm -rf /src
 
 # Not root. The home folder holds the site list cache and stays writable for
