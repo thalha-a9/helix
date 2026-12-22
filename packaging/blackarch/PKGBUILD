@@ -3,7 +3,7 @@
 
 pkgname=helix-osint
 _pkgname=helix_osint
-pkgver=6.0.1
+pkgver=6.0.2
 pkgrel=1
 pkgdesc='OSINT username checker that verifies every hit live and maps how the accounts connect.'
 arch=('any')
@@ -20,7 +20,7 @@ optdepends=('python-aiohttp-socks: --tor and socks5:// proxies'
             'python-phonenumbers: phone number facts (--phone)')
 makedepends=('python-build' 'python-installer' 'python-wheel' 'python-setuptools')
 source=("https://files.pythonhosted.org/packages/source/${pkgname::1}/$pkgname/$_pkgname-$pkgver.tar.gz")
-sha512sums=('dd4f16157c5113e5a936ccad79c87d7572a7ad7f2ca67dcb168ed85eab809c50fed4fa7e5e0f21d4c4b862c97d72c6f8c6b3ce45bca61c00ec7080cf57f33ca4')
+sha512sums=('8304ef1012bd7306bfddf83aad0718799c0638e5922d904c3622c2d63e91140224c4c77591040ec1043c2e55d4bbe010430c24b19f5b2427d19179555840f496')
 
 build() {
   cd "$_pkgname-$pkgver"
