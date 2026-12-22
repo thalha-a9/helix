@@ -1,6 +1,6 @@
 pkgbase = helix-osint
 	pkgdesc = OSINT username checker that verifies every hit live and maps how the accounts connect
-	pkgver = 6.0.2
+	pkgver = 7.0.0
 	pkgrel = 1
 	url = https://github.com/thalha-a9/helix
 	arch = any
@@ -18,7 +18,7 @@ pkgbase = helix-osint
 	optdepends = holehe: email account check (--holehe)
 	optdepends = python-weasyprint: PDF reports (--report)
 	optdepends = python-phonenumbers: phone number facts (--phone)
-	source = https://files.pythonhosted.org/packages/source/h/helix-osint/helix_osint-6.0.2.tar.gz
-	sha256sums = e54e7b38a2bad511610dc8e6e9368584d91e1b5bdc0e3319284fe8ade1b8c46a
+	source = https://files.pythonhosted.org/packages/source/h/helix-osint/helix_osint-7.0.0.tar.gz
+	sha256sums = 1faee7e5e7721f96b5f0a7cfb8f7ebac36c9a547f780b55ca6ddde92a64306d8
 
 pkgname = helix-osint
