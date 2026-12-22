@@ -80,7 +80,7 @@ def generate_graph(username, results, output_path,
                    email=None, email_results=None,
                    pivot_data=None, phash_matches=None,
                    relationships=None, breach_verdicts=None, darkweb=None, left_out=0,
-                   agreement=None):
+                   agreement=None, who=None):
 
     found        = [r for r in results if r.get("found")]
     not_found    = [r for r in results if not r.get("found") and not r.get("error")]
@@ -94,6 +94,17 @@ def generate_graph(username, results, output_path,
         match alone is LOW, also where the page itself was verified."""
         return (r.get("identity_confidence") or "LOW").lower()
     email_found  = [r for r in (email_results or []) if r.get("found")]
+
+    from helix_osint import people as _people
+    groups = _people.real_groups(who)
+    group_of = _people.person_of(who)
+    alone = {p["accounts"][0]["platform"]: _people.headline(p) for p in (who or {}).get("people", [])
+             if len(p["accounts"]) == 1}
+
+    def said(r):
+        """What the profile says about its owner, for the details panel."""
+        p = r.get("profile") or {}
+        return {k: p[k] for k in ("name", "bio", "place", "links", "email") if p.get(k)}
 
     nodes=[]; links=[]; node_id_by_platform={}
     nid=0
@@ -136,6 +147,8 @@ def generate_graph(username, results, output_path,
                       "phash":bool(r.get("phash","")),
                       "kind":CATEGORY_META.get(r["category"],{"label":r["category"]})["label"],
                       "made":r.get("account_made",""),"archived":r.get("first_archived",""),
+                      "person":group_of.get(r["platform"],{}).get("n",0),
+                      "alone":r["platform"] in alone,"says":said(r),
                       "evidence":list(r.get("evidence") or [])})
         node_id_by_platform[r["platform"]]=nid
         links.append({"source":cat_ids.get(r["category"],0),"target":nid,"type":"platform"})
@@ -148,7 +161,8 @@ def generate_graph(username, results, output_path,
         else:
             nodes.append({"id":nid,"label":r["platform"],"type":"platform",
                           "category":r["category"],"color":r["color"],"url":r["url"],
-                          "size":12,"confidence":"high","source":"email","og_title":"","phash":False})
+                          "size":12,"confidence":"high","source":"email","og_title":"","phash":False,
+                          "person":group_of.get(r["platform"],{}).get("n",0),"says":said(r)})
             node_id_by_platform[r["platform"]]=nid
             links.append({"source":cat_ids.get(r["category"],email_root_id or 0),"target":nid,"type":"platform"})
             nid+=1
@@ -203,6 +217,21 @@ def generate_graph(username, results, output_path,
         kind = "differ" if p["verdict"] in ("probably different people", "mixed: check by hand") else "agree"
         drawn[key] = {"source": a, "target": b, "type": kind, "why": why, "verdict": p["verdict"]}
         links.append(drawn[key])
+
+    # Why accounts are in one group (helix_osint.people)
+    for g in groups:
+        for t in g["ties"]:
+            a, b = node_id_by_platform.get(t["a"]), node_id_by_platform.get(t["b"])
+            if a is None or b is None:
+                continue
+            why = t["agrees"] + [f"differ: {x}" for x in t["differs"]]
+            key = tuple(sorted((a, b)))
+            if key in drawn:
+                have = " ".join(drawn[key].get("why", []))
+                drawn[key]["why"] = drawn[key].get("why", []) + [w for w in why if w not in have]
+            else:
+                drawn[key] = {"source": a, "target": b, "type": "tie", "why": why, "verdict": g["sure"]}
+                links.append(drawn[key])
 
     # Relationship nodes: declared edges only (helix_osint/relationships.py)
     rel_colors={"employer":"#fbbf24","former_employer":"#a3a3a3","education":"#60a5fa",
@@ -307,7 +336,19 @@ def generate_graph(username, results, output_path,
     if pivot_cnt: pills.append(f"pivots {pivot_cnt}")
     target = f"@{u_html}" + (f" and {e_html}" if email else "") + f": {', '.join(pills)}"
 
-    side = f"""    <div class="sp-section">
+    people_html = "".join(
+        f'<button class="who" data-person="{n}"><b>{_html.escape(_people.headline(g))}</b>'
+        f'<span>{_html.escape(_people.verdict(g))}, {len(g["accounts"])} account{"s" if len(g["accounts"]) != 1 else ""}</span></button>'
+        for n, g in enumerate(groups, 1))
+    if who and found:
+        people_html = (people_html or '<div class="d-row">Nothing ties any of these accounts to each other.</div>') + (
+            f'<div class="d-row">{len(who.get("unknown", []))} with nothing else to go on</div>')
+        people_html = f'''    <div class="sp-section">
+      <div class="sp-title">Who they probably belong to</div>
+      {people_html}
+    </div>
+'''
+    side = people_html + f"""    <div class="sp-section">
       <div class="sp-title">Scan summary</div>
       <div class="stat-grid">
         <div class="stat-box green"><div class="sv">{found_cnt}</div><div class="sl">Found</div></div>
@@ -349,6 +390,8 @@ def generate_graph(username, results, output_path,
         "TITLE": u_html, "TARGET": target, "SIDEPANEL": side, "LEGEND": "\n".join(legend),
         "D3": _d3(), "NODES": _script_json(nodes), "LINKS": _script_json(links),
         "GHOSTS": _script_json(ghost_nodes), "FILE": u_file,
+        "PEOPLE": _script_json([{"n": n, "label": _people.headline(g), "sure": _people.verdict(g)}
+                                for n, g in enumerate(groups, 1)]),
     })
     with open(output_path,"w",encoding="utf-8") as f:
         f.write(page)

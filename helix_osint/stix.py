@@ -24,9 +24,9 @@ import os
 import re
 import uuid
 from datetime import datetime, timezone
-from typing import Dict, List
+from typing import Dict, List, Optional
 
-from helix_osint import __version__, evidence
+from helix_osint import __version__, evidence, people
 
 SCO_NAMESPACE = uuid.UUID("00abedb4-aa42-466c-9c01-fed23315a9b7")   # STIX 2.1, 2.9
 HELIX_IDENTITY = "identity--" + str(uuid.uuid5(SCO_NAMESPACE, "helix-osint"))
@@ -55,7 +55,7 @@ def _stamp(value: str) -> str:
 
 
 def bundle(target: str, target_type: str, results: List[Dict], started_utc: str = "",
-           finished_utc: str = "", purpose: str = "") -> Dict:
+           finished_utc: str = "", purpose: str = "", who: Optional[Dict] = None) -> Dict:
     now = _now()
     helix = {"type": "identity", "spec_version": "2.1", "id": HELIX_IDENTITY,
              "created": "2026-01-01T00:00:00.000Z", "modified": "2026-01-01T00:00:00.000Z",
@@ -63,6 +63,7 @@ def bundle(target: str, target_type: str, results: List[Dict], started_utc: str 
              "description": "Helix username and email OSINT (https://github.com/thalha-a9/helix)"}
     objects: List[Dict] = []
     refs: List[str] = []
+    account_ids: Dict[str, str] = {}
     if target_type == "email":
         e = {"type": "email-addr", "spec_version": "2.1", "value": target}
         e["id"] = _sco_id("email-addr", {"value": target})
@@ -86,6 +87,7 @@ def bundle(target: str, target_type: str, results: List[Dict], started_utc: str 
             acc["x_helix_first_archived"] = r["first_archived"]
         objects.append(acc)
         refs.append(acc["id"])
+        account_ids[r.get("platform")] = acc["id"]
         if r.get("url"):
             u = {"type": "url", "spec_version": "2.1", "value": r["url"]}
             u["id"] = _sco_id("url", {"value": r["url"]})
@@ -112,13 +114,22 @@ def bundle(target: str, target_type: str, results: List[Dict], started_utc: str 
     out = [helix] + objects
     if refs:                                   # STIX needs at least one reference
         out.append(observed)
+    for p in people.real_groups(who):          # one grouping per probable person
+        members = [account_ids[a["platform"]] for a in p["accounts"] if a["platform"] in account_ids]
+        if len(members) < 2:
+            continue
+        out.append({
+            "type": "grouping", "spec_version": "2.1", "id": f"grouping--{uuid.uuid4()}", "created": now, "modified": now,
+            "created_by_ref": HELIX_IDENTITY, "context": "unspecified", "name": f"{p['sure']}: {people.headline(p)}",
+            "description": "; ".join(f"{a['platform']}: {', '.join(a['why'])}" for a in p["accounts"]),
+            "object_refs": sorted(set(members)), "x_helix_verdict": p["sure"], "x_helix_note": who["note"]})
     return {"type": "bundle", "id": f"bundle--{uuid.uuid4()}", "objects": out}
 
 
 def save(label: str, target: str, target_type: str, results: List[Dict], out_dir: str,
-         started_utc: str = "", finished_utc: str = "", purpose: str = "") -> str:
+         started_utc: str = "", finished_utc: str = "", purpose: str = "", who: Optional[Dict] = None) -> str:
     path = os.path.join(out_dir, f"{label}_stix.json")
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(bundle(target, target_type, results, started_utc, finished_utc, purpose),
+        json.dump(bundle(target, target_type, results, started_utc, finished_utc, purpose, who),
                   f, indent=1, ensure_ascii=False)
     return path

@@ -48,6 +48,22 @@ account must be found and pass the control probe. The first rule that does is
 written under `rules` in `switched_off.json`, and scans use it for that site
 until a later check no longer needs it.
 
+## Sites that repair themselves
+
+Where no database's rule works any more, but one lists an account that
+exists, the check learns the site again. It asks for that account and for
+three made-up names, looks for what differs (the HTTP status, a redirect, a
+"no such member" text, a text only a profile carries), and keeps the new rule
+only if the engine then finds the account, passes the control probe and
+refuses a fresh made-up name. On later days a kept rule is proved again
+before it is used. Up to 400 sites are learned per check (`--repair N`), and
+a site that could not be repaired is tried again after a week.
+
+New rules are published under `repairs` in `switched_off.json`. An entry says
+only how to read the answer (`method` and its texts or status codes). It can
+never hold an address or a header: a scan always asks the address in its own
+copy of the database, and refuses an entry with any other field.
+
 A scan leaves switched-off sites out and says so:
 
 ```

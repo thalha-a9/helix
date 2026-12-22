@@ -50,10 +50,11 @@ def _data(result):
 
 
 @pytest.mark.asyncio
-async def test_the_server_lists_three_tools_and_asks_for_a_purpose():
+async def test_the_server_lists_its_tools_and_asks_for_a_purpose():
     async with Client(mcp_server.build_server()) as c:
         tools = {t.name: t for t in (await c.list_tools()).tools}
-    assert set(tools) == {"scan_username", "scan_email", "helix_status"}
+    assert set(tools) == {"scan_username", "scan_email", "compare_usernames", "helix_status"}
+    assert "purpose" in tools["compare_usernames"].input_schema["required"]
     assert "purpose" in tools["scan_username"].input_schema["required"]
     assert "purpose" in tools["scan_email"].input_schema["required"]
     assert "as_browser" not in json.dumps(tools["scan_username"].input_schema)

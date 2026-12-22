@@ -130,7 +130,7 @@ async def test_an_email_scan_has_the_same_shape_and_rules(monkeypatch, no_list):
         return [dict(r) for r in EMAIL_RESULTS]
     monkeypatch.setattr(api, "check_email", fake)
 
-    report = await api.scan_email(" jane.roe@example.com ", purpose="agreed with Jane")
+    report = await api.scan_email(" jane.roe@example.com ", purpose="agreed with Jane", directories=False)
     assert report["schema"] == "helix.scan.v1" and report["target_type"] == "email"
     assert report["email"] == "jane.roe@example.com" and "username" not in report
     assert report["purpose"] == "agreed with Jane"

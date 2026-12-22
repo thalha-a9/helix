@@ -1,7 +1,7 @@
 """Helix: Report Generator (JSON, CSV, TXT)"""
 import json, csv, os
 from datetime import datetime
-from helix_osint import __version__
+from helix_osint import __version__, people
 
 def _ts() -> str:
     return datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -79,8 +79,12 @@ def csv_safe(value):
 def save_csv(username: str, results: list, output_dir: str, extra: dict = None) -> str:
     path   = os.path.join(output_dir, f"{username}_{_ts()}.csv")
     fields = ["platform","found","url","category","confidence","identity_confidence",
-              "evidence","source","error","status_code"]
-    rows = [{**r, "evidence": "; ".join(r.get("evidence") or [])} for r in results]
+              "evidence","source","error","status_code","person","name","made"]
+    group = people.person_of((extra or {}).get("people"))
+    rows = [{**r, "evidence": "; ".join(r.get("evidence") or []),
+             "person": group.get(r.get("platform"), {}).get("n", "") if r.get("found") else "",
+             "name": (r.get("profile") or {}).get("name", ""),
+             "made": r.get("account_made") or (r.get("profile") or {}).get("made", "")} for r in results]
     rows += intel_rows(extra)
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
@@ -128,8 +132,11 @@ def save_txt(username: str, results: list, output_dir: str, extra: dict = None) 
     lines  = [
         "="*60, f"  Helix v{__version__}: @{username}", f"  {ts}", "="*60, "",
         f"  Found  : {len(found)}/{len(results)}",
-        f"  Errors : {len(errors)}", "", "-"*60, "  FOUND PROFILES", "-"*60,
+        f"  Errors : {len(errors)}",
     ]
+    extra = extra or {}
+    lines += people.text_lines(extra.get("people"), (extra.get("email") or {}).get("directories"))
+    lines += ["", "-"*60, "  FOUND PROFILES", "-"*60]
     cur_cat = None
     for r in found:
         if r["category"] != cur_cat:

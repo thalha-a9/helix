@@ -1,0 +1,93 @@
+{
+ "helix": "7.0.0",
+ "organisations": 10,
+ "accounts": 1984,
+ "across_names": {
+  "pairs": 1763516,
+  "wrong": 0,
+  "each": []
+ },
+ "within_names": [
+  {
+   "name": "blender",
+   "accounts": 234,
+   "groups": 0,
+   "in_groups": 0,
+   "say_who_they_are": 30,
+   "not_enough_to_say": 202
+  },
+  {
+   "name": "debian",
+   "accounts": 204,
+   "groups": 1,
+   "in_groups": 2,
+   "say_who_they_are": 24,
+   "not_enough_to_say": 175
+  },
+  {
+   "name": "duolingo",
+   "accounts": 175,
+   "groups": 1,
+   "in_groups": 2,
+   "say_who_they_are": 17,
+   "not_enough_to_say": 151
+  },
+  {
+   "name": "greenpeace",
+   "accounts": 165,
+   "groups": 2,
+   "in_groups": 7,
+   "say_who_they_are": 19,
+   "not_enough_to_say": 135
+  },
+  {
+   "name": "mozilla",
+   "accounts": 200,
+   "groups": 2,
+   "in_groups": 5,
+   "say_who_they_are": 23,
+   "not_enough_to_say": 169
+  },
+  {
+   "name": "netflix",
+   "accounts": 252,
+   "groups": 2,
+   "in_groups": 6,
+   "say_who_they_are": 34,
+   "not_enough_to_say": 206
+  },
+  {
+   "name": "raspberrypi",
+   "accounts": 145,
+   "groups": 1,
+   "in_groups": 2,
+   "say_who_they_are": 12,
+   "not_enough_to_say": 128
+  },
+  {
+   "name": "spotify",
+   "accounts": 244,
+   "groups": 0,
+   "in_groups": 0,
+   "say_who_they_are": 24,
+   "not_enough_to_say": 215
+  },
+  {
+   "name": "unicef",
+   "accounts": 136,
+   "groups": 1,
+   "in_groups": 2,
+   "say_who_they_are": 16,
+   "not_enough_to_say": 114
+  },
+  {
+   "name": "wikipedia",
+   "accounts": 229,
+   "groups": 0,
+   "in_groups": 0,
+   "say_who_they_are": 27,
+   "not_enough_to_say": 197
+  }
+ ],
+ "in_groups": 26
+}

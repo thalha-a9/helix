@@ -1,5 +1,34 @@
 # Helix Changelog
 
+## v7.0.0 (2026-12-22)
+
+Helix 6 found accounts. Helix 7 says who they probably belong to.
+
+### Changes you may notice
+- **The result is one screen, by person.** Who the accounts probably belong to comes first, then the profiles that say who they are, then how many say too little to tell. A menu opens the rest (a person, every account, the email address, the time line, the graph, the report). `--full` prints every step and every account as before; `--json` and `--record-attempt` are unchanged and always run in full.
+- **`helix-osint NAME` works without `-u`,** and asks every site, the best known first, so well-known accounts show within seconds. `helix-osint ADDRESS` does the same for an email address. `-u` and `-e` work as before.
+- **With an email address, Helix asks public directories by default** and lists them before it does: Gravatar, Libravatar, PGP key servers, GitHub and others. They learn which address was looked up; its owner is not told. `--no-directories` turns them off. As before, no password reset, sign-up or login form is used.
+- **`helix --help` is one short page;** `--help-all` lists every option.
+- The report is a plain, light page that prints well, and opens with the people. The graph opens on the new People layout when there is a group to show.
+
+### Added
+- **A profile reader.** The name, bio, picture, place, links and address are read from every page found. What the site writes on every page is removed by comparing with a second real account there.
+- **People.** Accounts that agree are put in one group per person, with the reason for each and what speaks against it. Identity grades use it. In the terminal, graph, report, dossier, web page, JSON (`people`, `profile`), TXT, CSV (`person`, `name`, `made`), STIX (a `grouping` per person) and the MCP server.
+- **Email.** Each directory's answer says whether the owner confirmed it or anyone could have written it. The username found there is scanned too. A picture code on a profile page that was made from the address you gave ties that account to it. Helix also says what the address itself shows (provider, throwaway domains).
+- **`--compare A B`**, **`--variants N`**, **`--input-file FILE`** and **`--quick`** (see the README). Helix says how common a username is, because the same rare name on two sites means more than the same common one.
+- **`--accessible`** for screen readers, **`--theme`** with a high contrast and a colour-blind safe set, both remembered. The result fits a phone terminal (38 columns).
+- **Sites that repair themselves.** The daily check learns a new rule for a broken site from an account that exists and from made-up names, proves it, and publishes it. A published rule says only how to read the answer; it can never change which address is asked. 7.0.0 ships with the first 340 repaired sites.
+- The local web page takes a username or an email address, shows people first, and has a quick mode. The new words are in all six languages; the translations have not been checked by native speakers yet.
+- The graph works on a phone, and its list and exports carry the person.
+- MCP: `compare_usernames`, and people and directories in the answers.
+- **A grouping benchmark** (`python -m bench.group_run`) on organisations: how often accounts of different owners end up in one group. 22 December 2026: 0 of 1,763,516 pairs across 10 organisations' names (`bench/results/2026-12-22_grouping/`).
+- The other two benchmarks, run again: 0 accounts for six made-up names (23,492 sites each, 244 s a name), and 206 of 254 real test accounts found (81%, no made-up name found), against 228 for Sherlock (90%, made-up names "found" on 16 sites) and 217 for Maigret (85%, 1 site).
+
+### Fixed
+- One bad address on a profile page could stop the reading of all of them.
+- The built-in Tumblr entry asks `www.tumblr.com/NAME`. Its old address had failed every daily check since November.
+- Pictures that a site draws from the first letter of the name no longer count as the same picture (`--phash` too).
+
 ## v6.0.2 (2026-12-22)
 
 ### Fixed

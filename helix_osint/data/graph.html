@@ -73,7 +73,19 @@ button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);}
 #list td.url{word-break:break-all;color:var(--dim);}
 #axis-note{position:absolute;left:12px;bottom:12px;font-size:12px;color:var(--dim);display:none;}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
-@media (max-width:700px){#side{display:none;}#legend{display:none;}}
+.who{display:block;width:100%;text-align:left;margin-bottom:6px;padding:7px 9px;}
+.who b{display:block;font-weight:600;overflow-wrap:anywhere;}
+.who span{color:var(--dim);font-size:12px;}
+/* On a phone the graph has the whole screen; what was touched opens below it. */
+@media (max-width:700px){
+  #legend{display:none;}
+  #topbar{flex-wrap:nowrap;overflow-x:auto;}#topbar .target{display:none;}#topbar>*{flex-shrink:0;}
+  #topbar button{min-height:36px;}#btn-panel{display:none;}
+  #main{flex-direction:column-reverse;}
+  #side,#side.hidden{display:none;width:auto;max-height:42vh;border-right:0;border-top:1px solid var(--border);}
+  body.picked #side{display:block;}body.picked #side>:not(#details){display:none;}
+  #list th:nth-child(4),#list td:nth-child(4),#list th:nth-child(5),#list td:nth-child(5),#list th:nth-child(6),#list td:nth-child(6){display:none;}
+}
 </style>
 </head>
 <body>
@@ -82,6 +94,7 @@ button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);}
   <span class="target">__TARGET__</span>
   <div class="group" role="group" aria-label="Layout">
     <span>Layout</span>
+    <button data-layout="people" aria-pressed="false">People</button>
     <button data-layout="force" aria-pressed="true">Links</button>
     <button data-layout="grade" aria-pressed="false">By grade</button>
     <button data-layout="kind" aria-pressed="false">By kind</button>
@@ -119,6 +132,7 @@ __SIDEPANEL__
       <div class="leg-row"><span class="leg-line" style="border-color:var(--accent)"></span>Links to each other</div>
       <div class="leg-row"><span class="leg-line" style="border-color:var(--pink)"></span>Same picture</div>
       <div class="leg-row"><span class="leg-line" style="border-color:var(--blue)"></span>Other signals agree</div>
+      <div class="leg-row"><span class="leg-dot" style="border:1.5px dashed var(--accent)"></span>Ring: probably one person</div>
       <div class="leg-row"><span class="leg-line dashed" style="border-color:var(--red)"></span>Signals disagree</div>
       <div class="leg-row"><span class="leg-dot" style="border:2px solid var(--accent)"></span>Grade HIGH</div>
       <div class="leg-row"><span class="leg-dot" style="border:2px solid var(--blue)"></span>Grade MEDIUM</div>
@@ -134,6 +148,7 @@ __LEGEND__
 const NODES=__NODES__;
 const LINKS=__LINKS__;
 const GHOSTS=__GHOSTS__;
+const PEOPLE=__PEOPLE__;
 const FILE="__FILE__";
 
 const canvas=document.getElementById("graph"), ctx=canvas.getContext("2d"), stage=document.getElementById("stage");
@@ -156,7 +171,7 @@ function resize(){
 }
 
 // Forces
-const linkDistance=l=>({category:170,cross_link:110,phash_match:110,agree:120,differ:150,pivot:170,
+const linkDistance=l=>({category:170,cross_link:110,phash_match:110,agree:120,tie:110,differ:150,pivot:170,
   relation:130,onion:150,breach:70})[l.type]||75;
 const sim=d3.forceSimulation(NODES)
   .force("link",d3.forceLink(LINKS).id(d=>d.id).distance(linkDistance).strength(.7))
@@ -169,7 +184,8 @@ sim.on("tick",draw);
 // Keep the whole graph in view while it settles, until the reader moves it.
 function bounds(){
   const shown=NODES.filter(visible);
-  const xs=shown.map(n=>n.x), ys=shown.map(n=>n.y);
+  const xs=shown.map(n=>n.fx??n.x), ys=shown.map(n=>n.fy??n.y);
+  if(layout==="people") rings.forEach(r=>{ if(r.r){ xs.push(r.x-r.r,r.x+r.r); ys.push(r.y-r.r-40,r.y+r.r); } });
   if(!xs.length) return null;
   return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
 }
@@ -198,7 +214,7 @@ function nodeAt(px,py){
 function linkAt(px,py){
   const [x,y]=transform.invert([px,py]); let best=null, bd=6/transform.k;
   for(const l of LINKS){ if(!visible(l.source)||!visible(l.target)) continue;
-    if(!["cross_link","phash_match","agree","differ","relation"].includes(l.type)) continue;
+    if(!["cross_link","phash_match","agree","tie","differ","relation"].includes(l.type)) continue;
     const ax=l.source.x, ay=l.source.y, bx=l.target.x, by=l.target.y;
     const len2=(bx-ax)**2+(by-ay)**2||1, t=Math.max(0,Math.min(1,((x-ax)*(bx-ax)+(y-ay)*(by-ay))/len2));
     const d=Math.hypot(x-(ax+t*(bx-ax)),y-(ay+t*(by-ay))); if(d<bd){best=l;bd=d;} }
@@ -238,10 +254,19 @@ function openUrl(d){ if(d.url&&/^https?:\/\//i.test(d.url)) window.open(d.url,"_
 function el(tag,text,cls){const e=document.createElement(tag); if(text!==undefined) e.textContent=text; if(cls) e.className=cls; return e;}
 function row(label,value){const r=el("div",undefined,"d-row"); r.append(el("span",label+": ")); r.append(el("b",String(value))); return r;}
 function select(n){
-  selected=n; selectedLink=null;
+  selected=n; selectedLink=null; document.body.classList.toggle("picked",!!n);
+  setTimeout(()=>{ resize(); if(n&&innerWidth<=700) centreOn(n); },0);
   const box=document.getElementById("details"); box.replaceChildren(el("div","Selected","sp-title"));
   if(!n){ box.append(el("div","Click an account or a line to see why it is there.","d-row")); draw(); return; }
   box.append(el("div",n.label,"d-name"));
+  const who=PEOPLE.find(p=>p.n===n.person);
+  if(who) box.append(row("Person "+who.n,who.label+" ("+who.sure+")"));
+  const says=n.says||{};
+  if(says.name) box.append(row("Name given",says.name));
+  if(says.bio) box.append(row("Says",says.bio));
+  if(says.place) box.append(row("Place",says.place));
+  if(says.email) box.append(row("Shows the address",says.email));
+  if(says.links&&says.links.length) box.append(row("Links to",says.links.join(", ")));
   if(n.confidence) box.append(row("Grade",n.confidence.toUpperCase()));
   if(n.kind) box.append(row("Kind",n.kind));
   if(n.source) box.append(row("Source",n.source));
@@ -257,7 +282,7 @@ function select(n){
   draw();
 }
 function selectLink(l){
-  selected=null; selectedLink=l;
+  selected=null; selectedLink=l; document.body.classList.add("picked"); setTimeout(resize,0);
   const box=document.getElementById("details"); box.replaceChildren(el("div","Selected","sp-title"));
   box.append(el("div",l.source.label+" and "+l.target.label,"d-name"));
   if(l.verdict) box.append(row("Verdict",l.verdict));
@@ -267,7 +292,7 @@ function selectLink(l){
 
 // What is shown
 function matches(n){ return !query||String(n.label).toLowerCase().includes(query)||String(n.url||"").toLowerCase().includes(query); }
-function visible(n){ return layout!=="time"||n.type==="platform"; }
+function visible(n){ return (layout!=="time"&&layout!=="people")||n.type==="platform"; }
 
 // Layouts
 const kinds=[...new Set(NODES.filter(n=>n.type==="platform").map(n=>n.kind||"other"))];
@@ -279,7 +304,10 @@ function setLayout(name){
   NODES.forEach(n=>{n.fx=null;n.fy=null;});
   sim.force("radial",null).force("x",d3.forceX(0).strength(.04)).force("y",d3.forceY(0).strength(.04));
   sim.force("link").strength(.7);
-  if(name==="grade"){
+  if(name==="people"){
+    placePeople();
+    sim.force("link").strength(0);
+  } else if(name==="grade"){
     // Each ring is as wide as its accounts need: HIGH inside, then MEDIUM, then LOW.
     const count=g=>NODES.filter(n=>n.type==="platform"&&n.confidence===g).length;
     const ring={}; let r=60;
@@ -307,12 +335,60 @@ function setLayout(name){
     sim.force("y",d3.forceY(0).strength(.06)).force("link").strength(0);
   }
   fitted=false; userMoved=false; sim.alpha(1).restart();
-  setTimeout(()=>fitView(400),900);
+  setTimeout(()=>{ if(!userMoved) fitView(400); },name==="people"?60:900);
 }
 document.querySelectorAll("[data-layout]").forEach(b=>b.addEventListener("click",()=>setLayout(b.dataset.layout)));
 
+// People: each person in a ring of their own, the largest first; below them
+// the accounts that say who they are, then the ones with nothing to go on.
+let rings=[];
+function block(list,top,title,roomy){
+  if(!list.length) return top;
+  const gx=roomy?120:30, gy=roomy?58:30, cols=Math.max(1,Math.min(list.length,Math.ceil(Math.sqrt(list.length*(roomy?1.6:2.6)))));
+  list.forEach((n,i)=>{ n.crowded=!roomy; n.fx=(i%cols-(cols-1)/2)*gx; n.fy=top+50+Math.floor(i/cols)*gy; });
+  rings.push({text:title,x:0,y:top+14});
+  return top+50+Math.ceil(list.length/cols)*gy+30;
+}
+function placePeople(){
+  rings=[]; let x=0, y=0, rowHeight=0; const rowWidth=Math.max(900,Math.sqrt(PEOPLE.length)*420);
+  const row=[]; let bottom=0;
+  const flush=()=>{ const w=row.reduce((a,p)=>a+2*p.r+70,-70); let at=-w/2;
+    row.forEach(p=>{ p.cx=at+p.r; p.cy=y+rowHeight/2; at+=2*p.r+70;
+      p.members.forEach((n,i)=>{ const a=2*Math.PI*i/p.members.length-Math.PI/2, d=p.members.length===1?0:p.r-46;
+        n.fx=p.cx+d*Math.cos(a); n.fy=p.cy+d*Math.sin(a); });
+      rings.push({person:p.n,x:p.cx,y:p.cy,r:p.r,text:p.label,sub:p.sure}); });
+    y+=rowHeight+90; bottom=y; row.length=0; x=0; rowHeight=0; };
+  PEOPLE.forEach(p=>{ p.members=NODES.filter(n=>n.type==="platform"&&n.person===p.n); if(!p.members.length) return;
+    p.r=Math.max(104,46+p.members.length*96/(2*Math.PI)+20);
+    if(row.length&&x+2*p.r>rowWidth) flush();
+    row.push(p); x+=2*p.r+70; rowHeight=Math.max(rowHeight,2*p.r); });
+  if(row.length) flush();
+  const rest=NODES.filter(n=>n.type==="platform"&&!n.person).sort((a,b)=>String(a.label).localeCompare(String(b.label)));
+  const named=rest.filter(n=>n.alone), silent=rest.filter(n=>!n.alone);
+  bottom=block(named,bottom,"Say who they are, tied to nothing else ("+named.length+")",true);
+  block(silent,bottom,"Not enough to say ("+silent.length+")",silent.length<=60);
+}
+function drawRings(){
+  ctx.textAlign="center";
+  rings.forEach(r=>{
+    const big=Math.max(12,14/Math.sqrt(transform.k));
+    if(r.r){ ctx.setLineDash([6,5]); ctx.strokeStyle=C["--accent"]; ctx.lineWidth=1.5/Math.sqrt(transform.k);
+      ctx.globalAlpha=.9; ctx.beginPath(); ctx.arc(r.x,r.y,r.r,0,2*Math.PI); ctx.stroke(); ctx.setLineDash([]);
+      ctx.globalAlpha=.06; ctx.fillStyle=C["--accent"]; ctx.fill(); ctx.globalAlpha=1; }
+    ctx.fillStyle=C["--text"]; ctx.font="600 "+big+"px system-ui,sans-serif";
+    ctx.fillText(short(r.text,r.r?34:80),r.x,r.r?r.y-r.r-big*1.5:r.y);
+    if(r.sub){ ctx.fillStyle=C["--dim"]; ctx.font=(big*.85)+"px system-ui,sans-serif"; ctx.fillText(r.sub,r.x,r.y-r.r-big*.35); }
+  });
+}
+function short(t,n){ t=String(t); return t.length>n?t.slice(0,n-3)+"...":t; }
+document.querySelectorAll("[data-person]").forEach(b=>b.addEventListener("click",()=>{
+  setLayout("people"); const r=rings.find(x=>x.person===Number(b.dataset.person));
+  if(r){ fitted=true; userMoved=true; const k=Math.min(1.6,W()/(2*r.r+160),H()/(2*r.r+160));
+    d3.select(canvas).transition().duration(400).call(zoom.transform,d3.zoomIdentity.translate(W()/2-k*r.x,H()/2-k*r.y).scale(k)); }
+}));
+
 // Drawing
-const EDGE={cross_link:"--accent",phash_match:"--pink",agree:"--blue",differ:"--red",relation:"--amber",
+const EDGE={cross_link:"--accent",tie:"--accent",phash_match:"--pink",agree:"--blue",differ:"--red",relation:"--amber",
   breach:"--red",onion:"--violet",pivot:"--amber",email_also:"--amber"};
 function draw(){
   if(!C["--bg"]) readColours();
@@ -321,6 +397,7 @@ function draw(){
   ctx.translate(transform.x,transform.y); ctx.scale(transform.k,transform.k);
   const focus=selected?neighbours.get(selected.id):null;
   if(layout==="time"&&timeScale) drawAxis();
+  if(layout==="people") drawRings();
   for(const l of LINKS){
     if(!visible(l.source)||!visible(l.target)) continue;
     const s=l.source, t=l.target;
@@ -350,7 +427,8 @@ function draw(){
     if(n===selected||n===hovered){
       ctx.beginPath(); ctx.arc(n.x,n.y,n.size+8,0,2*Math.PI); ctx.strokeStyle=C["--text"]; ctx.lineWidth=1.5/transform.k; ctx.stroke();
     }
-    if(showLabels||n===selected||n===hovered||n.type==="target"){
+    const crowded=layout==="people"&&n.crowded&&transform.k<2.4;
+    if(((showLabels||(layout==="people"&&labelsOn))&&!crowded)||n===selected||n===hovered||n.type==="target"){
       ctx.fillStyle=C["--text"]; ctx.font=(n.type==="target"?"600 ":"")+Math.max(10,12/Math.sqrt(transform.k))+"px system-ui,sans-serif";
       ctx.textAlign="center"; ctx.fillText(n.label,n.x,n.y+n.size+14/Math.sqrt(transform.k));
     }
@@ -377,13 +455,13 @@ function drawAxis(){
 function buildList(){
   const box=document.getElementById("list"); box.replaceChildren();
   const t=el("table"), head=el("tr");
-  ["Account","Grade","Kind","Made","First archived","Address"].forEach(h=>{const th=el("th",h); th.scope="col"; head.append(th);});
+  ["Account","Grade","Person","Kind","Made","First archived","Address"].forEach(h=>{const th=el("th",h); th.scope="col"; head.append(th);});
   const thead=el("thead"); thead.append(head); t.append(thead);
   const body=el("tbody");
-  const order={high:0,medium:1,low:2};
-  NODES.filter(n=>n.type==="platform").sort((a,b)=>(order[a.confidence]??3)-(order[b.confidence]??3)||String(a.label).localeCompare(String(b.label)))
+  const order={high:0,medium:1,low:2}, whoIs=n=>(PEOPLE.find(p=>p.n===n.person)||{}).label||(n.says||{}).name||"";
+  NODES.filter(n=>n.type==="platform").sort((a,b)=>(a.person||1e9)-(b.person||1e9)||(order[a.confidence]??3)-(order[b.confidence]??3)||String(a.label).localeCompare(String(b.label)))
     .forEach(n=>{ const tr=el("tr"); tr.tabIndex=0;
-      [n.label,(n.confidence||"").toUpperCase(),n.kind||"",n.made||"",n.archived||""].forEach(v=>tr.append(el("td",v)));
+      [n.label,(n.confidence||"").toUpperCase(),(n.person?n.person+". ":"")+whoIs(n),n.kind||"",n.made||"",n.archived||""].forEach(v=>tr.append(el("td",v)));
       tr.append(el("td",n.url||"","url"));
       const pick=()=>{ toggleList(false); select(n); centreOn(n); };
       tr.addEventListener("click",pick); tr.addEventListener("keydown",e=>{ if(e.key==="Enter") pick(); });
@@ -404,7 +482,7 @@ function save(name,type,data){ const a=document.createElement("a"); a.href=URL.c
   a.download=name; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
 function xml(s){ return String(s??"").replace(/[<>&"']/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;","'":"&apos;"})[c]); }
 const plain=()=>({nodes:NODES.map(n=>({id:n.id,label:n.label,type:n.type,kind:n.kind||"",grade:n.confidence||"",
-  url:n.url||"",made:n.made||"",first_archived:n.archived||""})),
+  url:n.url||"",made:n.made||"",first_archived:n.archived||"",person:n.person?String(n.person):""})),
   links:LINKS.map(l=>({source:l.source.id,target:l.target.id,type:l.type,why:l.why||[]}))});
 function exportGraph(kind){
   const base="helix_"+FILE;
@@ -417,23 +495,25 @@ function exportGraph(kind){
     s+='<rect width="100%" height="100%" fill="'+xml(C["--bg"])+'"/>';
     LINKS.forEach(l=>{ if(!visible(l.source)||!visible(l.target)) return;
       s+='<line x1="'+(l.source.x+ox)+'" y1="'+(l.source.y+oy)+'" x2="'+(l.target.x+ox)+'" y2="'+(l.target.y+oy)+'" stroke="'+xml(C[EDGE[l.type]||"--edge"]||C["--edge"])+'"'+(l.type==="differ"?' stroke-dasharray="5,4"':'')+'/>'; });
+    if(layout==="people") rings.forEach(r=>{ if(r.r) s+='<circle cx="'+(r.x+ox)+'" cy="'+(r.y+oy)+'" r="'+r.r+'" fill="none" stroke="'+xml(C["--accent"])+'" stroke-dasharray="6,5"/>';
+      s+='<text x="'+(r.x+ox)+'" y="'+(r.y+oy-(r.r?r.r+8:0))+'" text-anchor="middle" font-weight="600" fill="'+xml(C["--text"])+'">'+xml(r.text)+'</text>'; });
     NODES.forEach(n=>{ if(!visible(n)) return;
       s+='<circle cx="'+(n.x+ox)+'" cy="'+(n.y+oy)+'" r="'+n.size+'" fill="'+xml(n.color||C["--dim"])+'" fill-opacity=".35" stroke="'+xml(n.color||C["--dim"])+'"/>';
       s+='<text x="'+(n.x+ox)+'" y="'+(n.y+oy+n.size+13)+'" text-anchor="middle" fill="'+xml(C["--text"])+'">'+xml(n.label)+'</text>'; });
     save(base+".svg","image/svg+xml",s+"</svg>"); return; }
   if(kind==="gexf"){
     let s='<?xml version="1.0" encoding="UTF-8"?>\n<gexf xmlns="http://gexf.net/1.3" version="1.3"><meta><creator>Helix</creator></meta>';
-    s+='<graph defaultedgetype="undirected"><attributes class="node"><attribute id="0" title="type" type="string"/><attribute id="1" title="grade" type="string"/><attribute id="2" title="url" type="string"/><attribute id="3" title="made" type="string"/><attribute id="4" title="first_archived" type="string"/></attributes>';
+    s+='<graph defaultedgetype="undirected"><attributes class="node"><attribute id="0" title="type" type="string"/><attribute id="1" title="grade" type="string"/><attribute id="2" title="url" type="string"/><attribute id="3" title="made" type="string"/><attribute id="4" title="first_archived" type="string"/><attribute id="5" title="person" type="string"/></attributes>';
     s+='<attributes class="edge"><attribute id="0" title="why" type="string"/></attributes><nodes>';
-    g.nodes.forEach(n=>{ s+='<node id="'+n.id+'" label="'+xml(n.label)+'"><attvalues><attvalue for="0" value="'+xml(n.type)+'"/><attvalue for="1" value="'+xml(n.grade)+'"/><attvalue for="2" value="'+xml(n.url)+'"/><attvalue for="3" value="'+xml(n.made)+'"/><attvalue for="4" value="'+xml(n.first_archived)+'"/></attvalues></node>'; });
+    g.nodes.forEach(n=>{ s+='<node id="'+n.id+'" label="'+xml(n.label)+'"><attvalues><attvalue for="0" value="'+xml(n.type)+'"/><attvalue for="1" value="'+xml(n.grade)+'"/><attvalue for="2" value="'+xml(n.url)+'"/><attvalue for="3" value="'+xml(n.made)+'"/><attvalue for="4" value="'+xml(n.first_archived)+'"/><attvalue for="5" value="'+xml(n.person)+'"/></attvalues></node>'; });
     s+='</nodes><edges>';
     g.links.forEach((l,i)=>{ s+='<edge id="'+i+'" source="'+l.source+'" target="'+l.target+'" label="'+xml(l.type)+'"><attvalues><attvalue for="0" value="'+xml(l.why.join("; "))+'"/></attvalues></edge>'; });
     save(base+".gexf","application/xml",s+"</edges></graph></gexf>"); return; }
   if(kind==="graphml"){
     let s='<?xml version="1.0" encoding="UTF-8"?>\n<graphml xmlns="http://graphml.graphdrawing.org/xmlns">';
-    ["label","type","grade","url","made","first_archived"].forEach(k=>{ s+='<key id="'+k+'" for="node" attr.name="'+k+'" attr.type="string"/>'; });
+    ["label","type","grade","url","made","first_archived","person"].forEach(k=>{ s+='<key id="'+k+'" for="node" attr.name="'+k+'" attr.type="string"/>'; });
     s+='<key id="etype" for="edge" attr.name="type" attr.type="string"/><key id="why" for="edge" attr.name="why" attr.type="string"/><graph edgedefault="undirected">';
-    g.nodes.forEach(n=>{ s+='<node id="n'+n.id+'">'; ["label","type","grade","url","made","first_archived"].forEach(k=>{ s+='<data key="'+k+'">'+xml(n[k])+'</data>'; }); s+='</node>'; });
+    g.nodes.forEach(n=>{ s+='<node id="n'+n.id+'">'; ["label","type","grade","url","made","first_archived","person"].forEach(k=>{ s+='<data key="'+k+'">'+xml(n[k])+'</data>'; }); s+='</node>'; });
     g.links.forEach((l,i)=>{ s+='<edge id="e'+i+'" source="n'+l.source+'" target="n'+l.target+'"><data key="etype">'+xml(l.type)+'</data><data key="why">'+xml(l.why.join("; "))+'</data></edge>'; });
     save(base+".graphml","application/xml",s+"</graph></graphml>"); return; }
 }
@@ -461,6 +541,7 @@ document.addEventListener("keydown",e=>{
 function resetZoom(){fitView(500);}
 window.addEventListener("resize",resize);
 resize();
+if(PEOPLE.length) setLayout("people");
 </script>
 </body>
 </html>

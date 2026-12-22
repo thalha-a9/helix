@@ -36,7 +36,7 @@ from helix_osint.pdf_report   import generate_pdf_report, HAS_WEASYPRINT
 from helix_osint.email_permutations import generate_email_permutations
 from helix_osint                import evidence, capture, sources
 from helix_osint.live           import LiveView, choose_mode, summary_lines
-from helix_osint                import agreement, timeline
+from helix_osint                import agreement, email_intel, people, profile, screen, timeline
 
 G="\033[92m"; Y="\033[93m"; C="\033[96m"; M="\033[95m"; R="\033[91m"
 DIM="\033[2m"; B="\033[1m"; RST="\033[0m"
@@ -109,6 +109,7 @@ def _sanitize(results: list) -> list:
     for r in results:
         entry = {**defaults, **r}
         entry.pop("_page_text", None)  # internal only: never written to reports
+        entry.pop("_profile_raw", None)
         entry.pop("_capture", None)    # raw bytes: saved by helix_osint.capture, never inlined
         entry.pop("_retry_after", None)
         for k in ("platform","url","category","error","og_title","final_url"):
@@ -276,12 +277,25 @@ def _quiet_network_noise(loop, context):
 
 
 async def run(args):
+    """One scan. With --full (and for callers that never heard of it) every
+    step is printed as it happens; else the answer comes on one screen."""
+    if getattr(args, "full", True):
+        return await _scan(args)
+    return await one_screen(args)
+
+
+async def _scan(args, stage=None):
+    """`stage` is the one-screen view (OneScreen) when that is what the user
+    sees: it gets the live view, the result, and the parts of the output the
+    user asked for by name (front)."""
+    front = stage.front if stage else (lambda on: None)
     _dossier_since = time.time()
     # With thousands of concurrent probes, one site's DNS or socket failure can
     # surface as an unretrieved-exception traceback; it is already recorded
     # as that site's error, so keep it off the terminal.
     asyncio.get_running_loop().set_exception_handler(_quiet_network_noise)
-    banner()
+    if stage is None:
+        banner()
 
     if args.providers:
         from helix_osint.adapters.ai_verifier import provider_status
@@ -353,6 +367,9 @@ async def run(args):
                   f"{str(off_list.get('updated_utc', ''))[:10] or 'unknown date'}). "
                   f"--include-off scans them anyway.{RST}\n")
 
+    platform_map = sources.well_known(platform_map) if getattr(args, "quick", False) \
+        else sources.best_first(platform_map)
+
     # Strip leading dots/underscores so output dir isn't hidden on Linux
     # e.g. .rxzikhx. -> rxzikhx_
     _raw_label = username or (email.replace("@","_at_").replace(".","_") if email else "phone")
@@ -404,6 +421,31 @@ async def run(args):
         print(f"  {DIM}           every probed platform logs your IP; "
               f"use --tor or --proxy for real investigations{RST}\n")
 
+    # Public directories for the address, and the username they point to when
+    # only an address was given.
+    directory_rows, address_facts, guessed_from = [], {}, ""
+    if email and getattr(args, "directories", False):
+        asked = ", ".join(d[0] for d in email_intel.DIRECTORIES)
+        print(f"  {C}[*]{RST} Asking {len(email_intel.DIRECTORIES)} public directories about the address...")
+        print(f"  {DIM}    {asked}. They see the address or a code of it; its owner sees nothing. "
+              f"--no-directories skips them.{RST}")
+        directory_rows, address_facts = await asyncio.gather(
+            email_intel.directories(email), email_intel.address_facts(email))
+        print(f"  {DIM}    The address: {email_intel.facts_line(address_facts)}{RST}")
+        for row in directory_rows:
+            who = "" if row["written_by"] == email_intel.OWNER else f" {DIM}(anyone can write this){RST}"
+            for f in row["found"]:
+                says = ", ".join(str(f["says"][k]) for k in ("username", "name", "place") if f["says"].get(k))
+                print(f"  {G}[+]{RST} {f['platform']}: {says or 'has an entry'}{who}  {DIM}{f['url']}{RST}")
+            if row["status"].startswith("not checked"):
+                print(f"  {DIM}    {row['directory']}: {row['status']}{RST}")
+        print()
+        if not username and getattr(args, "follow_email", False) and not getattr(args, "record_attempt", False):
+            username, guessed_from = username_for(directory_rows, address_facts, email, left_out_tokens)
+            if username:
+                platform_map = sources.well_known(platform_map)
+                print(f"  {DIM}{guessed_from}{RST}\n")
+
     record=None;  email_record=None
     results=[];  email_results=[];  email_guesses={};  pivot_data={};  phash_matches=[]; loc_conflicts=[]
     identity_tree=None
@@ -443,9 +485,12 @@ async def run(args):
         _scan_start = time.time()
         _started_utc = evidence.utc_now()
         n_controls = max(DEFAULT_CONTROLS, getattr(args, "controls", None) or 0)
-        live_view = LiveView(sys.stdout, mode=choose_mode(sys.stdout, getattr(args, "plain", False),
-                                                          getattr(args, "quiet", False)),
-                             verify=lambda r: _live_verdict(r, username), controls=n_controls)
+        if stage:
+            live_view = stage.start(username, len(platform_map), n_controls)
+        else:
+            live_view = LiveView(sys.stdout, mode=choose_mode(sys.stdout, getattr(args, "plain", False),
+                                                              getattr(args, "quiet", False)),
+                                 verify=lambda r: _live_verdict(r, username), controls=n_controls)
         print(f"  {DIM}Scanning @{username} across {len(platform_map)} platforms...{RST}\n")
         raw_results = await check_username(username,platforms=platform_map,
                                            event_cb=live_view.event,
@@ -460,6 +505,11 @@ async def run(args):
         # Runs before _sanitize strips the raw page text it reads from.
         annotate_locations(raw_results)
         annotate_relations(raw_results)
+        if getattr(args, "profiles", True) and any(r.get("_profile_raw") for r in raw_results):
+            print(f"  {C}[*]{RST} Reading what each profile says about its owner...")
+            said = await profile.complete(raw_results, platform_map, username,
+                                          compare=not getattr(args, "no_compare", False))
+            print(f"  {DIM}    {said} of the profiles say something of their own{RST}\n")
         if phone_info:
             # Does a found account show the number? Read from the page already
             # received, before that text is dropped. No request is made.
@@ -561,6 +611,9 @@ async def run(args):
         # Location conflict check
         loc_conflicts = flag_conflicts(results, args.location) if args.location else []
         if loc_conflicts:
+            if stage:
+                stage.behind.notes.append(f"{len(loc_conflicts)} account(s) state another place than {args.location}: "
+                                          f"{', '.join(c['platform'] for c in loc_conflicts[:6])}")
             print(f"\n  {R}{B}{'!'*54}{RST}")
             print(f"  {R}{B}  LOCATION CONFLICT: {len(loc_conflicts)} candidate(s) "
                   f"contradict the known subject location{RST}")
@@ -591,6 +644,10 @@ async def run(args):
         # not yet to the subject: identity confidence decides that later.
         names = names_on_profiles(found_u, username)
         profile_names = names
+        for r in found_u:                      # and full names read from the other pages
+            n = (r.get("profile") or {}).get("name", "")
+            if len(n.split()) > 1 and r["platform"] not in names.get(n, []):
+                names.setdefault(n, []).append(r["platform"])
         if names:
             real_name = next(iter(names))
             real_name_source = names[real_name][0]
@@ -803,9 +860,14 @@ async def run(args):
                                                         include_nsfw=getattr(args, "nsfw", False)))
             pg.finish()
         else:
-            print(f"  {DIM}Email scan: Gravatar only without --holehe{RST}")
-            email_results = _sanitize(await check_email(email))
+            if directory_rows:
+                email_results = []
+            else:
+                print(f"  {DIM}Email scan: Gravatar only without --holehe{RST}")
+                email_results = _sanitize(await check_email(email))
 
+        if directory_rows:
+            email_results = _sanitize(email_intel.merge(email_results, directory_rows))
         ef = [r for r in email_results if r.get("found")]
         unchecked = sum(1 for r in email_results if (r.get("error") or "").startswith("not checked"))
         print(f"  {G}[+]{RST} Email: {len(ef)} site(s) with an account for this address"
@@ -830,6 +892,23 @@ async def run(args):
                 purpose=getattr(args, "purpose", None) or "",
                 collector=getattr(args, "collector", None) or ""))
 
+    # Who the accounts probably belong to (no requests)
+    who = {}
+    if username:
+        found_ids = [r for r in results if r.get("found")]
+        if email:
+            email_intel.tie_pages(found_ids, email)
+        everyone = people.with_address(found_ids, [r for r in email_results if r.get("found")], username)
+        who = people.group(everyone, username, phash_matches)
+        shown = [p for p in who["people"] if len(p["accounts"]) > 1]
+        if shown:
+            print(f"  {B}People{RST}  {DIM}accounts that are probably one person{RST}")
+            for p in shown[:8]:
+                print(f"  {G}[{p['sure']}]{RST} {people.headline(p)}: {len(p['accounts'])} accounts")
+                for a in p["accounts"][:12]:
+                    print(f"      {a['platform']:<22}{DIM}{'; '.join(a['why'])}{RST}")
+            print()
+
     # Identity confidence
     if username:
         identity_counts = score_identity(
@@ -837,6 +916,7 @@ async def run(args):
             phash_matches=phash_matches, email_results=email_results,
             real_name=real_name, real_name_source=real_name_source,
             subject_countries=resolve_countries(args.location or ""),
+            people=who,
         )
         scored = [r for r in results if r.get("identity_confidence")]
         if scored:
@@ -914,6 +994,7 @@ async def run(args):
     # Phone number (only with --phone): offline facts, accounts that show it,
     # and with --breach the breach lists. Nothing is ever sent to the number.
     phone_report = {}
+    front(True)
     if phone_info:
         print(f"  {B}Phone{RST}  {phone_info['number']}: {phonelib.describe(phone_info)}")
         showing = sorted(r["platform"] for r in results if r.get("found") and r.get("shows_phone"))
@@ -1054,6 +1135,8 @@ async def run(args):
         except ValueError as e:
             print(f"  {R}[!] Watch history not added to: {e}{RST}\n")
 
+    front(False)
+
     # PDF/HTML Report
     if getattr(args,'report',False):
         _st = _scan_start if '_scan_start' in dir() else time.time()
@@ -1065,7 +1148,9 @@ async def run(args):
             phash_matches=phash_matches, pivot_data=pivot_data,
             breach_verdicts=breach_verdicts, darkweb=darkweb,
             relationships=relationships,
-            scan_time=time.time()-_st,
+            scan_time=time.time()-_st, who=who, directories=directory_rows,
+            address=email_intel.facts_line(address_facts) if address_facts else "",
+            purpose=evidence.one_line(getattr(args, "purpose", None)),
         )
         print(f"  {G}[+]{RST} {B}Report{RST}   -> {rp['html']}")
         if rp.get('pdf'):
@@ -1080,7 +1165,7 @@ async def run(args):
         email=email, email_results=email_results,
         pivot_data=pivot_data, phash_matches=phash_matches,
         relationships=relationships, breach_verdicts=breach_verdicts,
-        darkweb=darkweb, left_out=len(left_out), agreement=agreement_data,
+        darkweb=darkweb, left_out=len(left_out), agreement=agreement_data, who=who,
     )
     print(f"  {G}[+]{RST} {B}Graph{RST}    -> {gpath}")
 
@@ -1098,6 +1183,10 @@ async def run(args):
             "conflicts": loc_conflicts,
         },
         "identity_confidence": identity_counts,
+        "people":        who,
+        "email":         {"directories": directory_rows, "address": address_facts,
+                          "usernames": email_intel.usernames(email) if email else [],
+                          "username_from": guessed_from},
         "email_guesses": email_guesses,
         "relationships": relationships,
         "identity_tree": identity_tree,
@@ -1121,7 +1210,8 @@ async def run(args):
         for target, kind, rs in ((username, "username", results), (email, "email", email_results)):
             if target and rs:
                 sp = stix.save(label if kind == "username" or not username else f"{label}_email",
-                               target, kind, rs, out, purpose=getattr(args, "purpose", None) or "")
+                               target, kind, rs, out, purpose=getattr(args, "purpose", None) or "",
+                               who=who if kind == "username" else None)
                 print(f"  {G}[+]{RST} STIX 2.1 -> {sp}")
     print()
 
@@ -1139,13 +1229,26 @@ async def run(args):
     if getattr(args, "dossier", False):
         from helix_osint import dossier
         d = dossier.build(out, label, _dossier_since, getattr(args, "purpose", None) or "",
-                          results, email_results, relationships, identity_tree, record)
+                          results, email_results, relationships, identity_tree, record, who=who,
+                          directories=directory_rows, email=email or "")
         print(f"  {G}[+]{RST} Dossier  -> {d['zip']}  {DIM}({d['files']} files; folder "
               f"{d['folder']}){RST}")
         print(f"  {DIM}      Manifest SHA-256 {d['manifest_sha256']}. Check it any time: "
               f"helix-osint --verify-dossier {d['zip']}{RST}\n")
 
-    if not args.no_browser and not getattr(args, "json_out", False):
+    if stage:
+        files = {"graph": gpath, "folder": out}
+        if getattr(args, "report", False):
+            files["report"] = rp["html"]
+        stage.finish(screen.view(
+            username=username or "", email=email or "", people=who,
+            found=[r for r in results if r.get("found")] + ([] if username else [r for r in email_results if r.get("found")]),
+            summary=evidence.summarise(results if username else email_results), tally=_tally(results),
+            seconds=time.time() - _scan_start, directories=directory_rows,
+            address=email_intel.facts_line(address_facts) if address_facts else "", files=files,
+            guessed_from=guessed_from, quick=getattr(args, "quick", False),
+            timeline=timeline.lines(timeline_data, limit=40) if timeline_data.get("events") else []))
+    elif not args.no_browser and not getattr(args, "json_out", False):
         webbrowser.open(f"file://{os.path.abspath(gpath)}")
 
     report = machine_report(username, email, results, email_results, left_out,
@@ -1156,6 +1259,120 @@ async def run(args):
         report["timeline"] = timeline_data
     if agreement_data:
         report["agreement"] = agreement_data
+    if who:
+        report["people"] = who
+    if directory_rows:
+        report["directories"] = directory_rows
+    if guessed_from:
+        report["username_from"] = guessed_from
+    return report
+
+
+def username_for(rows: list, facts: dict, email: str, tokens=None) -> tuple:
+    """(username, why) worth looking for when only an address was given: the
+    one its owner uses in a directory, else what the address itself suggests
+    unless that is a common name, a shared mailbox or a throwaway."""
+    from helix_osint import leftout, rarity
+    for name in email_intel.owner_usernames(rows):
+        if validate_username(name)[0] and not leftout.is_left_out(name, tokens):
+            return name, f"Username {name}: the owner of {email} uses it."
+    if facts.get("throwaway") or facts.get("shared_mailbox"):
+        return "", ""
+    for u in email_intel.usernames(email)[:1]:
+        if u["level"] != rarity.COMMON and not leftout.is_left_out(u["username"], tokens):
+            return u["username"], (f"Username {u['username']}: a guess from the address. Only accounts tied to the "
+                                   f"address below are known to be its owner's.")
+    return "", ""
+
+
+class OneScreen:
+    """Runs a scan behind one status line and shows the answer at the end."""
+
+    def __init__(self, args, real):
+        self.args = args
+        self.real = real
+        self.accessible = bool(getattr(args, "accessible", False))
+        raw = screen.raw_stream(real)
+        self.pen = screen.Pen(screen.pick_theme(raw, getattr(args, "theme", None) or ""),
+                              links=screen._links_work(raw) and not self.accessible)
+        mode = choose_mode(raw, getattr(args, "plain", False) or self.accessible, getattr(args, "quiet", False))
+        self.live = LiveView(raw, mode=mode, compact=True, color=bool(self.pen.codes[0]) and mode == "live")
+        self.behind = screen.Backstage(on_step=self.live.status)
+        self.front_text = []
+        self.view = None
+        self._mark = None
+
+    def front(self, on: bool) -> None:
+        """Output between front(True) and front(False) was asked for by name
+        (--watch, --breach, --phone, --me): shown under the result."""
+        if on:
+            self._mark = len(self.behind.text)
+        elif self._mark is not None:
+            self.front_text += self.behind.text[self._mark:]
+            self._mark = None
+
+    def start(self, username: str, total: int, controls: int):
+        old = self.live
+        old._clear()
+        self.live = LiveView(old.out, mode=old.mode, compact=True, color=old.color, controls=controls,
+                             verify=lambda r: _live_verdict(r, username))
+        self.behind.on_step = self.live.status
+        self.live.say(f"Looking for {username} on {total:,} sites, best known first.")
+        if not netconfig.get_proxy():
+            self.live.say("The sites see your IP address. --tor or --proxy hides it.")
+        return self.live
+
+    def finish(self, view: dict) -> None:
+        self.view = view
+
+    def print(self, lines) -> None:
+        out = self.live.out
+        out.write("\n".join(lines) + "\n")
+        out.flush()
+
+    def show(self) -> None:
+        self.live._clear()
+        v = self.view
+        v["log"] = self.behind.log()
+        # The result says itself how many sites gave no answer.
+        v["notes"] = [n for n in dict.fromkeys(self.behind.notes) if "gave no clear answer" not in n]
+        interactive = (screen.is_terminal(self.live.out) and screen.is_terminal(sys.stdin)
+                       and not getattr(self.args, "no_menu", False))
+        width = screen.width_of()
+        if self.accessible:
+            self.print(screen.spoken(v))
+        else:
+            self.print(screen.result(v, width, self.pen))
+        asked = [x for x in self.front_text if x.strip()]
+        if asked:
+            self.print([""] + [y for x in asked for y in screen.fit(x, width)])
+        if not screen.is_terminal(self.live.out):
+            # Nobody can open a list in a file or a pipe: print them.
+            self.print(screen.full_lists(v, 200, self.pen))
+        self.print([""] + screen.fit(f"  Files: {os.path.relpath(v['files']['folder'])}", width))
+        if interactive:
+            screen.Menu(v, self.live.out, self.pen, accessible=self.accessible,
+                        open_file=lambda path: webbrowser.open(f"file://{os.path.abspath(path)}")).run()
+        elif screen.is_terminal(self.live.out):
+            self.print(["  Every account with its address: add --full"])
+
+
+async def one_screen(args):
+    stage = OneScreen(args, sys.stdout)
+    real, sys.stdout = sys.stdout, stage.behind
+    report = None
+    try:
+        report = await _scan(args, stage)
+    except SystemExit:
+        stage.live._clear()
+        stage.print(stage.behind.last_words())
+        raise
+    except BaseException:
+        stage.live._clear()
+        raise
+    finally:
+        sys.stdout = real
+    stage.show()
     return report
 
 
@@ -1271,6 +1488,112 @@ def _run_for_a_program(args) -> int:
     return code
 
 
+SHORT_HELP = """Helix {version}: find a username or an email address, and who is behind it.
+
+  {prog} jane                    every site, best known first
+  {prog} jane@example.com        an email address
+  {prog} jane jane@example.com   both, tied together
+  {prog} jane --quick            only the best-known sites, under a minute
+  {prog} --compare jane jane_roe    are they one person?
+  {prog} jane --variants 5       likely other spellings
+  {prog} --input-file names.txt  many names
+
+  --report        a report to keep or print
+  --watch         what changed since last time
+  --breach        is the email address in known leaks
+  --me            check yourself, with where to delete
+  --tor           hide where you are
+  --full          every step and every account in the terminal
+  --accessible    for screen readers; remembered
+  --theme NAME    normal, contrast, colorblind, none; remembered
+
+  {prog} --help-all              every option
+  https://github.com/thalha-a9/helix
+
+Look up people only with a lawful reason."""
+
+
+def _targets(args) -> tuple:
+    """(usernames, emails) from the plain names and -u and -e."""
+    names, mails = [], []
+    for t in list(args.target or []) + [args.username, args.email]:
+        t = (t or "").strip()
+        if t and "@" in t.lstrip("@"):
+            mails.append(t)
+        elif t:
+            names.append(t.lstrip("@"))
+    return list(dict.fromkeys(names)), list(dict.fromkeys(mails))
+
+
+async def _many(args, names: list) -> int:
+    """--compare, --variants, --input-file and several names."""
+    import json
+    from helix_osint import many
+    say = (lambda *a: print(*a, file=sys.stderr)) if args.json_out else print
+    for n in names:
+        ok, why = (validate_email if "@" in n else validate_username)(n)
+        if not ok and not args.input_file:
+            print(f"{R}[!] {n}: {why}{RST}\n", file=sys.stderr if args.json_out else sys.stdout)
+            return 1
+    width = screen.width_of()
+    flags = {s: bool(getattr(args, s)) for s in sources.SOURCES}
+    if not any(flags.values()):
+        flags = dict.fromkeys(flags, True)
+    say("  Loading the site lists...")
+    pm = await many.site_map(flags, quick=not args.all_sources, nsfw=args.nsfw)
+    purpose = args.purpose or ""
+    say(f"  {screen.many(len(names), 'name')}, {len(pm):,} sites each"
+        + ("" if args.all_sources else " (the best known; --all asks every site)") + ".")
+
+    def lines(text, indent=2):
+        for x in screen.fit(" " * indent + text, width):
+            say(x)
+    try:
+        if args.compare:
+            out = await many.compare(*args.compare, pm, purpose=purpose)
+            say(f"\n  {B}{out['a']} and {out['b']}: {out['verdict'].upper()}{RST}")
+            lines(out["names"])
+            for t in out["ties"][:12]:
+                lines(f"{t['a']} ({out['a']}) and {t['b']} ({out['b']}): {'; '.join(t['agrees'])}", 4)
+            for t in out["against"][:5]:
+                lines(f"But {t['a']} ({out['a']}) and {t['b']} ({out['b']}): {'; '.join(t['differs'])}", 4)
+            if not out["ties"]:
+                lines(f"{out['accounts'][out['a']]} and {out['accounts'][out['b']]} accounts compared. "
+                      "This does not show they are two people: most profiles say nothing.")
+        elif args.variants:
+            def one(c):
+                lines(f"{c['b']}: {screen.many(c['accounts'][c['b']], 'account')}, {c['verdict']}")
+                for t in c["ties"][:3]:
+                    lines(f"{t['b']}: {'; '.join(t['agrees'])} (with {t['a']} of {c['a']})", 6)
+            out = await many.variants(names[0], args.variants, pm, purpose=purpose, on_done=one)
+        else:
+            def one(row):
+                text = f"{row['name']}: {screen.many(row['accounts'], 'account')}" if row["status"] == "ok" \
+                    else f"{row['name']}: {row['status']}"
+                lines(text + (f", {screen.many(row['groups'], 'group')}. {row['largest']}" if row["groups"] else ""))
+            rows = await many.batch(names, pm, purpose=purpose, on_done=one, directories=not args.no_directories)
+            base = os.path.realpath(args.output or os.path.join("results", "names"))
+            if not output_within_cwd(base):
+                print(f"{R}[!] --output path must be within current directory{RST}"); return 1
+            files = many.save_batch(rows, base)
+            say()
+            for path in files.values():
+                lines(f"Saved {os.path.relpath(path)}")
+            out = {"schema": many.SCHEMA, "names": [{k: v for k, v in r.items() if k != "report"} for r in rows],
+                   "files": files}
+    except api_left_out() as e:
+        print(f"  {Y}[!]{RST} {e}\n", file=sys.stderr if args.json_out else sys.stdout)
+        return 3
+    if args.json_out:
+        print(json.dumps(out, ensure_ascii=False))
+    return 0
+
+
+def api_left_out():
+    from helix_osint.api import LeftOut
+    return LeftOut
+
+
 def _prog_name() -> str:
     """'helix-osint' or 'helix', whichever command the user typed."""
     name = os.path.basename(sys.argv[0] or "")
@@ -1284,6 +1607,7 @@ def main():
     p = argparse.ArgumentParser(
         prog=_prog_name(),
         allow_abbrev=False,       # "--prox" would slip past credential redaction
+        add_help=False,
         description=f"Helix v{__version__}: OSINT Identity Mapper",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
@@ -1309,8 +1633,44 @@ Operational security:
   python helix.py -u johndoe --location "Wellington, New Zealand"
         """
     )
-    p.add_argument("-u","--username",    default=None)
-    p.add_argument("-e","--email",       default=None)
+    p.add_argument("target", nargs="*", metavar="NAME_OR_EMAIL",
+                   help="A username, an email address, or one of each. Asks every site, best known "
+                        "first. Several names are scanned one after the other")
+    p.add_argument("-h", "--help",       action="store_true", help="The short help")
+    p.add_argument("--help-all",         action="store_true", dest="help_all", help="This page: every option")
+    p.add_argument("-u","--username",    default=None,
+                   help="A username. Without a source option (--all, --wmn, ...) only the built-in sites are asked")
+    p.add_argument("-e","--email",       default=None, help="An email address")
+    p.add_argument("--quick",            action="store_true",
+                   help="Only the best-known sites: built in, listed by several databases, or picked by hand "
+                        "(about 860). Under a minute")
+    p.add_argument("--compare", nargs=2, default=None, metavar=("A", "B"),
+                   help="Do two usernames belong to one person? Compares what their accounts say")
+    p.add_argument("--variants", type=int, default=None, metavar="N",
+                   help="Also look for the N most likely other spellings of the username, and say which "
+                        "lead to accounts tied to it")
+    p.add_argument("--input-file", default=None, dest="input_file", metavar="FILE",
+                   help="Scan every username or address in FILE, one per line, and save one table")
+    p.add_argument("--no-directories", action="store_true", dest="no_directories",
+                   help="With an email address: do not ask the public directories (Gravatar, GitHub, ORCID, "
+                        "Launchpad, PGP key servers, mailing lists)")
+    p.add_argument("--email-only", action="store_true", dest="email_only",
+                   help="With only an email address: do not look for the username it points to")
+    p.add_argument("--no-compare", action="store_true", dest="no_compare",
+                   help="Do not read each site's test account to tell the site's words from the person's: one "
+                        "request less per found account, less certain names and bios")
+    p.add_argument("--full", action="store_true",
+                   help="Print every step, every account and every reason in the terminal, as Helix 6 did")
+    p.add_argument("--no-menu", action="store_true", dest="no_menu",
+                   help="Do not ask what to open after the result")
+    p.add_argument("--accessible", action="store_true",
+                   help="For screen readers: whole sentences, one fact per line, nothing redrawn, no columns. "
+                        "Remembered until --not-accessible")
+    p.add_argument("--not-accessible", action="store_true", dest="not_accessible",
+                   help="Stop using --accessible")
+    p.add_argument("--theme", default=None, choices=sorted(screen.THEMES),
+                   help="Colours: normal, contrast (bold only), colorblind (blue and yellow), none. Remembered. "
+                        "NO_COLOR is honoured")
     p.add_argument("--providers",        action="store_true",
                    help="List which --ai providers are set up and exit")
 
@@ -1501,6 +1861,35 @@ Operational security:
     p.add_argument("--version",   action="version", version=f"Helix v{__version__}")
 
     args = p.parse_args()
+    if args.help_all:
+        p.print_help()
+        sys.exit(0)
+    if args.help or len(sys.argv) == 1:
+        print(SHORT_HELP.format(version=__version__, prog=_prog_name()))
+        sys.exit(0)
+    if args.theme:
+        screen.save_setting("theme", args.theme)
+    if args.accessible or args.not_accessible:
+        screen.save_setting("accessible", args.accessible and not args.not_accessible)
+    args.accessible = bool(args.accessible or screen.load_settings().get("accessible")) and not args.not_accessible
+    if args.quick and args.include_off:
+        print(f"{R}[!] Use either --quick or --include-off, not both{RST}\n"); sys.exit(1)
+    usernames, emails = _targets(args)
+    if args.input_file:
+        from helix_osint import many
+        try:
+            batch_names = many.read_names(args.input_file)
+        except (OSError, ValueError) as e:
+            print(f"{R}[!] --input-file: {e}{RST}\n"); sys.exit(1)
+        batch_names = list(dict.fromkeys(usernames + emails + batch_names))
+    else:
+        batch_names = usernames + emails if len(usernames) > 1 or len(emails) > 1 else []
+    if args.variants is not None and (args.variants < 1 or len(usernames) != 1):
+        print(f"{R}[!] --variants needs one username and a number from 1{RST}\n"); sys.exit(1)
+    run_many = list(args.compare or []) or batch_names or (usernames if args.variants else [])
+    args.username, args.email = (usernames or [None])[0], (emails or [None])[0]
+    args.directories = not args.no_directories
+    args.follow_email = not args.email_only
     if args.verify_evidence:
         sys.exit(evidence.main(args.verify_evidence[:2]))
     if args.verify_watch:
@@ -1533,6 +1922,8 @@ Operational security:
         args.all_sources = True
         args.breach = args.breach or bool(args.email) or bool(args.phone)
         args.purpose = args.purpose or _MY_OWN
+    if args.target and not run_many and not any(getattr(args, s) for s in sources.SOURCES):
+        args.all_sources = True            # a plain name asks everywhere
     if args.all_sources:
         args.wmn = args.sherlock = args.maigret = args.fediverse = True
 
@@ -1556,8 +1947,21 @@ Operational security:
         print(leftout.token(args.left_out_token))
         sys.exit(0)
 
+    if run_many:
+        try:
+            sys.exit(asyncio.run(_many(args, run_many)))
+        except KeyboardInterrupt:
+            print(f"\n  {Y}[!] Interrupted.{RST}\n")
+            sys.stdout.flush()
+            os._exit(130)
+
     if args.json_out:
+        args.full = True
         sys.exit(_run_for_a_program(args))
+    # A sealed record is filmed as it is made, and --permutations and
+    # --providers talk to the user: they keep the step-by-step output.
+    if args.record_attempt or args.permutations or args.providers:
+        args.full = True
 
     try:
         asyncio.run(run(args))

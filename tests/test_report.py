@@ -182,4 +182,4 @@ def test_email_only_report_is_named_after_the_address(tmp_path):
     name = os.path.basename(rp["html"])
     assert name.startswith("jane_roe_at_example_com_report_")
     page = open(rp["html"], encoding="utf-8").read()
-    assert "Target: <span" in page and "jane.roe@example.com" in page and ">@<" not in page
+    assert "<h1>jane.roe@example.com</h1>" in page and ">@<" not in page

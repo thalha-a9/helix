@@ -62,7 +62,7 @@ def test_a_tie_keeps_scan_order():
 def test_entities_in_og_titles_are_decoded():
     """Instagram escapes its og:title (laptop recheck, Oct 2026)."""
     from helix_osint.checker import _extract_og_tag
-    html = '<meta property="og:title" content="Marco Migozzi (&#064;torvalds) &#x2022; Instagram photos and videos">'
+    html = '<meta property="og:title" content="Jane Roe (&#064;torvalds) &#x2022; Instagram photos and videos">'
     title = _extract_og_tag(html, "title")
-    assert title == "Marco Migozzi (@torvalds) • Instagram photos and videos"
-    assert real_name_from_title(title, "Instagram", "torvalds") == "Marco Migozzi"
+    assert title == "Jane Roe (@torvalds) • Instagram photos and videos"
+    assert real_name_from_title(title, "Instagram", "torvalds") == "Jane Roe"

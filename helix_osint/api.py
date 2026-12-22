@@ -34,7 +34,7 @@ import asyncio
 import time
 from typing import Dict, Iterable, List, Optional, Tuple, Union
 
-from helix_osint import __version__, evidence, health, leftout, sources as _sources
+from helix_osint import __version__, email_intel, evidence, health, leftout, people, profile, sources as _sources
 from helix_osint.checker import (DEFAULT_CONTROLS, check_email, check_username, validate_email,
                                  validate_username)
 from helix_osint.confidence import score_identity
@@ -67,7 +67,8 @@ async def scan(username: str, sources: Union[str, Iterable[str]] = "builtin", ns
                controls: int = DEFAULT_CONTROLS, concurrency: Optional[int] = None,
                include_off: bool = False, purpose: str = "", recover: bool = True,
                platforms: Optional[Dict[str, dict]] = None, progress_cb=None,
-               as_browser: bool = False) -> Dict:
+               as_browser: bool = False, quick: bool = False, profiles: bool = True,
+               email: str = "") -> Dict:
     """
     Scan one username. `sources` is "builtin", "all", or any of "wmn",
     "sherlock", "maigret", "fediverse" (a list or a comma string).
@@ -76,6 +77,12 @@ async def scan(username: str, sources: Union[str, Iterable[str]] = "builtin", ns
     `as_browser=True` is browser mode (needs `pip install "helix-osint[browser]"`,
     else RuntimeError): the sites that read the TLS fingerprint are asked as
     Chrome; every other site sees Helix's own name.
+    quick=True asks only the best-known sites. With profiles=True (default)
+    each found page is read for what it says about its owner, against the
+    page of the site's test account (one more request per found account), and
+    the report's "people" says which accounts are probably one person. `email`
+    is an address you know the person by: pages that carry its picture code
+    are tied to it, without any request.
     """
     username = str(username or "").strip().lstrip("@")
     ok, why = validate_username(username)
@@ -101,6 +108,7 @@ async def scan(username: str, sources: Union[str, Iterable[str]] = "builtin", ns
     else:
         platform_map = dict(platforms)
 
+    platform_map = _sources.well_known(platform_map) if quick else _sources.best_first(platform_map)
     started, t0 = evidence.utc_now(), time.time()
     controls = max(DEFAULT_CONTROLS, int(controls or 0))
     raw = await check_username(username, platforms=platform_map, progress_cb=progress_cb,
@@ -108,8 +116,13 @@ async def scan(username: str, sources: Union[str, Iterable[str]] = "builtin", ns
                                as_browser=as_browser)
     annotate_locations(raw)
     annotate_relations(raw)
+    await profile.complete(raw, platform_map, username, compare=profiles)
     results, _purged = run_local_verifier(_clean(raw), username)
-    score_identity(results, username)
+    found = [r for r in results if r.get("found")]
+    if email:
+        email_intel.tie_pages(found, email)
+    who = people.group(found, username)
+    score_identity(results, username, people=who)
     return {
         "schema": SCHEMA,
         "target_type": "username",
@@ -121,7 +134,8 @@ async def scan(username: str, sources: Union[str, Iterable[str]] = "builtin", ns
         "finished_utc": evidence.utc_now(),
         "seconds": round(time.time() - t0, 1),
         "summary": evidence.summarise(results),
-        "accounts": [r for r in results if r.get("found")],
+        "people": who,
+        "accounts": found,
         "unconfirmed": [r for r in results if r.get("unconfirmed")],
         "unanswered": [{"platform": r["platform"], "url": r.get("url"), "why": evidence._no_answer(r)}
                        for r in results if not r.get("found") and evidence._no_answer(r)],
@@ -157,10 +171,14 @@ def _report(target_type: str, target: str, purpose: str, started: str, t0: float
 
 
 async def scan_email(email: str, holehe: bool = False, nsfw: bool = False, purpose: str = "",
-                     progress_cb=None, refresh: bool = True) -> Dict:
+                     progress_cb=None, refresh: bool = True, directories: bool = True) -> Dict:
     """
-    Check one email address, as the command line does with -e: Gravatar, and
-    with holehe=True the holehe modules (pip install holehe). Modules that
+    Check one email address, as the command line does with -e: the public
+    directories (helix_osint.email_intel; directories=False asks Gravatar
+    only), and with holehe=True the holehe modules (pip install holehe). The
+    report's "directories" has every answer with who could have written it,
+    "address" what the address itself says, "usernames" what it suggests.
+    Modules that
     would send a password-recovery mail to the address are never run. Same
     report shape and counting rules as scan(), with "email" in place of
     "username". Raises ValueError for a bad address and LeftOut for an
@@ -181,9 +199,14 @@ async def scan_email(email: str, holehe: bool = False, nsfw: bool = False, purpo
             raise RuntimeError("holehe is not installed: pip install holehe")
         raw = await run_holehe(email, progress_cb, password_recovery=False, include_nsfw=nsfw)
     else:
-        raw = await check_email(email, progress_cb=progress_cb)
+        raw = [] if directories else await check_email(email, progress_cb=progress_cb)
+    rows, extra = [], {}
+    if directories:
+        rows, facts = await asyncio.gather(email_intel.directories(email), email_intel.address_facts(email))
+        raw = email_intel.merge(raw, rows)
+        extra = {"directories": rows, "address": facts, "usernames": email_intel.usernames(email)}
     results = _clean([dict(r, target_type="email") for r in raw])
-    return _report("email", email, purpose, started, t0, results, {})
+    return _report("email", email, purpose, started, t0, results, extra)
 
 
 def scan_email_sync(email: str, **kwargs) -> Dict:

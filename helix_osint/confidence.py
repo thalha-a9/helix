@@ -13,6 +13,12 @@ Selectors:
   email       the same platform was also confirmed from the subject's email
   real_name   the page names the real name extracted from a *different* profile
   location    the profile's stated location agrees with the known subject location
+  picture_code, own_site, full_name, bio, linked
+              what this profile and another found one both say about their
+              owner (helix_osint.people): the same Gravatar account, the same
+              personal website, the same full name, the same bio, or a link
+              from the other account (weaker than linking there: anyone can
+              link to anyone)
 
 Rules:
   - a single selector is never HIGH
@@ -25,7 +31,7 @@ import re
 from typing import Dict, Iterable, List, Optional
 
 HIGH, MEDIUM, LOW = "HIGH", "MEDIUM", "LOW"
-STRONG_SELECTORS = {"avatar", "cross_link", "email"}
+STRONG_SELECTORS = {"avatar", "cross_link", "email", "picture_code"}
 
 _SELECTOR_LABELS = {
     "username":   "same username",
@@ -74,7 +80,8 @@ def _avatar_partners(phash_matches: Iterable[dict]) -> Dict[str, set]:
 
 
 def _email_platforms(email_results: Iterable[dict]) -> List[str]:
-    return [r.get("platform", "") for r in email_results or [] if r.get("found")]
+    return [r.get("platform", "") for r in email_results or []
+            if r.get("found") and r.get("source") != "directory"]
 
 
 def _grade(selectors: List[str], detection: str, conflict: bool) -> str:
@@ -95,11 +102,32 @@ def _grade(selectors: List[str], detection: str, conflict: bool) -> str:
     return grade
 
 
+_FROM_PEOPLE = (("same picture code", "picture_code"), ("links to", "cross_link"), ("linked from", "linked"),
+                ("same own site", "own_site"), ("same picture", "avatar"), ("same full name", "full_name"),
+                ("same bio", "bio"))
+
+
+def _tied(people: Optional[dict]) -> Dict[str, List[tuple]]:
+    """{platform: [(selector, why)]} from the groups of helix_osint.people."""
+    out: Dict[str, List[tuple]] = {}
+    for person in (people or {}).get("people", []):
+        for a in person["accounts"]:
+            for why in a["why"]:
+                selector = next((s for start, s in _FROM_PEOPLE if why.startswith(start)), None)
+                if selector:
+                    out.setdefault(a["platform"], []).append((selector, why))
+    for twin, main in ((people or {}).get("same_page") or {}).items():
+        if main in out:                    # the same page under another name
+            out[twin] = out[main]
+    return out
+
+
 def score_identity(results: List[dict], username: str,
                    phash_matches: Optional[List[dict]] = None,
                    email_results: Optional[List[dict]] = None,
                    real_name: str = "", real_name_source: str = "",
-                   subject_countries: Iterable[str] = ()) -> Dict[str, int]:
+                   subject_countries: Iterable[str] = (),
+                   people: Optional[dict] = None) -> Dict[str, int]:
     """
     Attach `identity_confidence`, `selectors` and `evidence` to every found
     result. Returns a count per grade.
@@ -110,6 +138,8 @@ def score_identity(results: List[dict], username: str,
     avatars   = _avatar_partners(phash_matches)
     email_hit = _email_platforms(email_results)
     name_l    = (real_name or "").lower().strip()
+
+    tied = _tied(people)
 
     counts = {HIGH: 0, MEDIUM: 0, LOW: 0}
     for r in found:
@@ -138,6 +168,15 @@ def score_identity(results: List[dict], username: str,
         if subject and stated & subject and not r.get("location_conflict"):
             selectors.append("location")
             evidence.append(f"location agrees ({', '.join(sorted(stated & subject))})")
+
+        if r.get("email_tied") and "email" not in selectors:
+            selectors.append("email")
+            evidence.append(r["email_tied"])
+
+        for selector, why in tied.get(plat, []):
+            if selector not in selectors:
+                selectors.append(selector)
+                evidence.append(why)
 
         conflict = bool(r.get("location_conflict"))
         if conflict:

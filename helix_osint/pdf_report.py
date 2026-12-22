@@ -1,14 +1,15 @@
 import html as _html_esc
 import re
 """
-Helix v3: PDF Investigation Report Generator
-Generates a clean, shareable PDF report using weasyprint (optional)
+Helix: the report to keep or print.
+Who the accounts probably belong to comes first, then every account. PDF with
+weasyprint (optional)
 or falls back to a standalone HTML report if weasyprint not installed.
 """
 import os
 from datetime import datetime
 from typing import List, Dict
-from helix_osint import __version__
+from helix_osint import __version__, evidence, people
 
 try:
     from weasyprint import HTML as WP_HTML
@@ -17,37 +18,34 @@ except ImportError:
     HAS_WEASYPRINT = False
 
 
+def _tag(text: str, tone: str = "") -> str:
+    return f'<span class="tag {tone}">{_html_esc.escape(str(text))}</span>'
+
+
+_TONE = {"high": "good", "medium": "mid"}
+
+
 def _confidence_badge(conf: str) -> str:
-    colors = {"high": "#00ff88", "medium": "#60a5fa", "low": "#4b5563"}
-    c = colors.get(conf, "#4b5563")
-    return f'<span style="background:{c}22;color:{c};border:1px solid {c}55;border-radius:3px;padding:1px 6px;font-size:10px">{conf}</span>'
+    return _tag(conf, _TONE.get(str(conf).lower(), ""))
 
 
 def _identity_cell(r: Dict) -> str:
     grade = r.get("identity_confidence") or ""
     if not grade:
-        return '<span style="color:#4b5563;font-size:10px">n/a</span>'
-    c = {"HIGH": "#00ff88", "MEDIUM": "#60a5fa", "LOW": "#6b7280"}.get(grade, "#6b7280")
-    badge = (f'<span style="background:{c}22;color:{c};border:1px solid {c}55;'
-             f'border-radius:3px;padding:1px 6px;font-size:10px;font-weight:600">{grade}</span>')
+        return '<span class="note">n/a</span>'
     ev = "<br>".join(_html_esc.escape(str(e)) for e in (r.get("evidence") or []))
-    return f'{badge}<br><span style="color:#9ca3af;font-size:9px">{ev}</span>' if ev else badge
+    return _grade(grade) + (f'<br><span class="note">{ev}</span>' if ev else "")
 
 
 def _source_badge(src: str) -> str:
-    colors = {"builtin": "#a78bfa", "wmn": "#38bdf8", "sherlock": "#fb923c", "maigret": "#f472b6"}
-    c = colors.get(src, "#6b7280")
-    return f'<span style="background:{c}22;color:{c};border:1px solid {c}44;border-radius:3px;padding:1px 6px;font-size:10px">{src}</span>'
+    return _html_esc.escape(str(src))
 
 
 _E = _html_esc.escape
-_GRADE_C = {"HIGH": "#00ff88", "MEDIUM": "#60a5fa", "LOW": "#6b7280"}
 
 
 def _grade(g: str) -> str:
-    c = _GRADE_C.get(g, "#6b7280")
-    return (f'<span style="background:{c}22;color:{c};border:1px solid {c}55;border-radius:3px;'
-            f'padding:1px 6px;font-size:10px;font-weight:600">{_E(g)}</span>')
+    return _tag(g, _TONE.get(str(g).lower(), ""))
 
 
 def _relationships_section(edges: List[Dict]) -> str:
@@ -58,17 +56,17 @@ def _relationships_section(edges: List[Dict]) -> str:
     for e in edges:
         quotes = "<br>".join(
             f'{_E(s["platform"])}: <i>&ldquo;{_E(s["quote"])}&rdquo;</i> '
-            f'<span style="color:#6b7280">({_E(s["method"])})</span>' for s in e["sources"])
+            f'<span style="color:var(--dim)">({_E(s["method"])})</span>' for s in e["sources"])
         rows += (f'<tr><td style="padding:6px 12px">{_grade(e["confidence"])}</td>'
-                 f'<td style="padding:6px 12px;color:#e5e7eb">{_E(e["relation"].replace("_", " "))}</td>'
-                 f'<td style="padding:6px 12px;color:#fbbf24">{_E(e["target"])}</td>'
-                 f'<td style="padding:6px 12px;font-size:10px;color:#9ca3af">{quotes}</td></tr>\n')
+                 f'<td style="padding:6px 12px;color:var(--text)">{_E(e["relation"].replace("_", " "))}</td>'
+                 f'<td style="padding:6px 12px;color:var(--warn)">{_E(e["target"])}</td>'
+                 f'<td style="padding:6px 12px;font-size:12px;color:var(--dim)">{quotes}</td></tr>\n')
     plain = "<br>".join(_E(edge_line(e)) for e in edges)
     return f"""
 <div class="section">
   <div class="section-title">Relationships ({len(edges)}): declared by the subject's accounts, never inferred</div>
   <table class="data-table"><tr><th>Confidence</th><th>Relation</th><th>Target</th><th>Evidence</th></tr>{rows}</table>
-  <div style="font-family:monospace;font-size:10px;color:#6b7280;margin-top:10px;line-height:1.7">{plain}</div>
+  <div style="font-family:monospace;font-size:12px;color:var(--dim);margin-top:10px;line-height:1.7">{plain}</div>
 </div>"""
 
 
@@ -77,16 +75,16 @@ def _breach_section(verdicts: List[Dict]) -> str:
         return ""
     body = ""
     for v in verdicts:
-        colour = "#f87171" if v.get("exposed") else ("#00ff88" if v.get("exposed") is False else "#fbbf24")
+        colour = "var(--bad)" if v.get("exposed") else ("var(--good)" if v.get("exposed") is False else "var(--warn)")
         body += f'<div class="intel-item" style="color:{colour}"><b>{_E(v["summary"])}</b></div>'
         for b in v.get("breaches") or []:
             body += (f'<div class="intel-item" style="padding-left:16px">{_E(b["name"])} '
-                     f'<span style="color:#6b7280">({_E(b["date"] or "date unknown")})</span>: '
+                     f'<span style="color:var(--dim)">({_E(b["date"] or "date unknown")})</span>: '
                      f'{_E(", ".join(b["data_classes"]))} '
-                     f'<span style="color:#6b7280">via {_E(", ".join(b["sources"]))}</span></div>')
+                     f'<span style="color:var(--dim)">via {_E(", ".join(b["sources"]))}</span></div>')
         checked = "; ".join(f'{s["source"]}: {s["status"]}{": " + s["detail"] if s["detail"] else ""}'
                             for s in v["sources"])
-        body += (f'<div class="intel-item" style="padding-left:16px;color:#6b7280;font-size:10px">'
+        body += (f'<div class="intel-item" style="padding-left:16px;color:var(--dim);font-size:12px">'
                  f'checked {_E(v["checked_at"])} | {_E(checked)}</div>')
     return f"""
 <div class="section">
@@ -102,19 +100,19 @@ def _darkweb_section(dw: Dict) -> str:
     body = ""
     for blk in blocks:
         if blk["status"] != "ok":
-            body += (f'<div class="intel-item" style="color:#fbbf24">&lsquo;{_E(blk["term"])}&rsquo;: '
+            body += (f'<div class="intel-item" style="color:var(--warn)">&lsquo;{_E(blk["term"])}&rsquo;: '
                      f'not checked: {_E(blk["detail"])}</div>')
             continue
         body += (f'<div class="intel-item"><b>&lsquo;{_E(blk["term"])}&rsquo;</b>: '
                  f'{len(blk["hits"])} lead(s)</div>')
         for h in blk["hits"]:
-            body += (f'<div class="intel-item" style="padding-left:16px;font-size:10px">'
-                     f'<span style="color:#a78bfa">{_E(h["onion"])}</span> {_E(h["title"])}'
+            body += (f'<div class="intel-item" style="padding-left:16px;font-size:12px">'
+                     f'<span style="color:var(--dim)">{_E(h["onion"])}</span> {_E(h["title"])}'
                      f'{" | seen " + _E(h["last_seen"]) if h["last_seen"] else ""}</div>')
     an = dw.get("analysis") or {}
     for f in an.get("findings") or []:
         body += (f'<div class="intel-item">{_grade(f["confidence"])} {_E(f["statement"])} '
-                 f'<span style="color:#6b7280">[{_E(", ".join(f["sources"]))}]</span></div>')
+                 f'<span style="color:var(--dim)">[{_E(", ".join(f["sources"]))}]</span></div>')
     return f"""
 <div class="section">
   <div class="section-title">Dark-Web Leads (Ahmia): unverified</div>
@@ -137,11 +135,11 @@ def _email_section(email: str, email_results: List[Dict]) -> str:
                     if str(r.get("error") or "").startswith("not checked"))
     items = "".join(
         f'<div class="intel-item"><strong>{_html_esc.escape(str(r.get("platform", "")))}</strong> '
-        f'<span style="color:#6b7280">: {_html_esc.escape(str(r.get("url", "")))}</span></div>'
+        f'<span style="color:var(--dim)">: {_html_esc.escape(str(r.get("url", "")))}</span></div>'
         for r in sorted(found, key=lambda x: str(x.get("platform", "")).lower()))
     if not items:
-        items = '<div class="intel-item" style="color:#6b7280">No site reported an account for this address.</div>'
-    note = (f'<div class="intel-item" style="color:#fbbf24">{unchecked} site(s) not checked '
+        items = '<div class="intel-item" style="color:var(--dim)">No site reported an account for this address.</div>'
+    note = (f'<div class="intel-item" style="color:var(--warn)">{unchecked} site(s) not checked '
             f'(rate-limited or blocked): absence there proves nothing.</div>' if unchecked else "")
     return (f'<div class="section"><div class="section-title">Accounts registered to '
             f'{_html_esc.escape(email)} ({len(found)} of {len(email_results)} sites)</div>'
@@ -183,7 +181,7 @@ def _unchecked_section(wayback: Dict, github: Dict, paste: Dict, crt: Dict) -> s
             lines.append(f"Certificate transparency {kind}: {state}")
     if not lines:
         return ""
-    items = "".join(f'<div class="intel-item" style="color:#fbbf24">{_html_esc.escape(str(line))}</div>'
+    items = "".join(f'<div class="intel-item" style="color:var(--warn)">{_html_esc.escape(str(line))}</div>'
                     for line in lines)
     return (f'<div class="section"><div class="section-title">Not checked: no conclusion '
             f'can be drawn from these sources</div>{items}</div>')
@@ -198,10 +196,10 @@ def _build_html(username: str, results: List[Dict],
                 breach_verdicts: List[Dict] = None,
                 darkweb: Dict = None,
                 relationships: List[Dict] = None,
-                scan_time: float = 0) -> str:
+                scan_time: float = 0, who: Dict = None, directories: List[Dict] = None,
+                address: str = "", purpose: str = "") -> str:
 
     found      = [r for r in results if r.get("found")]
-    high_conf  = [r for r in found if r.get("confidence") == "high"]
     ts         = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     # Category grouping
@@ -212,21 +210,21 @@ def _build_html(username: str, results: List[Dict],
     # Build found table rows
     rows = ""
     for cat, items in sorted(by_cat.items()):
-        rows += f'<tr><td colspan="5" style="background:#111827;color:#6b7280;font-size:10px;padding:6px 12px;letter-spacing:2px;text-transform:uppercase">{cat}</td></tr>\n'
+        rows += f'<tr><td colspan="5" class="cat">{_E(str(cat).capitalize())}</td></tr>\n'
         for r in items:
             _og = _html_esc.escape(str(r.get('og_title','') or '')[:60])
-            og = f'<br><span style="color:#a78bfa;font-size:10px;font-style:italic">{_og}</span>' if _og else ""
+            og = f'<br><span style="color:var(--dim);font-size:12px">{_og}</span>' if _og else ""
             _pn=_html_esc.escape(str(r['platform'])); _pu=_html_esc.escape(str(r['url']))
             if r.get("page_sha256"):
-                og += (f'<br><span style="color:#6b7280;font-size:9px">saved page '
+                og += (f'<br><span style="color:var(--dim);font-size:12px">saved page '
                        f'{_html_esc.escape(str(r.get("page_file", "")))} | sha256 '
                        f'{_html_esc.escape(str(r["page_sha256"]))}</span>')
             rows += f"""<tr>
-<td style="padding:8px 12px;font-weight:500;color:#e5e7eb">{_pn}</td>
-<td style="padding:8px 12px">{_confidence_badge(r.get('confidence','low'))}</td>
-<td style="padding:8px 12px">{_identity_cell(r)}</td>
-<td style="padding:8px 12px">{_source_badge(r.get('source','builtin'))}</td>
-<td style="padding:8px 12px;font-size:10px;color:#60a5fa;word-break:break-all"><a href="{_href(r['url'])}" rel="noopener noreferrer" style="color:#60a5fa">{_pu}</a>{og}</td>
+<td>{_pn}</td>
+<td>{_confidence_badge(r.get('confidence','low'))}</td>
+<td>{_identity_cell(r)}</td>
+<td>{_source_badge(r.get('source','builtin'))}</td>
+<td class="url"><a href="{_href(r['url'])}" rel="noopener noreferrer">{_pu}</a>{og}</td>
 </tr>\n"""
 
     # Wayback section
@@ -237,7 +235,7 @@ def _build_html(username: str, results: List[Dict],
             if wd.get("error"):
                 continue
             plat = _html_esc.escape(str(plat))
-            wb_rows += f'<tr><td style="padding:6px 12px;color:#e5e7eb">{plat}</td><td style="padding:6px 12px;color:#00ff88">{_html_esc.escape(str(wd.get("first_seen","?")))}</td><td style="padding:6px 12px;color:#6b7280">{_html_esc.escape(str(wd.get("last_seen","?")))}</td><td style="padding:6px 12px;color:#60a5fa">{_html_esc.escape(str(wd.get("months", wd.get("count", 0))))} month(s)</td></tr>\n'
+            wb_rows += f'<tr><td style="padding:6px 12px;color:var(--text)">{plat}</td><td style="padding:6px 12px;color:var(--good)">{_html_esc.escape(str(wd.get("first_seen","?")))}</td><td style="padding:6px 12px;color:var(--dim)">{_html_esc.escape(str(wd.get("last_seen","?")))}</td><td style="padding:6px 12px;color:var(--link)">{_html_esc.escape(str(wd.get("months", wd.get("count", 0))))} month(s)</td></tr>\n'
         if wb_rows:
             wb_section = f"""
 <div class="section">
@@ -262,7 +260,7 @@ def _build_html(username: str, results: List[Dict],
             gh = next((r for r in results if r.get("platform") == "GitHub" and r.get("found")), {})
             grade = gh.get("identity_confidence") or "LOW"
             note = ("" if grade in ("HIGH", "MEDIUM") else
-                    '<div class="intel-item" style="color:#fbbf24">This GitHub account is only a username '
+                    '<div class="intel-item" style="color:var(--warn)">This GitHub account is only a username '
                     'match (identity LOW): these facts may describe someone else.</div>')
             gh_section = (f'<div class="section"><div class="section-title">GitHub Deep Recon: '
                           f'github.com/{_html_esc.escape(username)} (identity {grade})</div>{note}{gh_items}</div>')
@@ -292,7 +290,7 @@ def _build_html(username: str, results: List[Dict],
                      f'{_html_esc.escape(", ".join(crt_data["named_domains"][:30]))}</div>')
         for kind, state in (crt_data.get("status") or {}).items():
             if state != "ok":
-                crt_rows += f'<div class="intel-item" style="color:#fbbf24">{_html_esc.escape(kind)}: {_html_esc.escape(state)}</div>'
+                crt_rows += f'<div class="intel-item" style="color:var(--warn)">{_html_esc.escape(kind)}: {_html_esc.escape(state)}</div>'
         if crt_rows:
             crt_section = f'<div class="section"><div class="section-title">Certificate Transparency</div>{crt_rows}</div>'
 
@@ -304,70 +302,69 @@ def _build_html(username: str, results: List[Dict],
     breach_section = _breach_section(breach_verdicts or [])
     dw_section = _darkweb_section(darkweb or {})
 
-    email_line = (f'<div class="meta-item"><span class="meta-label">Email:</span> '
-                  f'{_html_esc.escape(email)}</div>' if email else "")
+    email_line = (f'<p class="meta">Email: {_html_esc.escape(email)}</p>' if email else "")
+
+    groups = people.real_groups(who)
+    strong = sum(1 for r in found if r.get("identity_confidence") in ("HIGH", "MEDIUM"))
+    gaps = evidence.summarise(results)["unanswered"] if results else 0
+    title = _E("@" + username if username else email or "")
 
     html = f"""<!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Helix Report: {_html_esc.escape(username)}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helix Report: {_html_esc.escape(username or email or "")}</title>
 <style>
-  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-  @page {{ size: A4; margin: 14mm 12mm; background: #0a0a0f; }}
-  tr, .intel-item {{ page-break-inside: avoid; break-inside: avoid; }}
-  .section-title {{ page-break-after: avoid; break-after: avoid; }}
-  body {{ background: #0a0a0f; color: #c8d3e0; font-family: 'Courier New', monospace; font-size: 12px; padding: 32px; }}
-  .header {{ border-bottom: 2px solid #00ff88; padding-bottom: 20px; margin-bottom: 28px; display: flex; justify-content: space-between; align-items: flex-end; }}
-  .logo {{ font-size: 22px; font-weight: bold; color: #00ff88; letter-spacing: 4px; }}
-  .subtitle {{ font-size: 10px; color: #4b5563; letter-spacing: 2px; margin-top: 4px; }}
-  .header-right {{ text-align: right; font-size: 10px; color: #4b5563; line-height: 1.8; }}
-  .stats-row {{ display: flex; gap: 16px; margin-bottom: 28px; }}
-  .stat-box {{ flex: 1; background: #111827; border: 1px solid #1f2937; border-radius: 4px; padding: 16px; text-align: center; }}
-  .stat-num {{ font-size: 28px; font-weight: bold; line-height: 1; }}
-  .stat-label {{ font-size: 9px; color: #4b5563; letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; }}
-  .green {{ color: #00ff88; }} .blue {{ color: #60a5fa; }} .amber {{ color: #f59e0b; }} .pink {{ color: #f472b6; }}
-  .section {{ margin-bottom: 28px; }}
-  .section-title {{ font-size: 10px; letter-spacing: 3px; color: #4b5563; text-transform: uppercase; margin-bottom: 12px; border-left: 3px solid #00ff88; padding-left: 10px; }}
-  .data-table {{ width: 100%; border-collapse: collapse; }}
-  .data-table th {{ background: #111827; color: #4b5563; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 1px solid #1f2937; }}
-  .data-table td {{ border-bottom: 1px solid #111827; font-size: 11px; color: #9ca3af; }}
-  .data-table tr:hover td {{ background: #111827; }}
-  .meta-item {{ margin-bottom: 6px; font-size: 11px; }}
-  .meta-label {{ color: #4b5563; }}
-  .intel-item {{ margin-bottom: 8px; font-size: 11px; color: #9ca3af; padding: 6px 10px; background: #111827; border-left: 2px solid #1f2937; }}
-  .intel-label {{ color: #6b7280; }}
-  .footer {{ border-top: 1px solid #1f2937; padding-top: 16px; margin-top: 28px; font-size: 9px; color: #374151; display: flex; justify-content: space-between; }}
-  a {{ color: #60a5fa; text-decoration: none; }}
+  :root {{ --bg: #ffffff; --text: #1b1f24; --dim: #57606a; --line: #d8dde3; --panel: #f6f7f9; --good: #0a7d33; --mid: #1f5fb4;
+    --warn: #8a5a00; --bad: #b3261e; --link: #1f5fb4; }}
+  @media screen and (prefers-color-scheme: dark) {{ :root {{ --bg: #121417; --text: #e6e8eb; --dim: #a0a9b4; --line: #2d333b;
+    --panel: #1a1e23; --good: #5bd07f; --mid: #7fb0ff; --warn: #e0b04a; --bad: #ff8a80; --link: #7fb0ff; }} }}
+  * {{ box-sizing: border-box; }}
+  @page {{ size: A4; margin: 16mm 14mm; }}
+  body {{ margin: 0 auto; max-width: 1000px; padding: 28px 20px; background: var(--bg); color: var(--text);
+    font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; }}
+  @media print {{ body {{ padding: 0; font-size: 11px; }} }}
+  h1 {{ font-size: 24px; margin: 0; }} h2, .section-title {{ font-size: 17px; font-weight: 600; margin: 28px 0 8px; }}
+  h3 {{ font-size: 15px; margin: 0 0 2px; }} p {{ margin: 4px 0; }} ul {{ margin: 4px 0 12px 20px; padding: 0; }}
+  h2, h3, .section-title {{ break-after: avoid; }} tr, .intel-item, .stat {{ break-inside: avoid; }}
+  .meta, .note {{ color: var(--dim); font-size: 13px; }}
+  .stats {{ display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 18px 0 0; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }}
+  .stat b {{ font-size: 20px; margin-right: 6px; }}
+  table {{ width: 100%; border-collapse: collapse; margin: 6px 0 10px; }}
+  th, td {{ text-align: left; vertical-align: top; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }}
+  th {{ color: var(--dim); font-weight: 600; font-size: 12px; }} td.cat {{ padding-top: 14px; font-weight: 600; }}
+  .url {{ font-size: 12px; }} a {{ color: var(--link); }}
+  .person {{ border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; margin: 10px 0; }}
+  .sure {{ color: var(--good); font-weight: 600; }} .maybe {{ color: var(--warn); font-weight: 600; }} .said {{ font-style: italic; }} .but {{ color: var(--bad); }}
+  .tag {{ font-size: 12px; font-weight: 600; color: var(--dim); }} .tag.good {{ color: var(--good); }} .tag.mid {{ color: var(--mid); }}
+  .intel-item {{ margin: 0; padding: 5px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }}
+  .intel-label {{ color: var(--dim); }}
+  .footer {{ margin-top: 32px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--dim); font-size: 12px; }}
 </style>
 </head>
 <body>
 
-<div class="header">
-  <div>
-    <div class="logo">HELIX</div>
-    <div class="subtitle">OSINT IDENTITY INVESTIGATION REPORT</div>
-  </div>
-  <div class="header-right">
-    <div>Target: <span style="color:#e5e7eb">{"@" + _html_esc.escape(username) if username else _html_esc.escape(email or "")}</span></div>
-    {email_line}
-    <div>Generated: {ts}</div>
-    <div>Platforms scanned: {len(results)}</div>
-    <div>Scan time: {scan_time:.1f}s</div>
-  </div>
+<h1>{title}</h1>
+<p class="meta">Helix report, made {ts}. {len(results):,} sites asked in {scan_time:.0f} s.</p>
+{email_line}
+<p class="meta">Purpose: {_E(purpose or evidence.PURPOSE_NOT_STATED)}</p>
+
+<div class="stats">
+  <div class="stat"><b>{len(found):,}</b>accounts found</div>
+  <div class="stat"><b>{len(groups):,}</b>group{"" if len(groups) == 1 else "s"} tied to one person</div>
+  <div class="stat"><b>{strong:,}</b>graded HIGH or MEDIUM</div>
+  <div class="stat"><b>{gaps:,}</b>sites with no clear answer</div>
 </div>
 
-<div class="stats-row">
-  <div class="stat-box"><div class="stat-num green">{len(found)}</div><div class="stat-label">Profiles Found</div></div>
-  <div class="stat-box"><div class="stat-num blue">{len(high_conf)}</div><div class="stat-label">OG Verified</div></div>
-  <div class="stat-box"><div class="stat-num amber">{len(phash_matches or [])}</div><div class="stat-label">Avatar Matches</div></div>
-  <div class="stat-box"><div class="stat-num pink">{len(pivot_data or {})}</div><div class="stat-label">Alias Pivots</div></div>
-</div>
+{people.to_html(who, directories or [], address, email or "")}
 
 <div class="section">
-  <div class="section-title">Confirmed Profiles ({len(found)})</div>
+  <div class="section-title">Every account found ({len(found)})</div>
+  <p class="note">Each one was asked for again and checked against made-up names. The grade says how strongly it is tied to
+  the other accounts: LOW means only the username is the same.</p>
   <table class="data-table">
-    <tr><th>Platform</th><th>Detection</th><th>Identity</th><th>Source</th><th>URL</th></tr>
+    <tr><th>Site</th><th>Detection</th><th>Same person?</th><th>Database</th><th>Address</th></tr>
     {rows}
   </table>
 </div>
@@ -383,10 +380,8 @@ def _build_html(username: str, results: List[Dict],
 {dw_section}
 {unchecked_section}
 
-<div class="footer">
-  <div>Helix v{__version__} | github.com/thalha-a9/helix | @thalha-a9</div>
-  <div>For authorized security research and OSINT investigations only</div>
-</div>
+<div class="footer">Helix {__version__}, github.com/thalha-a9/helix. For lawful research only. An account on a site that gave
+no clear answer is not listed here.</div>
 
 </body>
 </html>"""
@@ -406,7 +401,9 @@ def generate_pdf_report(username: str, results: List[Dict],
                          breach_verdicts: List[Dict] = None,
                          darkweb: Dict = None,
                          relationships: List[Dict] = None,
-                         scan_time: float = 0) -> Dict[str, str]:
+                         scan_time: float = 0, who: Dict = None,
+                         directories: List[Dict] = None, address: str = "",
+                         purpose: str = "") -> Dict[str, str]:
     """
     Generate PDF (if weasyprint installed) and HTML investigation report.
     Returns {"html": path, "pdf": path or None}
@@ -423,7 +420,7 @@ def generate_pdf_report(username: str, results: List[Dict],
         breach_verdicts=breach_verdicts or [],
         darkweb=darkweb or {},
         relationships=relationships or [],
-        scan_time=scan_time,
+        scan_time=scan_time, who=who, directories=directories, address=address, purpose=purpose,
     )
 
     ts    = datetime.now().strftime("%Y%m%d_%H%M%S")

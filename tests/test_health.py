@@ -258,7 +258,7 @@ def test_the_record_round_trips(tmp_path):
 
 # What a scan does with the list
 
-def off_list(*keys, updated="2026-11-12T04:00:00+00:00"):
+def off_list(*keys, updated="2099-11-12T04:00:00+00:00"):
     return {"schema": health.OFF_SCHEMA, "updated_utc": updated,
             "sites": {k: {"name": "Gone", "why": "host name does not resolve", "since": days(0)}
                       for k in keys}}
@@ -377,14 +377,14 @@ def two_sites(base, monkeypatch, tmp_path):
 async def test_a_scan_leaves_switched_off_sites_out_and_says_so(two_sites, capsys):
     await helix.run(_args())
     out = capsys.readouterr().out
-    assert "1 site(s) left out: dead or broken on 3 daily checks in a row (list of 2026-11-12)" in out
+    assert "1 site(s) left out: dead or broken on 3 daily checks in a row (list of 2099-11-12)" in out
     assert "--include-off scans them anyway" in out
     assert not any(h.startswith("/down/") for h in Handler.hits)
     res = os.path.join(two_sites, "results", "janeroe")
     ev = json.load(open(os.path.join(res, "janeroe_evidence.json")))
     assert ev["summary"]["attempted"] == 1 and ev["summary"]["found"] == 1
     assert ev["database"]["sites"] == 1
-    assert ev["database"]["switched_off"] == {"count": 1, "list_updated_utc": "2026-11-12T04:00:00+00:00"}
+    assert ev["database"]["switched_off"] == {"count": 1, "list_updated_utc": "2099-11-12T04:00:00+00:00"}
     assert "more sites left out: switched off by the daily site check" in out
     assert evidence.verify(ev, json.load(open(os.path.join(res, "janeroe_sites.json")))) == []
     report = json.load(open(glob.glob(os.path.join(res, "janeroe_2*.json"))[0]))
@@ -555,3 +555,79 @@ async def test_the_check_tries_another_databases_rule_where_the_kept_one_fails(m
         "NoAlt": {"url": "https://x.example/{username}", "alternates": [
             {"url": "https://x.example/{username}", "source": "sherlock"}]}}
     assert await health.prove_alternates(sites, 4) == {"Site": "maigret"}
+
+
+# Sites that repair themselves
+
+def test_only_how_to_read_the_answer_can_be_repaired_never_where_to_ask():
+    pdef = {"url": "https://site.example/{username}", "check_url": "https://site.example/api/{username}", "method": "status_code",
+            "found": [200], "category": "other", "color": "#fff", "source": "wmn", "known": "alice", "headers": {"X-A": "1"}}
+    good = health.with_repair(pdef, {"method": "text_not_present", "not_found_text": "No such member"})
+    assert good["url"] == pdef["url"] and good["headers"] == {"X-A": "1"} and good["source"] == "wmn"
+    assert "check_url" not in good and "found" not in good
+    for bad in ({"method": "status_code", "found": [200], "url": "https://evil.example/{username}"},
+                {"method": "text_present", "found_text": "x", "headers": {"Cookie": "a"}},
+                {"method": "text_present", "found_text": ""}, {"method": "api_json"}, {"method": "og_meta", "og_found": ["a"]},
+                {"method": "text_not_present", "not_found_text": "x" * 301}, {"method": "status_code", "found": "200"},
+                {"method": "status_code", "found": [200], "name_in_page": "no"}, "text", None, []):
+        assert health.with_repair(pdef, bad) is None
+
+
+def test_a_repair_is_published_used_by_scans_and_dropped_when_not_needed():
+    key = "site.example/{username}"
+    rule = {"method": "text_not_present", "not_found_text": "No such member"}
+    state = health.update(health.new_state(), {key: {**obs("proven"), "repair": rule, "repair_tried": days(0)}}, days(0))
+    off = health.switched_off(state)
+    assert off["repairs"] == {key: rule} and state["runs"][-1]["repaired"] == 1 and health._valid_off(off)
+    site = {"url": "https://site.example/{username}", "method": "status_code", "found": [200], "category": "other", "color": "#fff"}
+    kept, _ = health.apply_switched_off({"Site": site}, off)
+    assert kept["Site"]["method"] == "text_not_present" and kept["Site"]["url"] == site["url"]
+    # A list with a bad repair, or none a scan can read, changes nothing.
+    for repairs in ({key: {"method": "status_code", "url": "https://evil.example/{username}"}}, [1], "x"):
+        assert health.apply_switched_off({"Site": site}, {"sites": {}, "repairs": repairs})[0]["Site"] == site
+    state = health.update(state, {key: obs("proven")}, days(1))
+    assert health.switched_off(state)["repairs"] == {} and state["sites"][key]["repair_tried"] == days(0)
+
+
+@pytest.mark.asyncio
+async def test_a_check_learns_a_broken_site_again_and_proves_it_next_time(base, monkeypatch):
+    from helix_osint import learn
+    pm = {"Broken": site(base, "good", known="alice", found=[200, 404], name_in_page=False),
+          "Hopeless": site(base, "any", known="alice")}
+    seen = await health.check(pm)
+    assert {o["state"] for o in seen.values()} == {"broken"}                 # no repair unless asked for
+    seen = await health.check(pm, repair_limit=5)
+    fixed, hopeless = (seen[profile_key(pm[n]["url"])] for n in ("Broken", "Hopeless"))
+    assert fixed["state"] == "proven" and fixed["repair"]["method"] == "status_code"
+    assert hopeless["state"] == "broken" and "repair" not in hopeless and hopeless["repair_tried"]
+    record = health.update(health.new_state(), seen, health.utc_now())
+
+    async def never(*a, **k):
+        raise AssertionError("learned again")
+    monkeypatch.setattr(learn, "learn", never)
+    seen = await health.check(pm, record=record, repair_limit=5)             # proved, not learned; the other waits a week
+    assert seen[profile_key(pm["Broken"]["url"])]["repair"] == fixed["repair"]
+    assert "repair_tried" not in seen[profile_key(pm["Hopeless"]["url"])]
+
+
+async def test_a_new_record_starts_from_the_repairs_helix_shipped_with(monkeypatch, tmp_path):
+    from helix_osint.platform_schema import profile_key
+    rule = {"method": "text_not_present", "not_found_text": "No such member"}
+    pm = {n: {"url": f"https://{n.lower()}.example/{{username}}", "method": "status_code", "found": [200],
+              "category": "c", "color": "#fff", "source": "wmn", "known": "jane"} for n in ("Shipped", "Tried", "New")}
+    key = {n: profile_key(p["url"]) for n, p in pm.items()}
+    shipped = tmp_path / "off.json"
+    shipped.write_text(json.dumps({"schema": health.OFF_SCHEMA, "updated_utc": "2099-01-01T00:00:00+00:00", "sites": {},
+                                   "repairs": {key["Shipped"]: rule, key["Tried"]: rule}}))
+    monkeypatch.setattr(health, "SHIPPED_OFF", shipped)
+    asked = {}
+
+    async def fake(sites, saved, concurrency, limit, progress_cb=None):
+        asked.update(order=list(sites), saved=saved)
+        return {"Shipped": rule}, []
+    monkeypatch.setattr(health, "repair", fake)
+    by_name = {n: {"state": "broken", "why": "says yes"} for n in pm}
+    # Its own record has already looked at "Tried" and found the shipped rule no good.
+    await health._repair_broken(pm, by_name, {key["Tried"]: {"repair_tried": health.utc_now()}}, 5, None)
+    assert asked == {"order": ["Shipped", "New"], "saved": {"Shipped": rule}}
+    assert by_name["Shipped"] == {"state": "proven", "why": "", "repair": rule}

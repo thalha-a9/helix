@@ -75,6 +75,8 @@ async def pivot_scan(
                 results = await check_username(username, platforms=platforms,
                                                concurrency=concurrency)
                 # Verifier pass on pivot results
+                for r in results:
+                    r.pop("_profile_raw", None)
                 results, purge_log = run_local_verifier(results, username)
                 from helix_osint.confidence import score_identity
                 score_identity(results, username)          # each level graded too

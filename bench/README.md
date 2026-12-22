@@ -52,6 +52,16 @@ python helix.py -u xq7v2mzt9plk --all --no-browser      # a name nobody has: exp
 python helix.py -u torvalds --all --no-browser           # then check every hit live
 ```
 
+### 3. Against other tools, and the groups
+
+| Script | Question |
+|---|---|
+| `bench/fp_run.sh`, `bench/fp_compare.py` | How many accounts does each tool report for names nobody has? |
+| `bench/recall_run.py` | How many accounts that exist does each tool find? |
+| `bench/group_run.py` | How often does Helix group accounts of different owners? |
+
+Results, with method and caveats, are in [`results/`](results/).
+
 ## Records
 
 ### Mock web: 29 Oct 2026, Helix 3.4.0 (`6a66c3b`), Python 3.13, 4 CPUs

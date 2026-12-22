@@ -4,8 +4,8 @@ Helix: a local web page (helix --serve).
     helix --serve              # then open http://127.0.0.1:8765/
     helix --serve --port 9000
 
-A plain page for people who do not use a terminal: type a username, press
-Check, read the accounts. It is also a small HTTP API:
+A plain page for people who do not use a terminal: type a username or an
+email address, press Check, and read who the accounts probably belong to. It is also a small HTTP API:
 
     GET /api/scan?username=NAME&sources=builtin&purpose=...&token=TOKEN
 
@@ -46,7 +46,9 @@ label{display:block;margin:14px 0 4px;font-weight:600}
 input[type=text],select{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
 .radio{font-weight:400;margin:6px 0}button{font:inherit;font-weight:600;margin-top:16px;padding:10px 22px;border-radius:8px;border:0;background:var(--btn);color:var(--btnfg);cursor:pointer}
 button[disabled]{opacity:.6;cursor:default}.acc{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;background:var(--card)}
-.acc b{display:block}.tag{font-size:.8rem;color:var(--dim)}.note{border-inline-start:3px solid var(--warn);padding-inline-start:10px;margin:12px 0}
+.acc b{display:block}.tag{font-size:.8rem;color:var(--dim)}.note{color:var(--dim);margin:12px 0}
+.person{border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0}.person h3{margin:0;font-size:1rem}.person .sure{color:var(--ok);font-weight:600}.person .maybe{color:var(--warn);font-weight:600}
+details{margin:10px 0}summary{cursor:pointer;font-weight:600;padding:6px 0}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top select{width:auto}
 </style>
 </head>
@@ -58,11 +60,12 @@ button[disabled]{opacity:.6;cursor:default}.acc{border:1px solid var(--line);bor
 <p class="note dim">__T_responsible__</p>
 <form id="f">
 <label for="u">__T_username__</label>
-<input id="u" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="50" required>
+<input id="u" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="254" required>
 <label for="p">__T_purpose__</label>
 <input id="p" type="text" maxlength="200" placeholder="__T_purpose_hint__">
 <label>__T_sources__</label>
 <label class="radio"><input type="radio" name="s" value="builtin" checked> __T_builtin__</label>
+<label class="radio"><input type="radio" name="s" value="quick"> __T_quick__</label>
 <label class="radio"><input type="radio" name="s" value="all"> __T_all__</label>
 <button id="go" type="submit">__T_scan__</button>
 </form>
@@ -94,10 +97,42 @@ button[disabled]{opacity:.6;cursor:default}.acc{border:1px solid var(--line);bor
       .then(function (pair) {
         var code = pair[0], j = pair[1]; go.disabled = false; status.textContent = '';
         if (code !== 200) { status.textContent = T[j.error] || (T.error + ': ' + (j.detail || j.error || code)); return; }
-        var s = j.summary;
-        out.appendChild(el('h2', T.found + ' (' + j.accounts.length + ')'));
-        if (!j.accounts.length) out.appendChild(el('p', T.none));
-        j.accounts.forEach(function (r) { out.appendChild(card(r, r.identity_confidence ? T.grade + ' ' + r.identity_confidence : '')); });
+        var s = j.summary, who = j.people || {people: [], unknown: []};
+        var by = {}; j.accounts.forEach(function (r) { by[r.platform] = r; });
+        function owns(p) { return p.accounts.some(function (a) { return a.why.some(function (w) { return w.indexOf('address you gave') >= 0; }); }); }
+        var groups = who.people.filter(function (p) { return p.accounts.length > 1 || owns(p); });
+        var alone = who.people.filter(function (p) { return groups.indexOf(p) < 0; });
+        if (j.directories && j.directories.length) {
+          out.appendChild(el('h2', T.public));
+          j.directories.forEach(function (d) {
+            var word = d.found.length ? (d.written_by === 'owner' ? T.by_owner : T.by_anyone) : (d.status === 'none' ? T.nothing : d.status);
+            if (!d.found.length) { out.appendChild(el('p', d.directory + ': ' + word, 'dim')); return; }
+            d.found.forEach(function (f) {
+              var said = ['username', 'name', 'place'].map(function (k) { return f.says[k]; }).filter(Boolean).join(', ');
+              out.appendChild(card({ platform: d.directory + (said ? ': ' + said : ''), url: f.url }, word)); });
+          });
+        }
+        if (groups.length) out.appendChild(el('h2', T.people));
+        groups.forEach(function (p) {
+          var d = el('div', undefined, 'person'), one = p.accounts.length === 1, sure = p.sure.indexOf('probably') === 0;
+          d.appendChild(el('h3', [p.name, p.place].filter(Boolean).join(', ') || '?'));
+          d.appendChild(el('div', one ? T.owner : (sure ? T.sure : T.maybe), one || sure ? 'sure' : 'maybe'));
+          if (p.bio) d.appendChild(el('p', p.bio, 'dim'));
+          p.accounts.forEach(function (a) { d.appendChild(card(a, a.why.join('; '))); });
+          out.appendChild(d); });
+        if (groups.length) out.appendChild(el('p', T.copied, 'note'));
+        function fold(title, rows, say) {
+          if (!rows.length) return; var d = el('details'); d.appendChild(el('summary', title + ' (' + rows.length + ')'));
+          rows.forEach(function (r) { d.appendChild(card(r, say(r))); }); out.appendChild(d); }
+        fold(T.alone, alone.map(function (p) { return Object.assign({ who: p.name }, p.accounts[0]); }), function (r) { return r.who; });
+        fold(T.unknown, who.unknown.map(function (n) { return by[n] || { platform: n, url: '' }; }), function () { return ''; });
+        if (!j.accounts.length) { if (!(j.directories || []).length) out.appendChild(el('p', T.none)); }
+        else if (groups.length || alone.length || who.unknown.length)
+          fold(T.found, j.accounts, function (r) { return r.identity_confidence ? T.grade + ' ' + r.identity_confidence : ''; });
+        else {
+          out.appendChild(el('h2', T.found + ' (' + j.accounts.length + ')'));
+          j.accounts.forEach(function (r) { out.appendChild(card(r, r.identity_confidence ? T.grade + ' ' + r.identity_confidence : '')); });
+        }
         if (j.unconfirmed.length) { out.appendChild(el('h2', T.unconfirmed)); j.unconfirmed.forEach(function (r) { out.appendChild(card(r)); }); }
         out.appendChild(el('p', s.answered + ' ' + T.answered + '.', 'dim'));
         if (s.unanswered) out.appendChild(el('p', s.unanswered + ' ' + T.unanswered, 'note dim'));
@@ -132,7 +167,7 @@ def _local(request: web.Request) -> bool:
     return host in _LOCAL_HOSTS
 
 
-def make_app(token: Optional[str] = None, scan=api.scan) -> web.Application:
+def make_app(token: Optional[str] = None, scan=api.scan, scan_email=api.scan_email) -> web.Application:
     token = token or secrets.token_urlsafe(24)
 
     @web.middleware
@@ -156,10 +191,13 @@ def make_app(token: Optional[str] = None, scan=api.scan) -> web.Application:
         if not secrets.compare_digest(request.query.get("token", ""), token):
             return web.json_response({"error": "bad token"}, status=403)
         sources = request.query.get("sources", "builtin")
+        name, purpose = request.query.get("username", "").strip(), request.query.get("purpose", "")
         try:
-            report = await scan(request.query.get("username", ""), sources=sources,
-                                purpose=request.query.get("purpose", ""),
-                                nsfw=request.query.get("nsfw") == "1")
+            if "@" in name.lstrip("@"):
+                report = await scan_email(name, purpose=purpose)
+            else:
+                report = await scan(name.lstrip("@"), sources="all" if sources == "quick" else sources, purpose=purpose,
+                                    nsfw=request.query.get("nsfw") == "1", **({"quick": True} if sources == "quick" else {}))
         except api.LeftOut:
             return web.json_response({"error": "refused"}, status=403)
         except ValueError as e:

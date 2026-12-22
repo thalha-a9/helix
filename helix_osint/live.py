@@ -94,7 +94,7 @@ class LiveView:
     (each site's first answer); call close() when the scan is done."""
 
     def __init__(self, stream=None, mode: str = "live", color: Optional[bool] = None,
-                 verify=None, clock=time.monotonic, controls: int = 3):
+                 verify=None, clock=time.monotonic, controls: int = 3, compact: bool = False):
         self.out = raw_stream(stream if stream is not None else sys.stdout)
         self.mode = mode if mode in MODES else "plain"
         if color is None:
@@ -103,6 +103,7 @@ class LiveView:
         self.verify = verify        # extra per-hit check (the local verifier)
         self.clock = clock
         self.controls = controls
+        self.compact = compact      # the result screen lists the accounts: only count and name them here
         self.step = ""
         self.step_total = 0
         self.total = 0
@@ -193,6 +194,8 @@ class LiveView:
                 return
         self.confirmed.append(r)
         name = clean(str(r.get("platform", "")))
+        if self.compact:
+            return
         url = clean(str(r.get("url", "")))
         visible = f"  [+] {name:<22} {url}"
         line = f"  {self._c('92', '[+]')} {self._c('1', f'{name:<22}')} {url}"
@@ -200,6 +203,8 @@ class LiveView:
 
     def _dropped(self, name: str, why: str) -> None:
         self.dropped.append({"platform": name, "why": why})
+        if self.compact:
+            return
         text = f"  [-] {clean(name)}: not an account ({clean(why)[:70]})"
         self._above(self._c("2", self._fit(text, text)) if self.color else self._fit(text, text))
 
@@ -225,8 +230,53 @@ class LiveView:
             self.out.write(f"\033[{self._drawn}F\033[J")
             self._drawn = 0
 
+    def status(self, text: str) -> None:
+        """What happens before and after the sweep, in one line: redrawn in
+        place in a live terminal, printed once elsewhere."""
+        if self.mode == "live":
+            self._clear()
+            width = self._width()
+            text = clean(text)
+            self.out.write(self._c("2", "  " + (text if len(text) + 2 <= width else text[: width - 5] + "...")) + "\n")
+            self.out.flush()
+            self._drawn = 1
+        elif self.mode == "plain":
+            self._line("  " + clean(text))
+
+    def say(self, text: str) -> None:
+        """A line that stays."""
+        self._above("  " + clean(text))
+
+    def _compact_block(self) -> List[str]:
+        now, width = self.clock(), self._width()
+        if self.step == "sweep" or not self.step:
+            done, total = min(self.done, max(self.total, 1)), max(self.total, 1)
+            rate = done / max(now - self.started, 1e-6)
+            left = f", {duration((total - done) / rate)} left" if rate > 0 and done < total else ""
+            count = f"{done:,} of {self.total:,} sites{left}"
+            bar = max(8, min(30, width - len(count) - 8))
+            filled = int(bar * done / total)
+            first = f"  [{'#' * filled}{'.' * (bar - filled)}] {count}"
+        elif self.step == "recheck":
+            first = "  Checking the last accounts against made-up names"
+        else:
+            first = f"  Asking {self.step_total:,} sites a second time"
+        head = f"  Found {len(self.confirmed):,}"
+        names, room = [], width - len(head) - 2
+        for r in reversed(self.confirmed):                  # the newest first
+            name = clean(str(r.get("platform", "")))
+            if len(", ".join(names + [name])) > room - 5:
+                break
+            names.append(name)
+        more = ", ..." if len(names) < len(self.confirmed) else ""
+        lines = [first, head + (": " + ", ".join(names) + more if names else "")]
+        lines.append(f"  {len(self.dropped):,} dropped, {sum(self.tally.values()):,} sites gave no clear answer")
+        return lines
+
     def block(self) -> List[str]:
         """The live block's lines, without colour."""
+        if self.compact:
+            return self._compact_block()
         now = self.clock()
         elapsed = max(now - self.started, 1e-6)
         lines = []
@@ -284,6 +334,8 @@ class LiveView:
             return
         if self.mode == "live":
             self._clear()
+        if self.compact:
+            return
         took = duration(self.clock() - self.started)
         self._line(f"  Done in {took}: {self.total:,} sites, "
                    f"{len(self.confirmed):,} account(s) confirmed, "

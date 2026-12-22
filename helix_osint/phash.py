@@ -77,7 +77,8 @@ _DEFAULT_IMAGE = re.compile(
 
 
 def is_default_image(url: str) -> bool:
-    return bool(_DEFAULT_IMAGE.search(url or ""))
+    from helix_osint.profile import DRAWN_PICTURE
+    return bool(_DEFAULT_IMAGE.search(url or "") or DRAWN_PICTURE.search(url or ""))
 
 
 def _too_plain(img) -> bool:

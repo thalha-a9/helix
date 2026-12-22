@@ -237,7 +237,7 @@ def _extract_og_tag(html: str, prop: str) -> Optional[str]:
         rf'<meta[^>]+content=["\']([^"\']+)["\'][^>]+(?:property|name)=["\']og:{re.escape(prop)}["\']',
     ]:
         m = re.search(pat, html, re.IGNORECASE)
-        # Sites escape the attribute: Instagram sends "Marco Migozzi (&#064;torvalds) &#x2022; Instagram"
+        # Sites escape the attribute: Instagram sends "Jane Roe (&#064;torvalds) &#x2022; Instagram"
         if m: return _unescape(m.group(1)).strip()
     return None
 
@@ -527,6 +527,12 @@ async def _apply(result: dict, platform: dict, username: str,
         og_img = _extract_og_tag(text, "image")
         if og_img and og_img.startswith("http"):
             result["avatar_url"] = og_img
+
+    # What the page says about its owner, read from the whole page while it is
+    # here; helix_osint.profile takes the site's own words out later.
+    if result["found"] and text:
+        from helix_osint.profile import read_page
+        result["_profile_raw"] = read_page(text, username, final_url)
 
     # Store condensed page text for verifier content-based checks (6000 chars max)
     if text:

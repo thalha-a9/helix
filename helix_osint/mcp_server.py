@@ -22,7 +22,7 @@ import asyncio
 import sys
 from typing import Any, Dict, List, Optional
 
-from helix_osint import __version__, api
+from helix_osint import __version__, api, people
 
 INSTRUCTIONS = (
     "Helix checks where a username or an email address has an account, and "
@@ -43,7 +43,7 @@ def _account(r: Dict) -> Dict:
            "category": r.get("category") or "", "source": r.get("source") or "",
            "identity_confidence": r.get("identity_confidence") or "LOW",
            "evidence": list(r.get("evidence") or [])}
-    for key in ("og_title", "declared_bio", "bio_links", "location_hints"):
+    for key in ("og_title", "declared_bio", "bio_links", "location_hints", "profile", "account_made"):
         if r.get(key):
             out[key] = r[key]
     return out
@@ -61,6 +61,8 @@ def brief(report: Dict, max_accounts: int = 500) -> Dict:
         "purpose": report.get("purpose"),
         "summary": {k: s.get(k) for k in ("attempted", "answered", "found", "unanswered")},
         "unanswered_by_reason": s.get("unanswered_by_reason", {}),
+        "people": people.brief(report.get("people")),
+        **({"directories": report["directories"], "address": report.get("address")} if report.get("directories") else {}),
         "accounts": accounts[:max_accounts],
         "accounts_left_out_of_this_reply": max(0, len(accounts) - max_accounts),
         "unconfirmed": [{"platform": r.get("platform"), "url": r.get("url")}
@@ -114,6 +116,16 @@ async def scan_email(email: str, purpose: str, holehe: bool = False, ctx=None) -
     return brief(report)
 
 
+async def compare_usernames(first: str, second: str, purpose: str, ctx=None) -> Dict:
+    """Do two usernames belong to one person? Scans both on the best-known
+    sites and compares what the accounts say. "nothing ties them" does not
+    mean two people: most profiles say nothing."""
+    from helix_osint import many
+    purpose = _purpose(purpose)
+    platforms = await many.site_map(dict.fromkeys(SOURCES, True), quick=True)
+    return await many.compare(first, second, platforms, purpose=purpose)
+
+
 async def status() -> Dict:
     """Helix's version and the state of its left-out list."""
     return {"version": __version__, "left_out_list": api.left_out_status(),
@@ -154,10 +166,20 @@ def build_server():
     @server.tool(name="scan_email")
     async def _scan_email(email: str, purpose: str, holehe: bool = False,
                           ctx: Context = None) -> Dict:
-        """Find where an email address has an account (Gravatar; holehe=True
+        """What is public about an email address: Gravatar, GitHub, ORCID,
+        Launchpad, PGP keys and mailing lists, each marked as written by its
+        owner or by anyone. Its owner is not told (holehe=True
         adds the holehe checks, never those that send a password reset).
         purpose: why this lookup is made (required)."""
         return await answer(scan_email(email, purpose, holehe, ctx))
+
+    @server.tool(name="compare_usernames")
+    async def _compare(first: str, second: str, purpose: str, ctx: Context = None) -> Dict:
+        """Do two usernames belong to one person? Scans both on about 860
+        well-known sites (two minutes or so) and compares what the accounts
+        say about themselves. "nothing ties them" does not mean two people.
+        purpose: why this lookup is made (required)."""
+        return await answer(compare_usernames(first, second, purpose, ctx))
 
     @server.tool(name="helix_status")
     async def _status() -> Dict:

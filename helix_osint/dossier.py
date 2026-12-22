@@ -23,7 +23,7 @@ import time
 import zipfile
 from typing import Dict, Iterable, List, Optional
 
-from helix_osint import __version__, evidence
+from helix_osint import __version__, evidence, people
 
 SCHEMA = "helix.dossier.v1"
 MANIFEST = "manifest.json"
@@ -58,7 +58,7 @@ def _why(r: Dict) -> str:
 
 def _index(label: str, purpose: str, results: List[Dict], email_results: List[Dict],
            relationships: List[Dict], tree: Optional[Dict], record: Optional[Dict],
-           files: List[Dict]) -> str:
+           files: List[Dict], who: Optional[Dict] = None, directories: Iterable[Dict] = (), email: str = "") -> str:
     esc = html.escape
     every = list(results) + list(email_results)
     found = sorted((r for r in every if r.get("found")),
@@ -97,6 +97,7 @@ body{{font:15px/1.5 system-ui,sans-serif;margin:0 auto;max-width:960px;padding:2
 h1{{font-size:22px;margin:0 0 4px}} h2{{font-size:17px;margin:28px 0 8px}}
 table{{border-collapse:collapse;width:100%}} td,th{{border-bottom:1px solid #e3e6ea;padding:6px 8px;text-align:left;vertical-align:top}}
 .u{{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all}} code{{font-size:13px}}
+h3{{font-size:15px;margin:12px 0 2px}} .url{{font-size:12px;word-break:break-all}} .note{{color:#5b6470}} .but{{color:#b3261e}} .sure,.maybe{{font-weight:600}}
 .g{{font-weight:600}} .gHIGH{{color:#0a7d33}} .gMEDIUM{{color:#1f5fb4}} .gLOW{{color:#5b6470}}
 pre{{background:#f5f6f8;padding:12px;overflow:auto;font-size:13px}} .m{{color:#5b6470}}
 @media (prefers-color-scheme:dark){{body{{background:#121417;color:#e6e8eb}} td,th{{border-color:#2a2f36}} pre{{background:#1b1f24}} .m,.gLOW{{color:#9aa3ad}}}}
@@ -106,6 +107,7 @@ pre{{background:#f5f6f8;padding:12px;overflow:auto;font-size:13px}} .m{{color:#5
 <p>{s.get('attempted', 0)} sites asked, {s.get('answered', 0)} answered, {s.get('found', 0)} account(s) found,
 {s.get('unanswered', 0)} with no clear answer. Every account below was re-checked against made-up names.
 The grade says how strongly it is tied to the other accounts: LOW is the same username only.</p>
+{people.to_html(who, directories, "", email)}
 <h2>Accounts and why they are tied</h2>
 <table><tr><th>Site</th><th>Grade</th><th>Why</th><th>Address</th></tr>{rows}</table>
 {('<h2>No clear answer, by reason</h2><ul>' + reasons + '</ul>') if reasons else ''}
@@ -128,7 +130,8 @@ def _walk(folder: str) -> Iterable[str]:
 
 def build(out_dir: str, label: str, since: float, purpose: str, results: List[Dict],
           email_results: List[Dict], relationships: List[Dict], tree: Optional[Dict],
-          record: Optional[Dict]) -> Dict:
+          record: Optional[Dict], who: Optional[Dict] = None, directories: Iterable[Dict] = (),
+          email: str = "") -> Dict:
     """Make <label>_dossier/ and <label>_dossier.zip in out_dir; return their
     paths and the manifest's SHA-256."""
     folder = os.path.join(out_dir, f"{label}_dossier")
@@ -146,7 +149,8 @@ def build(out_dir: str, label: str, since: float, purpose: str, results: List[Di
 
     files = listing()
     with open(os.path.join(folder, INDEX), "w", encoding="utf-8") as f:
-        f.write(_index(label, purpose, results, email_results, relationships, tree, record, files))
+        f.write(_index(label, purpose, results, email_results, relationships, tree, record, files,
+                       who, directories, email))
     files = listing() + [{"path": INDEX, "bytes": os.path.getsize(os.path.join(folder, INDEX)),
                           "sha256": _sha256(os.path.join(folder, INDEX))}]
     manifest = {"schema": SCHEMA, "tool": {"name": "Helix", "version": __version__},

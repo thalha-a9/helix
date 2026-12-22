@@ -91,7 +91,7 @@ PLATFORMS = {
     },
     "Tumblr": {
         "known": "nasa",
-        "url": "https://{username}.tumblr.com/",
+        "url": "https://www.tumblr.com/{username}",
         "method": "text_not_present", "not_found_text": "There\u2019s nothing here",
         "category": "social", "color": "#35465C",
     },

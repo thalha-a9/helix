@@ -36,6 +36,9 @@ that finds it working switches it back on. Checks closer together than
 MIN_GAP_HOURS count as one, so a site is off only after failing on
 OFF_AFTER separate days.
 
+A broken site with a listed account is also repaired: a new rule is learned
+from that account and made-up names, proved, and published for scans.
+
 The check runs from one network. "dead" means dead from there: a site that
 drops connections from a data centre can still work from a home line.
 `--include-off` scans switched-off sites anyway.
@@ -154,10 +157,13 @@ async def _look_for_known(platform_map: Dict[str, dict], known: Dict[str, str],
 
 
 async def check(platform_map: Dict[str, dict], concurrency: Optional[int] = None,
-                progress_cb=None, known_cb=None) -> Dict[str, dict]:
+                progress_cb=None, known_cb=None, record: Optional[dict] = None,
+                repair_limit: int = 0, repair_cb=None) -> Dict[str, dict]:
     """
     Check every site once. Returns {profile key: observation}, an observation
-    being {"name", "source", "state", "why"}.
+    being {"name", "source", "state", "why"}. With `repair_limit`, broken
+    sites are repaired: rules in `record` are proved again, and up to that
+    many sites are learned afresh.
     """
     from helix_osint.checker import CALM_CONCURRENCY, check_username, control_username
     made_up = control_username("")
@@ -195,14 +201,122 @@ async def check(platform_map: Dict[str, dict], concurrency: Optional[int] = None
         better = await prove_alternates({n: platform_map[n] for n in unproven}, CALM_CONCURRENCY)
         for name, src in better.items():
             by_name[name].update(state="proven", why="", rule=src)
+    if repair_limit > 0:
+        await _repair_broken(platform_map, by_name, (record or {}).get("sites") or {}, repair_limit, repair_cb)
     return seen
+
+
+async def _repair_broken(platform_map, by_name, old, limit, progress_cb) -> None:
+    from helix_osint.checker import CALM_CONCURRENCY
+    now = datetime.now(timezone.utc)
+    # A record that has never looked at a site starts from the rule this copy
+    # of Helix shipped with. Like every saved rule, it is proved again first.
+    shipped = (_read_off(SHIPPED_OFF) or {}).get("repairs") or {}
+    saved, never, again = {}, [], []
+    for name, o in by_name.items():
+        pdef = platform_map[name]
+        if not pdef.get("known") or not (o["state"] == "broken" or (o["state"] == "answers" and o["why"])):
+            continue
+        key = profile_key(pdef.get("url", ""))
+        e = old.get(key) or {}
+        when = _parse(str(e.get("repair_tried", "")))
+        if e.get("repair"):
+            saved[name] = e["repair"]
+        elif when is None and key in shipped:
+            saved[name] = shipped[key]
+        elif when is None:
+            never.append((o["state"] != "broken", name))
+        elif (now - when).days >= REPAIR_AGAIN_DAYS:
+            again.append((when, name))
+    order = list(saved) + [n for _, n in sorted(never)] + [n for _, n in sorted(again)]
+    order = order[:len(saved) + limit]
+    if not order:
+        return
+    rules, tried = await repair({n: platform_map[n] for n in order}, saved, CALM_CONCURRENCY, limit,
+                                progress_cb=progress_cb)
+    for name in tried:
+        by_name[name]["repair_tried"] = utc_now()
+    for name, rule in rules.items():
+        by_name[name].update(state="proven", why="", repair=rule)
+
+
+# Sites that repair themselves. A site whose rule stopped working is learned
+# again from its own test account and made-up names (helix_osint.learn). What
+# is published is only how to read the answer, in these fields. The address is
+# never among them: a scan asks the address in its own database, so nobody
+# who could write this list can send a scan anywhere else.
+REPAIR_FIELDS = ("method", "found", "name_in_page", "error_url", "not_found_text", "found_text")
+REPAIR_METHODS = ("status_code", "response_url", "text_not_present", "text_present")
+REPAIR_EACH_RUN = 400
+REPAIR_SECONDS = 600
+REPAIR_AGAIN_DAYS = 7
+_REPAIR_TEXT = 300
+
+
+def with_repair(pdef: dict, rule) -> Optional[dict]:
+    """The site with a relearned rule, or None when the rule is not sound."""
+    from helix_osint.platform_schema import problems
+    if not isinstance(rule, dict) or rule.get("method") not in REPAIR_METHODS or set(rule) - set(REPAIR_FIELDS):
+        return None
+    if any(isinstance(v, str) and len(v) > _REPAIR_TEXT for v in rule.values()):
+        return None
+    if not isinstance(rule.get("name_in_page", True), bool):
+        return None
+    keep = {k: pdef[k] for k in ("url", "category", "color", "source", "nsfw", "known", "headers", "alternates") if k in pdef}
+    fixed = {**keep, **rule}
+    return None if problems(fixed) else fixed
+
+
+async def _proves(name: str, pdef: dict, known: str) -> bool:
+    """A made-up name gets a clear "no such user", and the account that
+    exists is found and passes the control probe."""
+    from helix_osint.checker import check_username, control_username, unanswered_kind
+    nobody = (await check_username(control_username(known), platforms={name: pdef},
+                                   control=False, recover=False))[0]
+    if nobody.get("found") or unanswered_kind(nobody):
+        return False
+    return bool((await check_username(known, platforms={name: pdef}, recover=False))[0].get("found"))
+
+
+async def repair(sites: Dict[str, dict], saved: Dict[str, dict], concurrency: int, limit: int = REPAIR_EACH_RUN,
+                 seconds: float = REPAIR_SECONDS, progress_cb=None) -> Tuple[Dict[str, dict], List[str]]:
+    """({site: rule that works}, sites a new rule was looked for). A rule kept
+    from an earlier check is proved again first; at most `limit` sites are
+    learned afresh, in the order given."""
+    from helix_osint import learn
+    sem, rules, tried = asyncio.Semaphore(concurrency), {}, []
+    until, left, done = time.monotonic() + seconds, limit, 0
+
+    async def one(name, pdef):
+        nonlocal left, done
+        known = pdef["known"]
+        async with sem:
+            old = with_repair(pdef, saved.get(name))
+            if old and await _proves(name, old, known):
+                rules[name] = saved[name]
+            elif left > 0 and time.monotonic() < until:
+                left -= 1
+                tried.append(name)
+                try:
+                    got = await asyncio.wait_for(learn.learn(pdef["url"], known=known, name=name,
+                                                             headers=pdef.get("headers")), 90)
+                except Exception:                       # one odd site must not end the check
+                    got = None
+                rule = {k: got.pdef[k] for k in REPAIR_FIELDS if k in got.pdef} if got and got.ok else None
+                if with_repair(pdef, rule):
+                    rules[name] = rule
+        done += 1
+        if progress_cb:
+            progress_cb(done, len(sites))
+
+    await asyncio.gather(*(one(n, p) for n, p in sites.items()))
+    return rules, tried
 
 
 async def prove_alternates(sites: Dict[str, dict], concurrency: int) -> Dict[str, str]:
     """{site: source} for each site where another database's rule proves
     itself: a made-up name gets a clear "no such user" and that database's
     listed account is found and passes the control probe."""
-    from helix_osint.checker import check_username, control_username, unanswered_kind
     sem = asyncio.Semaphore(concurrency)
     out: Dict[str, str] = {}
 
@@ -212,12 +326,8 @@ async def prove_alternates(sites: Dict[str, dict], concurrency: int) -> Dict[str
             if not known:
                 continue
             async with sem:
-                nobody = (await check_username(control_username(known), platforms={name: alt},
-                                               control=False, recover=False))[0]
-                if nobody.get("found") or unanswered_kind(nobody):
-                    continue
-                hit = (await check_username(known, platforms={name: alt}, recover=False))[0]
-            if hit.get("found"):
+                good = await _proves(name, alt, known)
+            if good:
                 out[name] = alt.get("source") or "builtin"
                 return
 
@@ -282,11 +392,18 @@ def update(state: dict, seen: Dict[str, dict], now_utc: str, seconds: float = 0.
             e["rule"] = obs["rule"]
         else:
             e.pop("rule", None)
+        if obs.get("repair"):
+            e["repair"] = obs["repair"]
+        else:
+            e.pop("repair", None)
+        if obs.get("repair_tried"):
+            e["repair_tried"] = obs["repair_tried"]
         e["off"] = e["state"] in FAIL_STATES and int(e.get("fails", 0)) >= off_after(e)
         sites[key] = e
     totals = {s: sum(1 for e in sites.values() if e["state"] == s) for s in STATES}
     run = {"utc": now_utc, "helix": __version__, "sites": len(sites), **totals,
            "off": sum(1 for e in sites.values() if e["off"]),
+           "repaired": sum(1 for e in sites.values() if e.get("repair")),
            "seconds": round(seconds, 1), "counted": counted, **({"where": where} if where else {})}
     return {"schema": SCHEMA, "updated_utc": now_utc,
             "last_counted_utc": now_utc if counted else state.get("last_counted_utc", ""),
@@ -306,6 +423,9 @@ def switched_off(state: dict) -> dict:
         # Sites where another database's rule proved itself: scans use that one.
         "rules": {key: e["rule"] for key, e in sorted(state.get("sites", {}).items())
                   if e.get("rule") and not e.get("off")},
+        # Sites whose rule was learned again: how to read the answer, never where to ask.
+        "repairs": {key: e["repair"] for key, e in sorted(state.get("sites", {}).items())
+                    if e.get("repair") and not e.get("off")},
     }
 
 
@@ -342,12 +462,16 @@ async def refresh_switched_off(timeout: float = 8.0, url: str = OFF_URL) -> bool
 def apply_switched_off(platform_map: Dict[str, dict], off: dict) -> Tuple[Dict[str, dict], List[dict]]:
     """(sites to scan, sites left out). Each left-out site is
     {"platform", "url", "why", "since"}. A site where the daily check found
-    that another database's rule works is scanned with that rule."""
+    that another database's rule works, or learned a new one, is scanned with
+    that rule, at the address this copy of Helix has for it."""
     listed = (off or {}).get("sites") or {}
     rules = (off or {}).get("rules") or {}
     if not isinstance(rules, dict):
         rules = {}
-    if not listed and not rules:
+    repairs = (off or {}).get("repairs") or {}
+    if not isinstance(repairs, dict):
+        repairs = {}
+    if not listed and not rules and not repairs:
         return platform_map, []
     kept, left_out = {}, []
     for name, pdef in platform_map.items():
@@ -357,7 +481,10 @@ def apply_switched_off(platform_map: Dict[str, dict], off: dict) -> Tuple[Dict[s
             src = rules.get(key)
             alt = next((a for a in pdef.get("alternates") or []
                         if src and (a.get("source") or "builtin") == src), None)
-            kept[name] = {**alt, "alternates": pdef.get("alternates")} if alt else pdef
+            if alt:
+                kept[name] = {**alt, "alternates": pdef.get("alternates")}
+            else:
+                kept[name] = (with_repair(pdef, repairs[key]) if key in repairs else None) or pdef
         else:
             left_out.append({"platform": name, "url": pdef.get("url", ""),
                              "why": str(entry.get("why", "")), "since": str(entry.get("since", ""))})
@@ -598,14 +725,15 @@ async def _run_check(args) -> int:
     started = time.time()
     seen = await check(platform_map, concurrency=args.concurrency,
                        progress_cb=lambda d, t: _line(d, t, "made-up name:"),
-                       known_cb=lambda d, t: _line(d, t, "listed accounts:"))
+                       known_cb=lambda d, t: _line(d, t, "listed accounts:"), record=state,
+                       repair_limit=args.repair, repair_cb=lambda d, t: _line(d, t, "repairing:"))
     print()
     state = update(state, seen, utc_now(), time.time() - started,
                    min_gap_hours=args.min_gap_hours, where=args.where)
     save_state(state, args.state)
     paths = write_outputs(state, args.out or os.path.dirname(os.path.abspath(args.state)))
     run = state["runs"][-1]
-    print("  " + "  ".join(f"{s} {run[s]}" for s in STATES) + f"  switched off {run['off']}")
+    print("  " + "  ".join(f"{s} {run[s]}" for s in STATES) + f"  switched off {run['off']}  repaired {run['repaired']}")
     if not run["counted"]:
         print(f"  The last counted check was under {args.min_gap_hours:g} h ago: "
               f"this one updated the states but not the failure counts.")
@@ -626,6 +754,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     c.add_argument("--min-gap-hours", type=float, default=MIN_GAP_HOURS, dest="min_gap_hours",
                    help=f"checks closer together than this count as one (default {MIN_GAP_HOURS})")
     c.add_argument("--where", default="", help="a note on where the check ran, shown in the record")
+    c.add_argument("--repair", type=int, default=REPAIR_EACH_RUN,
+                   help=f"broken sites to learn a new rule for in this check (default {REPAIR_EACH_RUN}, 0: none)")
     c.add_argument("--limit", type=int, default=0, help="check only the first N sites (for a trial)")
     g = sub.add_parser("page", help="rebuild switched_off.json and index.html from the record")
     g.add_argument("--state", required=True)
