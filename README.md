@@ -12,7 +12,7 @@
 ### Decode the digital DNA of any identity
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white)](https://python.org)
-[![Version](https://img.shields.io/badge/Version-6.0.1-00ff88?style=flat-square)](https://github.com/thalha-a9/helix/releases)
+[![Version](https://img.shields.io/badge/Version-6.0.2-00ff88?style=flat-square)](https://github.com/thalha-a9/helix/releases)
 [![License](https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square)](LICENSE)
 [![Sites proven today](https://img.shields.io/endpoint?url=https%3A%2F%2Fthalha-a9.github.io%2Fhelix%2Fbadge.json&style=flat-square)](https://thalha-a9.github.io/helix/)
 [![Benchmarks](https://img.shields.io/badge/Benchmarks-reproducible%20%7C%200%20false%20positives-00ff88?style=flat-square)](bench/README.md)
@@ -285,7 +285,7 @@ python helix.py --providers
 ## Operational Security
 
 **How Helix identifies itself.** Every request names Helix, its version and
-its homepage in the User-Agent (`Helix-OSINT/6.0.1 (+https://github.com/thalha-a9/helix)`).
+its homepage in the User-Agent (`Helix-OSINT/6.0.2 (+https://github.com/thalha-a9/helix)`).
 It does not rotate browser User-Agents: measured on 783 sites, its own name
 got as many clear answers. A few sites (Instagram, Facebook) answer a request
 that does not look like Chrome with a login wall that reads like "no such

@@ -16,6 +16,7 @@ import aiohttp
 from typing import Dict
 from urllib.parse import urlparse
 from helix_osint import netconfig
+from helix_osint.adapters.entries import each_entry
 
 WMN_URL = (
     "https://raw.githubusercontent.com/WebBreacher/WhatsMyName/"
@@ -193,12 +194,9 @@ async def fetch_wmn_platforms(timeout: int = 30, include_nsfw: bool = False) -> 
     if not sites:
         raise RuntimeError("WhatsMyName data empty or format changed")
 
-    platforms = {}
-    blocked   = 0
-    dead      = 0
-    posted    = 0
+    counts = {"blocked": 0, "dead": 0, "posted": 0}
 
-    for site in sites:
+    def one(site):
         name     = site.get("name", "")
         uri      = site.get("uri_check", "")
         e_string = site.get("e_string", "")
@@ -208,29 +206,29 @@ async def fetch_wmn_platforms(timeout: int = 30, include_nsfw: bool = False) -> 
         category = _CATEGORY_MAP.get(raw_cat, "other")
 
         if not name or not uri or "{account}" not in uri:
-            continue
+            return None
 
         # A lookup that has to be POSTed cannot be made by a plain GET: asked
         # that way the site answers something else, for every name.
         if site.get("post_body"):
-            posted += 1
-            continue
+            counts["posted"] += 1
+            return None
 
         # Filter NSFW by default
         if not include_nsfw and is_nsfw(site):
-            continue
+            return None
 
         url = uri.replace("{account}", "{username}")
 
         # Hard block: registration/availability APIs
         if _is_blocked_url(url):
-            blocked += 1
-            continue
+            counts["blocked"] += 1
+            return None
 
         # Hard block: dead/parked hosts
         if _is_dead_host(url):
-            dead += 1
-            continue
+            counts["dead"] += 1
+            return None
 
         # Build platform definition
         if m_string:
@@ -286,8 +284,15 @@ async def fetch_wmn_platforms(timeout: int = 30, include_nsfw: bool = False) -> 
             if isinstance(claimed, str) and re.fullmatch(r"[A-Za-z0-9._\-]{1,50}", claimed):
                 pdef["known"] = claimed
                 break
+        return pdef
 
-        platforms[name] = pdef
+    platforms, unreadable = each_entry(
+        ((s.get("name", "") if isinstance(s, dict) else "", s) for s in sites), one)
+    if unreadable:
+        print(f"  [i] {unreadable} WhatsMyName entries could not be read and were skipped")
+    if not platforms:
+        raise RuntimeError("no WhatsMyName entry could be read: its format has changed")
+    blocked, dead, posted = counts["blocked"], counts["dead"], counts["posted"]
 
     # Post-process: fix known WMN URL issues
     # Bluesky: WMN sends bsky.app/profile/{username} (SPA, unreliable).

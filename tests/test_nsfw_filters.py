@@ -132,7 +132,7 @@ def test_maigret_fetch_flags_and_load_filters(monkeypatch, tmp_path):
 
 
 def test_cache_files_were_renamed_so_flagless_caches_are_not_reused():
-    assert sherlock_adapter._CACHE_FILE.name == "sherlock_data_v4.json"  # v4: probe address, all texts
+    assert sherlock_adapter._CACHE_FILE.name == "sherlock_data_v5.json"  # v5: several checks per site
     assert maigret_adapter._CACHE_FILE.name == "maigret_data_v5.json"  # v5: engine addresses
 
 

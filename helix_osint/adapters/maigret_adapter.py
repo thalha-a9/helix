@@ -10,6 +10,7 @@ import aiohttp, json, re, time
 from pathlib import Path
 from typing import Dict, Optional
 from helix_osint import netconfig
+from helix_osint.adapters.entries import each_entry, stale_copy
 
 MAIGRET_URL = (
     "https://raw.githubusercontent.com/soxoj/maigret/"
@@ -215,8 +216,6 @@ async def fetch_maigret_platforms(timeout: int = 30) -> Dict[str, dict]:
         except Exception as e:
             raise RuntimeError(f"Maigret fetch failed: {e}") from e
 
-    platforms = {}
-
     # Maigret format: flat dict {SiteName: {url, presenceStrs, absenceStrs, ...}}
     # or nested under a "sites" key in some versions
     if isinstance(raw, dict):
@@ -225,16 +224,19 @@ async def fetch_maigret_platforms(timeout: int = 30) -> Dict[str, dict]:
         raise RuntimeError("Unexpected Maigret data format")
 
     engines = raw.get("engines") if isinstance(raw.get("engines"), dict) else {}
-    for name, info in sites.items():
-        if not isinstance(info, dict):
-            continue
-        if info.get("disabled") or info.get("valid") is False:
-            continue
+    def one(name, info):
+        if not isinstance(info, dict) or info.get("disabled") or info.get("valid") is False:
+            return None
         pdef = _translate(name, info, engines)
-        if pdef:
-            if is_nsfw(info):
-                pdef["nsfw"] = True
-            platforms[name] = pdef
+        if pdef and is_nsfw(info):
+            pdef["nsfw"] = True
+        return pdef
+
+    platforms, unreadable = each_entry(((n, (n, i)) for n, i in sites.items()), lambda e: one(*e))
+    if unreadable:
+        print(f"  [i] {unreadable} Maigret entries could not be read and were skipped")
+    if not platforms:
+        raise RuntimeError("no Maigret entry could be read: its format has changed")
 
     if platforms:
         _save_cache(platforms)
@@ -253,5 +255,9 @@ async def load_with_fallback(timeout: int = 30, include_nsfw: bool = False) -> D
         return without_nsfw(p, include_nsfw)
     except Exception as e:
         print(f"\n  [!] Maigret adapter warning: {e}")
+        old = stale_copy(_CACHE_FILE)
+        if old:
+            print(f"  [i] Using the last good copy ({len(old)} platforms)\n")
+            return without_nsfw(old, include_nsfw)
         print("  [!] Try: --maigret-timeout 60\n")
         return {}

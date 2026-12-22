@@ -1,5 +1,12 @@
 # Helix Changelog
 
+## v6.0.2 (2026-12-22)
+
+### Fixed
+- **All of Sherlock's sites were missing from scans** ("Sherlock adapter warning: unhashable type: 'list'"). Sherlock's database now lists several checks for some sites, and one such entry made Helix drop the whole database. Those entries are read, which brings back 567 sites (it had about 480 before).
+- An entry in the Sherlock, WhatsMyName or Maigret database that cannot be read now costs only that site. When a database cannot be downloaded or read at all, the last good copy is used.
+- The daily site check stops, and keeps its record as it was, when a database suddenly holds far fewer sites than before.
+
 ## v6.0.1 (2026-12-20)
 
 ### Fixed

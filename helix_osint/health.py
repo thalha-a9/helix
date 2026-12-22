@@ -227,6 +227,26 @@ async def prove_alternates(sites: Dict[str, dict], concurrency: int) -> Dict[str
 
 # The record
 
+SHRINK_LIMIT = 0.7
+
+
+def missing_sources(state: dict, platform_map: Dict[str, dict]) -> List[str]:
+    """Databases that suddenly hold far fewer sites than the record has for
+    them. A download that failed or a format that changed looks like this,
+    and folding it into the record would forget those sites' history."""
+    def count(sources):
+        out: Dict[str, int] = {}
+        for src in sources:
+            out[src] = out.get(src, 0) + 1
+        return out
+    had = count(e.get("source") or "builtin" for e in state.get("sites", {}).values())
+    # A site counts for every database that lists it, whichever rule is kept.
+    have = count(src for p in platform_map.values() for src in
+                 {p.get("source") or "builtin"} | {a.get("source") or "builtin" for a in p.get("alternates") or []})
+    return [f"{src}: {have.get(src, 0)} sites, {n} in the record" for src, n in sorted(had.items())
+            if n >= 20 and have.get(src, 0) < n * SHRINK_LIMIT]
+
+
 def new_state() -> dict:
     return {"schema": SCHEMA, "updated_utc": "", "last_counted_utc": "", "runs": [], "sites": {}}
 
@@ -568,6 +588,12 @@ async def _run_check(args) -> int:
     platform_map = await sources.load(nsfw=args.nsfw, **flags)
     if args.limit:
         platform_map = dict(list(platform_map.items())[:args.limit])
+    elif args.sources == "all":
+        gone = missing_sources(state, platform_map)
+        if gone:
+            print("  [!] A database shrank since the last check: " + "; ".join(gone))
+            print("      Its download failed or its format changed. The record is left as it was.")
+            return 3
     print(f"  Checking {len(platform_map)} sites...")
     started = time.time()
     seen = await check(platform_map, concurrency=args.concurrency,
