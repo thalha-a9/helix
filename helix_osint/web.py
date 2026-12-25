@@ -108,7 +108,7 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600;padding:6px 0}
             var word = d.found.length ? (d.written_by === 'owner' ? T.by_owner : T.by_anyone) : (d.status === 'none' ? T.nothing : d.status);
             if (!d.found.length) { out.appendChild(el('p', d.directory + ': ' + word, 'dim')); return; }
             d.found.forEach(function (f) {
-              var said = ['username', 'name', 'place'].map(function (k) { return f.says[k]; }).filter(Boolean).join(', ');
+              var said = ['username', 'name', 'place', 'note'].map(function (k) { return f.says[k]; }).filter(Boolean).join(', ');
               out.appendChild(card({ platform: d.directory + (said ? ': ' + said : ''), url: f.url }, word)); });
           });
         }

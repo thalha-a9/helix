@@ -426,6 +426,9 @@ async def _scan(args, stage=None):
     directory_rows, address_facts, guessed_from = [], {}, ""
     if email and getattr(args, "directories", False):
         asked = ", ".join(d[0] for d in email_intel.DIRECTORIES)
+        if not getattr(args, "include_off", False):
+            from helix_osint import health
+            await health.refresh_switched_off()       # which of them passed today's check
         print(f"  {C}[*]{RST} Asking {len(email_intel.DIRECTORIES)} public directories about the address...")
         print(f"  {DIM}    {asked}. They see the address or a code of it; its owner sees nothing. "
               f"--no-directories skips them.{RST}")
@@ -435,7 +438,7 @@ async def _scan(args, stage=None):
         for row in directory_rows:
             who = "" if row["written_by"] == email_intel.OWNER else f" {DIM}(anyone can write this){RST}"
             for f in row["found"]:
-                says = ", ".join(str(f["says"][k]) for k in ("username", "name", "place") if f["says"].get(k))
+                says = email_intel.said(f["says"])
                 print(f"  {G}[+]{RST} {f['platform']}: {says or 'has an entry'}{who}  {DIM}{f['url']}{RST}")
             if row["status"].startswith("not checked"):
                 print(f"  {DIM}    {row['directory']}: {row['status']}{RST}")
@@ -1276,7 +1279,7 @@ def username_for(rows: list, facts: dict, email: str, tokens=None) -> tuple:
     for name in email_intel.owner_usernames(rows):
         if validate_username(name)[0] and not leftout.is_left_out(name, tokens):
             return name, f"Username {name}: the owner of {email} uses it."
-    if facts.get("throwaway") or facts.get("shared_mailbox"):
+    if facts.get("throwaway") or facts.get("shared_mailbox") or facts.get("relay"):
         return "", ""
     for u in email_intel.usernames(email)[:1]:
         if u["level"] != rarity.COMMON and not leftout.is_left_out(u["username"], tokens):

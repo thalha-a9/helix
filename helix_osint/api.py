@@ -190,6 +190,9 @@ async def scan_email(email: str, holehe: bool = False, nsfw: bool = False, purpo
         raise ValueError(why)
     if refresh:
         await leftout.refresh()
+        if directories:
+            from helix_osint import health
+            await health.refresh_switched_off()
     if leftout.is_left_out(email):
         raise LeftOut(f"{email} {leftout.REFUSAL}")
     started, t0 = evidence.utc_now(), time.time()

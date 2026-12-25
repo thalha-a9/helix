@@ -4,7 +4,7 @@
 
 | Version | Supported |
 |---|---|
-| 7.0.x | Yes |
+| 7.1.x | Yes |
 | older | No, please upgrade: `pipx upgrade helix-osint` (6.0 needs Python 3.10 or later) |
 
 ## Reporting a vulnerability

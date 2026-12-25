@@ -408,6 +408,7 @@ def update(state: dict, seen: Dict[str, dict], now_utc: str, seconds: float = 0.
     return {"schema": SCHEMA, "updated_utc": now_utc,
             "last_counted_utc": now_utc if counted else state.get("last_counted_utc", ""),
             "runs": (state.get("runs", []) + [run])[-KEEP_RUNS:],
+            "directories": state.get("directories") or {},
             "sites": dict(sorted(sites.items()))}
 
 
@@ -426,6 +427,9 @@ def switched_off(state: dict) -> dict:
         # Sites whose rule was learned again: how to read the answer, never where to ask.
         "repairs": {key: e["repair"] for key, e in sorted(state.get("sites", {}).items())
                     if e.get("repair") and not e.get("off")},
+        # Email directories that said yes to a made-up address: not asked until they pass again.
+        "directories": {name: d["why"] for name, d in sorted((state.get("directories") or {}).items())
+                        if d.get("state") == "broken"},
     }
 
 
@@ -567,6 +571,13 @@ dt { font-weight:600; } dd { margin:0; color:var(--dim); }
 </table></div>
 <p><button id="more" type="button">Show more</button></p>
 
+<h2>Email directories</h2>
+<p class="dim">Each is asked about a published team or test address it knows and about a made-up one. One that says yes to the made-up address is not asked in scans until it passes again.</p>
+<div class="scroll"><table>
+<thead><tr><th>Directory</th><th>State</th><th>Why</th></tr></thead>
+<tbody id="mail"></tbody>
+</table></div>
+
 <h2>Recent checks</h2>
 <div class="scroll"><table>
 <thead><tr><th>Checked (UTC)</th><th>Sites</th><th>Proven</th><th>Answers</th><th>Blocked</th><th>Dead</th><th>Broken</th><th>Switched off</th><th>Helix</th></tr></thead>
@@ -623,6 +634,14 @@ dt { font-weight:600; } dd { margin:0; color:var(--dim); }
   [q, stateSel, sourceSel].forEach(function (c) { c.addEventListener('input', function () { shown = 200; draw(); }); });
   document.getElementById('more').addEventListener('click', function () { shown += 1000; draw(); });
   draw();
+  var mail = document.getElementById('mail'), dirs = data.directories || {};
+  Object.keys(dirs).sort().forEach(function (n) {
+    var d = dirs[n], tr = el('tr');
+    tr.appendChild(el('td', n));
+    tr.appendChild(el('td', d.state, 's-' + ({ works: 'proven' }[d.state] || d.state)));
+    tr.appendChild(el('td', d.why));
+    mail.appendChild(tr);
+  });
   var rt = document.getElementById('runs');
   runs.slice().reverse().slice(0, 30).forEach(function (r) {
     var tr = el('tr');
@@ -646,7 +665,8 @@ def render_page(state: dict) -> str:
              for key, e in state.get("sites", {}).items()]
     order = {s: i for i, s in enumerate(("broken", "dead", "blocked", "unknown", "answers", "proven"))}
     sites.sort(key=lambda s: (order.get(s[3], 9), s[1].lower()))
-    data = {"updated_utc": state.get("updated_utc", ""), "runs": state.get("runs", []), "sites": sites}
+    data = {"updated_utc": state.get("updated_utc", ""), "runs": state.get("runs", []), "sites": sites,
+            "directories": state.get("directories") or {}}
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     return (_PAGE.replace("__OFF_AFTER__", html.escape(str(OFF_AFTER)))
                  .replace("__DATA__", blob))
@@ -730,6 +750,12 @@ async def _run_check(args) -> int:
     print()
     state = update(state, seen, utc_now(), time.time() - started,
                    min_gap_hours=args.min_gap_hours, where=args.where)
+    if args.sources == "all" and not args.limit:
+        from helix_osint import email_intel
+        state["directories"] = await email_intel.check_directories()
+        bad = [f"{n} ({d['state']}: {d['why']})" for n, d in state["directories"].items() if d["state"] != "works"]
+        print(f"  Email directories: {len(state['directories']) - len(bad)} of {len(state['directories'])} work"
+              + (". Not: " + ", ".join(bad) if bad else ""))
     save_state(state, args.state)
     paths = write_outputs(state, args.out or os.path.dirname(os.path.abspath(args.state)))
     run = state["runs"][-1]

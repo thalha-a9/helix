@@ -37,6 +37,13 @@ first check) is switched off after one failed check, so a broken new entry
 does not cost every scan for days. The first check that finds a site working
 switches it back on.
 
+## Email directories
+
+The same check asks every [email source](EMAIL_SOURCES.md) about a published
+team or test address and about a made-up one. A source that says yes to the
+made-up address is listed under `directories` in `switched_off.json`, and
+scans do not ask it until a later check passes.
+
 ## Another database's rule
 
 A site listed in several databases is scanned once, with the rule of the

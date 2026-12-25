@@ -12,7 +12,7 @@
 ### Decode the digital DNA of any identity
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white)](https://python.org)
-[![Version](https://img.shields.io/badge/Version-7.0.0-00ff88?style=flat-square)](https://github.com/thalha-a9/helix/releases)
+[![Version](https://img.shields.io/badge/Version-7.1.0-00ff88?style=flat-square)](https://github.com/thalha-a9/helix/releases)
 [![License](https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square)](LICENSE)
 [![Sites proven today](https://img.shields.io/endpoint?url=https%3A%2F%2Fthalha-a9.github.io%2Fhelix%2Fbadge.json&style=flat-square)](https://thalha-a9.github.io/helix/)
 [![Benchmarks](https://img.shields.io/badge/Benchmarks-reproducible%20%7C%200%20false%20positives-00ff88?style=flat-square)](bench/README.md)
@@ -73,7 +73,7 @@ changelog). What Helix adds is what happens after a site says "found":
 | **Live verification of every hit** | Each hit is re-fetched, and two usernames that cannot exist are requested from the same site at the same moment. The hit is kept only if it reproduces and both impossible names get the same clear "no such user" | Login walls, catch-all pages and changed markup are caught automatically, on every site, with no per-site tuning |
 | **A measured, reproducible false-positive rate** | 0 false positives on made-up names across the whole database, in sealed runs anyone can verify (8,305 sites in Oct 2026, 11,956 with 4.0.0 on 10 Nov 2026, 23,492 with 7.0.0 on six names on 22 Dec 2026) and in every earlier full run, measured against Sherlock, Maigret, Blackbird and Consensus, and every month in public from January 2027, with the harness and run records in [`bench/`](bench/README.md). One reader's run found 1 (Olx.pl, a page that matched any id-shaped name); fixed in 3.6.1. A reviewer showed that a site accepting any short name could fool the made-up names, which were all longer; since 3.6.2 a short name also gets one of its own length, and the benchmark includes such sites | A number anyone can re-run, not a promise |
 | **People, not a list** | Accounts are grouped by what the profiles themselves say: links to each other, the same own site, the same picture or picture code, the same full name or bio. Each group says why, and what speaks against it. What a site writes on every page is removed first, by comparing with a second account there | A list of 200 accounts under one name is usually many people. You see who is who, and how sure Helix is |
-| **An email address, without telling its owner** | Public directories only (Gravatar, Libravatar, PGP keys, GitHub commits and others), each marked "confirmed by the owner" or "anyone can write this". No password reset, sign-up or login form is ever used | A fact the owner confirmed and a claim anyone could type are not the same evidence |
+| **An email address, without telling its owner** | 25 public directories and records (Gravatar, GitHub, ORCID, PGP keys, bug trackers, code review sites, package registries, mailing lists, papers and [others](docs/EMAIL_SOURCES.md)), tested every day, each answer marked "confirmed by the owner" or "anyone can write this". No password reset, sign-up or login form is ever used | A fact the owner confirmed and a claim anyone could type are not the same evidence |
 | **Broken sites repair themselves** | The daily check learns a new rule for a site whose rule stopped working, proves it on a real account and on made-up names, and publishes it for every scan | Site lists rot. This one mends most of what breaks |
 | **Identity confidence per finding** | HIGH / MEDIUM / LOW from independent evidence: avatar match, declared cross-link, email, real name, location. A username match alone is never above LOW | "The account exists" and "the account is your subject" are reported separately |
 | **Perceptual avatar matching** | The identical picture on two accounts links them (`--phash`); platform defaults and site-wide images are ignored | Corroboration that does not depend on the username |
@@ -108,7 +108,7 @@ the report is the expensive mistake.
 | `--compare A B` | Scans both usernames and says whether they look like one person, with what agrees and what disagrees |
 | `--variants N` | Scans the N most likely other spellings of the name on the best-known sites, and says which ones look like the same person |
 | `--input-file FILE` | Many usernames, one per line (up to 200), with one table for all |
-| `--no-directories` | Do not ask the public email directories. They learn which address was looked up, but do not tell its owner. Helix lists them before it asks |
+| `--no-directories` | Do not ask the public email directories. They learn which address was looked up, but do not tell its owner. Helix lists them before it asks. What each one is sent: [docs/EMAIL_SOURCES.md](docs/EMAIL_SOURCES.md) |
 | `--accessible` | For screen readers: plain sentences, no moving parts, no columns. Remembered until `--not-accessible` |
 | `--theme NAME` | Terminal colours: `normal`, `contrast`, `colorblind` or `none`. Remembered |
 | `--no-menu` | Do not ask what to show after the result |
@@ -315,7 +315,7 @@ python helix.py --providers
 ## Operational Security
 
 **How Helix identifies itself.** Every request names Helix, its version and
-its homepage in the User-Agent (`Helix-OSINT/7.0.0 (+https://github.com/thalha-a9/helix)`).
+its homepage in the User-Agent (`Helix-OSINT/7.1.0 (+https://github.com/thalha-a9/helix)`).
 It does not rotate browser User-Agents: measured on 783 sites, its own name
 got as many clear answers. A few sites (Instagram, Facebook) answer a request
 that does not look like Chrome with a login wall that reads like "no such
@@ -412,6 +412,7 @@ helix/
 |   |-- profile.py                   # Reads name, bio, picture, place and links from a profile page
 |   |-- people.py                    # Which accounts look like one person, and why
 |   |-- email_intel.py               # Public email directories, and what the address itself says
+|   |-- email_sources.py             # The email sources beyond the first nine, one function each
 |   |-- rarity.py                    # How common a username is
 |   |-- many.py                      # Compare two names, variants, name lists
 |   |-- screen.py                    # The one-screen result, the menu, themes, screen reader mode
@@ -696,6 +697,7 @@ not make every use of it fair or lawful. Have a reason you can defend before you
 up someone else, and state it with `--purpose`.
 
 - [docs/RESPONSIBLE_USE.md](docs/RESPONSIBLE_USE.md): what Helix is and is not for, and what the GDPR and India's DPDP Act ask of you, in plain words.
+- [docs/EMAIL_SOURCES.md](docs/EMAIL_SOURCES.md): every email source, what it is sent and who can write there.
 - [docs/LEFT_OUT.md](docs/LEFT_OUT.md): how anyone can ask that their username or address is never looked up.
 - `helix --me`: find your own accounts and delete the ones you no longer want.
 

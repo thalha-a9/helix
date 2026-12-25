@@ -1,5 +1,17 @@
 # Helix Changelog
 
+## v7.1.0 (2026-12-25)
+
+More about an email address, still without its owner noticing.
+
+### Added
+- **16 more email sources,** 25 in all. Only the owner of the address could have written these: Hex.pm, eight code review sites (Chromium, Android, Go, OpenStack, Wikimedia, LibreOffice, LineageOS, Osmocom), eight bug trackers (Mozilla, KDE, Wine, SUSE, LibreOffice, FreeBSD, GCC, Sourceware), Internet Archive uploads, Mailvelope keys and public Google calendars. Anyone could have written these, so they are leads and tie nothing: CPAN, R packages, seven projects' mailing lists, Apache mailing lists, Debian bug reports, scientific papers, clinical trials, Hacker News, the IETF, and Bluesky for the address's own domain. Each learns which address was looked up; `--no-directories` skips them all. [docs/EMAIL_SOURCES.md](docs/EMAIL_SOURCES.md) lists what each is sent.
+- **An answer counts only when it shows the address itself** (or its picture code). A new source that knows the address is also asked about a made-up one at the same domain, and dropped if it says yes to both.
+- **Keybase from a PGP key.** When a key server confirmed the address, Helix asks Keybase which account proved it holds that key.
+- **Addresses a site gave out** (GitHub and GitLab noreply, cpan.org, users.sourceforge.net) lead straight to the account.
+- **More about the address itself:** forwarding services such as Firefox Relay and Apple Hide My Email, government and university domains, and the day the domain was registered where its registry says so.
+- **The daily check tests every email source** with a published team or test address and a made-up one. The result is on the status page, and a source that says yes to the made-up address is not asked until it passes again.
+
 ## v7.0.0 (2026-12-22)
 
 Helix 6 found accounts. Helix 7 says who they probably belong to.

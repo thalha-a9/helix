@@ -197,7 +197,8 @@ def _unanswered(v: dict) -> str:
     n = v["summary"].get("unanswered", 0)
     if not n:
         return ""
-    return f"No clear answer from {many(n, 'site')} ({tally_text(v['tally'], top=2)}). An account there would not show."
+    why = f" ({tally_text(v['tally'], top=2)})" if any((v["tally"] or {}).values()) else ""
+    return f"No clear answer from {many(n, 'site')}{why}. An account there would not show."
 
 
 def result(v: dict, width: int, pen: Pen, groups: int = 3, each: int = 4) -> List[str]:

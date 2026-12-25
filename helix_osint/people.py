@@ -36,6 +36,7 @@ from typing import Dict, Iterable, List, Optional
 from urllib.parse import urlsplit
 
 from helix_osint import rarity
+from helix_osint.email_intel import said as email_said
 from helix_osint.profile import DRAWN_PICTURE
 
 SCHEMA = "helix.people.v1"
@@ -442,7 +443,7 @@ def text_lines(who: Optional[dict], directories: Iterable[dict] = ()) -> List[st
             by = "confirmed by the owner" if r["written_by"] == "owner" else "anyone can write this"
             out.append(f"  {r['directory']}: {r['status'] if not r['found'] else by}")
             for f in r["found"]:
-                said = ", ".join(str(f["says"][k]) for k in ("username", "name", "place") if f["says"].get(k))
+                said = email_said(f["says"])
                 out.append(f"     {said or 'has an entry'}  {f['url']}")
     return out
 

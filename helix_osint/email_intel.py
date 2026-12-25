@@ -26,7 +26,9 @@ import asyncio
 import hashlib
 import json
 import os
+import random
 import re
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -34,9 +36,9 @@ from urllib.parse import quote
 
 import aiohttp
 
-from helix_osint import netconfig, rarity
+from helix_osint import email_sources, netconfig, rarity
 
-OWNER, ANYONE = "owner", "anyone"
+OWNER, ANYONE = email_sources.OWNER, email_sources.ANYONE
 TIMEOUT = aiohttp.ClientTimeout(total=15, connect=8)
 _LIST = Path(__file__).parent / "data" / "throwaway_domains.txt"   # disposable-email-domains, CC0
 
@@ -51,7 +53,7 @@ DIRECTORIES = (
     ("OpenPGP keys (verified)", "the address", OWNER),
     ("OpenPGP keys (open)", "the address", ANYONE),
     ("Kernel mailing lists", "the address", ANYONE),
-)
+) + tuple(x[:3] for x in email_sources.SOURCES)
 
 _FREE = {
     "gmail.com": "Gmail", "googlemail.com": "Gmail", "outlook.com": "Outlook", "hotmail.com": "Outlook",
@@ -73,6 +75,37 @@ _SHARED = {"info", "admin", "administrator", "contact", "hello", "support", "hel
            "mail", "email", "webmaster", "postmaster", "hostmaster", "abuse", "security", "billing", "accounts",
            "jobs", "careers", "hr", "press", "media", "marketing", "noreply", "no-reply", "donotreply",
            "service", "enquiries", "inquiries", "feedback", "privacy", "legal", "root", "staff", "newsletter"}
+
+
+# Services that forward mail and keep the real address hidden
+_RELAY = {"privaterelay.appleid.com": "Apple Hide My Email", "mozmail.com": "Firefox Relay", "duck.com": "DuckDuckGo",
+          "simplelogin.com": "SimpleLogin", "simplelogin.co": "SimpleLogin", "slmail.me": "SimpleLogin",
+          "aleeas.com": "SimpleLogin", "passmail.net": "Proton Pass", "passinbox.com": "Proton Pass",
+          "anonaddy.com": "addy.io", "anonaddy.me": "addy.io", "addy.io": "addy.io",
+          "marketplace.amazon.com": "Amazon Marketplace", "guest.booking.com": "Booking.com",
+          "guest.airbnb.com": "Airbnb", "members.ebay.com": "eBay", "reply.craigslist.org": "Craigslist"}
+_OFFICIAL = (("a government address", re.compile(r"(?:^|\.)(?:gov|mil|gov\.[a-z]{2}|gob\.[a-z]{2}|gouv\.fr|nic\.in|mil\.[a-z]{2})$")),
+             ("a school or university address", re.compile(r"(?:^|\.)(?:edu|(?:edu|ac)\.[a-z]{2}|res\.in)$")))
+_SECOND = {"co", "com", "net", "org", "edu", "ac", "gov", "gob", "mil", "nic", "res", "or", "ne", "go", "firm", "gen", "ind"}
+NEW_DOMAIN_DAYS = 180
+
+
+def is_free(domain: str) -> bool:
+    """A mail provider anyone can have an address at."""
+    return domain in _FREE
+
+
+def relay(domain: str) -> str:
+    """The forwarding service behind a domain, "" when it is none we know."""
+    parts = domain.split(".")
+    return next((_RELAY[d] for i in range(len(parts) - 1) if (d := ".".join(parts[i:])) in _RELAY), "")
+
+
+def registered_domain(domain: str) -> str:
+    """'mail.example.co.in' gives 'example.co.in'."""
+    parts = domain.split(".")
+    keep = 3 if len(parts) > 2 and len(parts[-1]) == 2 and parts[-2] in _SECOND else 2
+    return ".".join(parts[-keep:])
 
 
 def normal(email: str) -> str:
@@ -142,11 +175,13 @@ async def address_facts(email: str, session: Optional[aiohttp.ClientSession] = N
     facts = {"domain": domain, "provider": _FREE.get(domain, ""), "free": domain in _FREE,
              "throwaway": is_throwaway(domain), "shared_mailbox": local.split("+")[0] in _SHARED,
              "tag": local.split("+", 1)[1] if "+" in local else "", "accepts_mail": True if domain in _FREE else None,
+             "relay": relay(domain), "kind": next((k for k, p in _OFFICIAL if p.search(domain)), ""), "registered": "",
              "status": "ok"}
     if domain in _FREE:
         return facts
     own = session is None
     session = session or netconfig.new_session()
+    since = asyncio.ensure_future(_registered(session, domain))
     try:
         async with session.get("https://dns.google/resolve", params={"name": domain, "type": "MX"},
                                headers=_agent(), timeout=TIMEOUT) as r:
@@ -162,9 +197,26 @@ async def address_facts(email: str, session: Optional[aiohttp.ClientSession] = N
     except Exception as e:
         facts["status"] = f"mail servers not checked: {_why(e)}"
     finally:
+        facts["registered"] = await since
         if own:
             await session.close()
     return facts
+
+
+async def _registered(session, domain: str) -> str:
+    """The day the domain was registered, from its registry; "" when unknown."""
+    try:
+        d = json.loads(await _get(session, f"https://rdap.org/domain/{quote(registered_domain(domain))}", accept="application/rdap+json") or "{}")
+        return next((str(e.get("eventDate") or "")[:10] for e in d.get("events") or [] if e.get("eventAction") == "registration"), "")
+    except Exception:                     # many country registries do not answer
+        return ""
+
+
+def _is_new(day: str) -> bool:
+    try:
+        return (date.today() - date.fromisoformat(day)).days < NEW_DOMAIN_DAYS
+    except ValueError:
+        return False
 
 
 def facts_line(f: dict) -> str:
@@ -175,8 +227,12 @@ def facts_line(f: dict) -> str:
         return f"{f['domain']} does not exist: this address cannot receive mail"
     if f.get("accepts_mail") is False:
         return f"{f['domain']} has no mail servers: this address cannot receive mail"
+    if f.get("relay"):
+        return f"a forwarding address from {f['relay']}: the owner's real address is hidden behind it"
     kind = f"a personal {f['provider']} address" if f.get("free") else (
-        f"an address at {f['domain']}" + (f", hosted by {f['provider']}" if f.get("provider") else ""))
+        f"{f.get('kind') or 'an address'} at {f['domain']}" + (f", hosted by {f['provider']}" if f.get("provider") else ""))
+    if f.get("registered"):
+        kind += f", a domain registered on {f['registered']}" + (" (new)" if _is_new(f["registered"]) else "")
     return kind + (", a shared mailbox and not one person" if f.get("shared_mailbox") else "")
 
 
@@ -195,8 +251,7 @@ def _why(e: Exception) -> str:
     return netconfig.redact(str(e))[:60] or type(e).__name__
 
 
-class _Stop(Exception):
-    """The source gave no clear answer; the text says why."""
+_Stop = email_sources.Stop
 
 
 async def _get(session, url, accept="application/json", none=(404,), token: str = ""):
@@ -214,8 +269,7 @@ async def _get(session, url, accept="application/json", none=(404,), token: str 
         return (await netconfig.read_body(r, 1024 * 1024)).decode("utf-8", "replace")
 
 
-def _account(platform, url, **says) -> dict:
-    return {"platform": platform, "url": url, "says": {k: v for k, v in says.items() if v}}
+_account = email_sources.account
 
 
 async def _gravatar(session, email):
@@ -365,38 +419,129 @@ _ASK = {"Gravatar": _gravatar, "Libravatar": _libravatar, "GitHub accounts": _gi
         "OpenPGP keys (verified)": _openpgp, "OpenPGP keys (open)": _keyserver, "Kernel mailing lists": _lists}
 
 
+def made_up(email: str) -> str:
+    """An address nobody has: at the same domain, so that a source which says
+    yes to a whole domain is caught too."""
+    return "".join(random.choice("bcdfghjkmnpqrstvwxz23456789") for _ in range(16)) + "@" + email.rpartition("@")[2]
+
+
+async def _ask_one(session, name: str, email: str) -> List[dict]:
+    if name in _ASK:
+        return await _ASK[name](session, email)
+    fn = next(x[3] for x in email_sources.SOURCES if x[0] == name)
+    return await fn(_getter(session), email)
+
+
+def _getter(session):
+    token = os.environ.get("GITHUB_TOKEN", "")
+
+    async def get(url, **k):
+        return await _get(session, url, token=token if url.startswith("https://api.github.com/") else "", **k)
+    return get
+
+
+async def _row(name: str, sent: str, who: str, answer) -> dict:
+    row = {"directory": name, "sent": sent, "written_by": who, "status": "none", "found": []}
+    try:
+        row["found"] = await answer
+        row["status"] = "found" if row["found"] else "none"
+    except _Stop as e:
+        row["status"] = f"not checked: {e}"
+    except Exception as e:                        # an outage or a changed format
+        row["status"] = f"not checked: {_why(e)}"
+    return row
+
+
+async def _checked(session, name: str, sent: str, email: str) -> List[dict]:
+    """A source's answer. One of the newer sources that knows the address is
+    also asked about a made-up one: if it knows that too, neither counts."""
+    found = await _ask_one(session, name, email)
+    if found and name not in _ASK and sent != email_sources.DOMAIN:
+        try:
+            fooled = await _ask_one(session, name, made_up(email))
+        except Exception:                         # no second answer: the first one showed the address itself
+            fooled = []
+        if fooled:
+            raise _Stop("it says yes to a made-up address too")
+    return found
+
+
+def _switched_off() -> dict:
+    """{directory: why} that failed the last daily check."""
+    from helix_osint import health
+    off = health.load_switched_off().get("directories")
+    return {k: str(v) for k, v in off.items()} if isinstance(off, dict) else {}
+
+
 async def directories(email: str) -> List[dict]:
     """[{"directory", "sent", "written_by", "status", "found": [...]}], one
     per directory. status is "found", "none", or "not checked: why"."""
     email = normal(email)
+    off = _switched_off()
 
-    async def ask(session, name, sent, who):
-        row = {"directory": name, "sent": sent, "written_by": who, "status": "none", "found": []}
-        try:
-            row["found"] = await _ASK[name](session, email)
-            row["status"] = "found" if row["found"] else "none"
-        except _Stop as e:
-            row["status"] = f"not checked: {e}"
-        except Exception as e:                    # an outage or a changed format
-            row["status"] = f"not checked: {_why(e)}"
-        return row
+    async def left_out(why):
+        raise _Stop(f"left out, it failed the daily check ({why})")
 
     async with netconfig.new_session() as session:
-        return list(await asyncio.gather(*(ask(session, *d) for d in DIRECTORIES)))
+        first = []
+        if email_sources.issued(email):           # the site that gave out this address
+            first.append(_row("The address itself", "the account's name or number", OWNER,
+                              email_sources.issued_account(_getter(session), email)))
+        rows = list(await asyncio.gather(*first, *(
+            _row(n, sent, who, left_out(off[n]) if n in off else _checked(session, n, sent, email))
+            for n, sent, who in DIRECTORIES)))
+        keys = [k for r in rows if r["written_by"] == OWNER for f in r["found"]
+                if re.fullmatch(r"[0-9A-Fa-f]{40}", k := str(f["says"].get("key") or ""))]
+        if keys:
+            rows.append(await _row("Keybase", "the PGP key's fingerprint", OWNER,
+                                   email_sources.keybase(_getter(session), list(dict.fromkeys(keys)))))
+    return rows
+
+
+async def check_directories() -> Dict[str, dict]:
+    """The daily test: {directory: {"state", "why"}}. Each is asked about a
+    published role address it knows and about a made-up one."""
+    async def one(session, name, sent):
+        real = normal(email_sources.PROOF[name])
+        fake = made_up(real)
+        if sent == email_sources.DOMAIN:
+            fake = f"x@{fake.partition('@')[0]}.com"
+        elif name == "Google Calendar":           # its own calendar domain answers 500 to an unknown name
+            fake = made_up("x@gmail.com")
+        a = await _row(name, sent, "", _ask_one(session, name, fake))
+        if a["found"]:
+            return {"state": "broken", "why": "says yes to a made-up address"}
+        b = await _row(name, sent, "", _ask_one(session, name, real))
+        why = next((r["status"].partition(": ")[2] for r in (b, a) if r["status"].startswith("not checked")), "")
+        if b["found"]:
+            return {"state": "works", "why": why}
+        return {"state": "blocked", "why": why} if why else {"state": "unsure", "why": "did not find its test address"}
+    async with netconfig.new_session() as session:
+        done = await asyncio.gather(*(one(session, n, sent) for n, sent, _ in DIRECTORIES))
+    return {d[0]: r for d, r in zip(DIRECTORIES, done)}
+
+
+def said(says: dict) -> str:
+    """What an entry says, in one line."""
+    return ", ".join(str(says[k]) for k in ("username", "name", "place", "note") if says.get(k))
 
 
 def as_accounts(rows: List[dict]) -> List[dict]:
     """The owner-confirmed answers as found accounts of the address, in the
     shape every other result has, so grouping and reports treat them alike."""
-    out = []
+    out, seen = [], set()
     for row in rows:
         if row["written_by"] != OWNER:
             continue
         for f in row["found"]:
+            if f["url"].lower() in seen:
+                continue
+            seen.add(f["url"].lower())
             says = dict(f["says"])
             out.append({
                 "platform": f["platform"], "url": f["url"], "found": True, "error": None, "confidence": "high",
-                "category": "developer" if f["platform"] in ("GitHub", "Launchpad", "OpenPGP key") else "other",
+                "category": "developer" if f["platform"].startswith(
+                    ("GitHub", "GitLab", "Launchpad", "OpenPGP key", "Hex.pm", "Code review", "Bug tracker", "CPAN", "SourceForge")) else "other",
                 "color": "#1E8CBE", "source": "directory", "target_type": "email", "bio_links": {},
                 "avatar_url": says.get("avatar"), "account_made": says.get("made") or "",
                 "username_there": says.pop("username", ""), "email_tied": "shows the address you gave",
